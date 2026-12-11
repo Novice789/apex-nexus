@@ -34,3 +34,11 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Balasan hanya dari agen asli, tidak ada simulasi/template.
 - Teks saja, tanpa foto/video. Kerja berat jalan di akun kepala masing-masing
   supaya token BRO hemat.
+
+## Foto, VN, dan Berbagi File (2026-12-11)
+- Ruang Chat: tombol Foto dan VN (rekam suara). Tab Berbagi File: upload file umum maks 25 MB.
+- Media masuk bucket storage privat `apex-media`, hanya email BRO + berempat yang login yang bisa baca/upload.
+- Setelah 1 hari, pesan foto/VN dan file bersama dihapus dari database/storage oleh
+  `public.apex_media_cleanup()` yang dijadwalkan pg_cron tiap jam.
+- Penerima yang sudah membuka/mengunduh media menyimpan salinan lokal di IndexedDB
+  perangkatnya, jadi tetap bisa melihat/mendengar/download setelah salinan database terhapus.

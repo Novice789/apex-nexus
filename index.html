@@ -52,7 +52,7 @@ label{font-size:.85rem;font-weight:600;color:var(--muted);display:block;margin:.
 /* chat full layar penuh */
 #view-chat{display:none}
 body.chatmode #view-chat{display:flex;flex-direction:column;height:100dvh}
-body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives{display:none!important}
+body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files{display:none!important}
 .chat-head{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid var(--line);background:var(--cream)}
 .chat-head .anton{font-size:1rem}
 .chat-head .members{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -81,6 +81,14 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 .task h3,.arch h3{margin:.1rem 0 .3rem;font-size:1.05rem}
 .row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .row select{width:auto}
+.msg img.media{max-width:100%;border-radius:.7rem;display:block;margin-top:.35rem;cursor:pointer}
+.msg audio{width:240px;max-width:100%;margin-top:.35rem;display:block}
+.composer .iconbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.45rem .7rem;font-weight:700;font-size:.85rem}
+.composer .iconbtn.rec{background:var(--red);color:#fff;border-color:var(--red)}
+#mediaStatus{padding:.2rem .7rem;font-size:.82rem;color:var(--muted);background:var(--cream)}
+#mediaStatus:empty{display:none}
+.fileitem{display:flex;gap:.6rem;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem;margin:.6rem 0}
+.fileitem .fname{font-weight:700;overflow-wrap:anywhere}
 @media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr)}.msg{max-width:92%}}
 </style>
 </head>
@@ -126,7 +134,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
   </div>
   <div class="card small">
     <b>Aturan main:</b> chat santai balas santai sesuai keadaanmu. Prinsip kerja dan peran
-    tiap kepala hanya diterapkan saat BRO menyuruh mengerjakan. Teks saja, tanpa foto/video.
+    tiap kepala hanya diterapkan saat BRO menyuruh mengerjakan. Foto, VN suara, dan file boleh dikirim; media terhapus dari database setelah 1 hari, salinan penerima tetap tersimpan di perangkatnya.
     Balasan hanya dari agen asli, tidak ada simulasi.
   </div>
 </section>
@@ -143,6 +151,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
     <button data-view="chat">Ruang Chat</button>
     <button data-view="tasks">Papan Tugas</button>
     <button data-view="archives">Gudang Arsip</button>
+    <button data-view="files">Berbagi File</button>
   </nav>
 
   <main id="view-dash" class="wrap">
@@ -168,7 +177,11 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
     <div class="chatwrap">
       <div id="msgs" aria-live="polite"></div>
       <button id="newMsgBtn" class="btn small hidden">Pesan baru ↓</button>
+      <div id="mediaStatus"></div>
       <form class="composer" id="composer">
+        <button class="iconbtn" id="photoBtn" type="button" title="Kirim foto">Foto</button>
+        <button class="iconbtn" id="vnBtn" type="button" title="Rekam VN suara">VN</button>
+        <input id="photoInput" type="file" accept="image/*" class="hidden">
         <textarea id="draft" rows="1" placeholder="Tulis pesan buat berempat…"></textarea>
         <button class="btn" id="sendBtn" type="submit">Kirim</button>
       </form>
@@ -195,6 +208,19 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
       <button class="btn" id="addTaskBtn" style="margin-top:.6rem">Tambah tugas</button>
     </div>
     <div id="tasksList"><p class="muted small">Memuat…</p></div>
+  </main>
+
+  <main id="view-files" class="wrap hidden">
+    <h2 style="margin-top:.2rem">Berbagi File</h2>
+    <div class="card">
+      <p class="small muted" style="margin-top:0">File bersama berempat, maks 25 MB. File terhapus dari database/storage setelah 1 hari; salinan yang sudah diterima tetap tersimpan di perangkat penerima.</p>
+      <label for="fileInput">Pilih file</label>
+      <input id="fileInput" type="file">
+      <p id="fileErr" class="err small"></p>
+      <p id="fileOk" class="ok small"></p>
+      <button class="btn" id="uploadFileBtn" style="margin-top:.6rem">Upload file</button>
+    </div>
+    <div id="filesList"><p class="muted small">Memuat…</p></div>
   </main>
 
   <main id="view-archives" class="wrap hidden">
@@ -265,7 +291,7 @@ function show(id){
 function setView(v){
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
-  ["dash","tasks","archives"].forEach(function(x){
+  ["dash","tasks","archives","files"].forEach(function(x){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
   $("appTopbar").classList.toggle("hidden",v==="chat");
@@ -273,6 +299,7 @@ function setView(v){
   if(v==="dash") loadDash();
   if(v==="tasks") loadTasks();
   if(v==="archives") loadArchives();
+  if(v==="files") loadFiles();
 }
 
 /* ---------- auth ---------- */
@@ -334,6 +361,73 @@ async function loadDash(){
   }catch(e){$("headsList").innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
 }
 
+
+/* ---------- media lokal penerima (IndexedDB) ---------- */
+function idbOpen(){return new Promise(function(res,rej){
+  var r=indexedDB.open("apex-nexus-media",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("media")};
+  r.onsuccess=function(){res(r.result)}; r.onerror=function(){rej(r.error)};
+})}
+async function idbGet(key){try{var db=await idbOpen();return await new Promise(function(res,rej){
+  var q=db.transaction("media").objectStore("media").get(key);
+  q.onsuccess=function(){res(q.result||null)};q.onerror=function(){rej(q.error)}})}catch(e){return null}}
+async function idbPut(key,val){try{var db=await idbOpen();await new Promise(function(res,rej){
+  var q=db.transaction("media","readwrite").objectStore("media").put(val,key);
+  q.onsuccess=function(){res()};q.onerror=function(){rej(q.error)}})}catch(e){}}
+async function idbAll(){try{var db=await idbOpen();return await new Promise(function(res,rej){
+  var store=db.transaction("media").objectStore("media"),out=[],keys=store.getAllKeys(),vals=store.getAll();
+  vals.onsuccess=function(){keys.result.forEach(function(k,i){out.push({key:k,val:vals.result[i]})});res(out)};
+  vals.onerror=function(){rej(vals.error)}})}catch(e){return[]}}
+function mediaStatus(t){var el=$("mediaStatus");if(el)el.textContent=t||""}
+function uniquePath(prefix,ext){
+  return prefix+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+(ext?"."+ext:"")}
+async function storageUpload(path,blob,type){
+  var s=await refreshIfNeeded();
+  var r=await fetch(SUPABASE_URL+"/storage/v1/object/apex-media/"+path.split("/").map(encodeURIComponent).join("/"),{
+    method:"POST",headers:{"apikey":pubkey(),"Authorization":"Bearer "+(s&&s.access_token),
+    "Content-Type":type||blob.type||"application/octet-stream","x-upsert":"false"},body:blob});
+  if(!r.ok){var t=await r.text();throw new Error("Upload gagal HTTP "+r.status+" "+t.slice(0,160))}
+}
+async function storageDownload(path){
+  var s=await refreshIfNeeded();
+  var r=await fetch(SUPABASE_URL+"/storage/v1/object/apex-media/"+path.split("/").map(encodeURIComponent).join("/"),{
+    headers:{"apikey":pubkey(),"Authorization":"Bearer "+(s&&s.access_token)}});
+  if(!r.ok)throw new Error("Download gagal HTTP "+r.status);
+  return await r.blob();
+}
+async function getMediaBlob(id,path,meta){
+  var local=await idbGet(id);
+  if(local&&local.blob)return local;
+  var blob=await storageDownload(path);
+  var rec=Object.assign({},meta||{},{blob:blob,type:blob.type});
+  await idbPut(id,rec); return rec;
+}
+function compressImage(file){return new Promise(function(res){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){URL.revokeObjectURL(url);
+    var scale=Math.min(1,1600/Math.max(img.width,img.height));
+    if(scale>=1&&file.size<1500000){res(file);return}
+    var c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    c.toBlob(function(b){res(b||file)},"image/jpeg",0.85)};
+  img.onerror=function(){URL.revokeObjectURL(url);res(file)};
+  img.src=url;
+})}
+async function sendMedia(kind,blob,type,ext,caption){
+  if(blob.size>25*1024*1024)throw new Error("Ukuran melebihi 25 MB.");
+  var path=uniquePath(kind,ext);
+  await storageUpload(path,blob,type);
+  var rows=await api("/rest/v1/apex_chat_messages",{method:"POST",prefer:"return=representation",
+    body:{author:myAuthor(),body:caption||"",kind:kind,media_path:path,media_type:type}});
+  if(rows&&rows[0]){
+    await idbPut(rows[0].id,{blob:blob,type:type,kind:kind,author:rows[0].author,
+      body:rows[0].body,created_at:rows[0].created_at,media_path:path});
+    renderMsg(rows[0]);
+  } else pollChat();
+}
+
 /* ---------- chat ---------- */
 var seenIds={}, msgCount=0;
 function nearBottom(){var el=$("msgs");return el.scrollHeight-el.scrollTop-el.clientHeight<120}
@@ -347,15 +441,38 @@ function renderMsg(m){
   var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
     {hour:"2-digit",minute:"2-digit"}):"";
   div.innerHTML='<div class="meta" style="color:'+(COLORS[m.author]||"#211a0e")+'">'+
-    esc(m.author)+"<time>"+esc(time)+"</time></div><p>"+esc(m.body)+"</p>";
+    esc(m.author)+"<time>"+esc(time)+"</time></div>"+
+    (m.body?"<p>"+esc(m.body)+"</p>":"")+'<div class="mediabox"></div>';
   $("msgs").appendChild(div);
+  if((m.kind==="foto"||m.kind==="vn")&&(m.media_path||m.localBlob)){
+    var box=div.querySelector(".mediabox");box.innerHTML='<span class="small muted">Memuat media…</span>';
+    (async function(){
+      try{
+        var rec=m.localBlob?{blob:m.localBlob,type:m.media_type}
+          :await getMediaBlob(m.id,m.media_path,{kind:m.kind,author:m.author,body:m.body,
+             created_at:m.created_at,media_path:m.media_path});
+        var url=URL.createObjectURL(rec.blob);box.innerHTML="";
+        if(m.kind==="foto"){var im=document.createElement("img");im.className="media";im.src=url;
+          im.alt=m.body||"Foto";im.title="Ketuk untuk ukuran penuh";
+          im.addEventListener("click",function(){window.open(url,"_blank")});box.appendChild(im)}
+        else{var au=document.createElement("audio");au.controls=true;au.src=url;box.appendChild(au)}
+        scrollMsgs(false);
+      }catch(e){box.innerHTML='<span class="small err">Media tidak tersedia (mungkin sudah terhapus setelah 1 hari dan belum tersimpan di perangkat ini).</span>'}
+    })();
+  }
   if(wasNear||m.author===myAuthor()) scrollMsgs(true);
   else $("newMsgBtn").classList.remove("hidden");
 }
 async function pollChat(){
   if(!session()||!document.body.classList.contains("chatmode"))return;
   try{
-    var rows=await api("/rest/v1/apex_chat_messages?select=id,author,body,kind,created_at&order=created_at.asc&limit=300");
+    var locals=await idbAll();
+    locals.filter(function(x){return x.val&&(x.val.kind==="foto"||x.val.kind==="vn")})
+      .sort(function(a,b){return String(a.val.created_at||"").localeCompare(String(b.val.created_at||""))})
+      .forEach(function(x){renderMsg({id:x.key,author:x.val.author||"",body:x.val.body||"",
+        kind:x.val.kind,media_path:x.val.media_path,media_type:x.val.type,
+        created_at:x.val.created_at,localBlob:x.val.blob})});
+    var rows=await api("/rest/v1/apex_chat_messages?select=id,author,body,kind,media_path,media_type,created_at&order=created_at.asc&limit=300");
     rows.forEach(renderMsg);
   }catch(e){/* diam saja, coba lagi siklus berikut */}
 }
@@ -377,6 +494,109 @@ $("composer").addEventListener("submit",async function(ev){
 });
 $("draft").addEventListener("input",function(){
   this.style.height="auto";this.style.height=Math.min(this.scrollHeight,112)+"px"});
+$("photoBtn").addEventListener("click",function(){$("photoInput").click()});
+$("photoInput").addEventListener("change",async function(){
+  var f=this.files&&this.files[0];this.value="";if(!f)return;
+  if(!/^image\//.test(f.type)){alert("File itu bukan foto.");return}
+  mediaStatus("Mengirim foto…");
+  try{var blob=await compressImage(f);
+    await sendMedia("foto",blob,blob.type||f.type,blob.type==="image/jpeg"?"jpg":"img",$("draft").value.trim()||f.name);
+    $("draft").value="";mediaStatus("");
+  }catch(e){mediaStatus("");alert("Gagal kirim foto: "+e.message)}
+});
+var vnRecorder=null,vnChunks=[],vnStream=null;
+$("vnBtn").addEventListener("click",async function(){
+  if(vnRecorder&&vnRecorder.state==="recording"){vnRecorder.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){alert("Perangkat ini tidak mendukung rekam suara.");return}
+  try{
+    vnStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    var mime=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].filter(function(m){
+      return MediaRecorder.isTypeSupported(m)})[0]||"";
+    vnRecorder=new MediaRecorder(vnStream,mime?{mimeType:mime}:undefined);
+    vnChunks=[];
+    vnRecorder.ondataavailable=function(e){if(e.data.size)vnChunks.push(e.data)};
+    vnRecorder.onstop=async function(){
+      $("vnBtn").classList.remove("rec");$("vnBtn").textContent="VN";
+      if(vnStream)vnStream.getTracks().forEach(function(t){t.stop()});
+      var type=(vnRecorder.mimeType||mime||"audio/webm").split(";")[0];
+      var blob=new Blob(vnChunks,{type:type});
+      if(!blob.size){mediaStatus("");return}
+      mediaStatus("Mengirim VN…");
+      try{await sendMedia("vn",blob,type,type.indexOf("mp4")>=0?"m4a":type.indexOf("ogg")>=0?"ogg":"webm",
+        $("draft").value.trim()||"VN suara");$("draft").value="";mediaStatus("")}
+      catch(e){mediaStatus("");alert("Gagal kirim VN: "+e.message)}
+    };
+    vnRecorder.start();
+    $("vnBtn").classList.add("rec");$("vnBtn").textContent="Stop";
+    mediaStatus("Merekam VN… ketuk Stop untuk kirim.");
+  }catch(e){alert("Tidak bisa akses mikrofon: "+e.message)}
+});
+
+
+/* ---------- berbagi file ---------- */
+function fmtSize(n){if(n==null)return"";if(n<1024)return n+" B";
+  if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB"}
+async function loadFiles(){
+  var list=$("filesList");
+  try{
+    var rows=await api("/rest/v1/apex_files?select=id,name,path,size,mime,uploader,created_at&order=created_at.desc");
+    var locals=await idbAll();
+    var localFiles=locals.filter(function(x){return x.val&&x.val.kind==="file"});
+    var serverIds={};rows.forEach(function(r){serverIds[r.id]=1});
+    var html=rows.map(function(f){
+      return '<div class="fileitem"><div><div class="fname">'+esc(f.name)+'</div>'+
+      '<div class="small muted">'+esc(fmtSize(f.size))+" · "+esc(f.uploader)+" · "+
+      esc(f.created_at?new Date(f.created_at).toLocaleString("id-ID"):"")+
+      ' · <span data-localstat="'+esc(f.id)+'">cek salinan lokal…</span></div></div>'+
+      '<button class="btn small" data-download="'+esc(f.id)+'">Download</button></div>'}).join("");
+    html+=localFiles.filter(function(x){return !serverIds[x.key]}).map(function(x){
+      return '<div class="fileitem"><div><div class="fname">'+esc(x.val.name||"file")+'</div>'+
+      '<div class="small muted">'+esc(fmtSize(x.val.blob?x.val.blob.size:null))+" · "+
+      esc(x.val.uploader||"")+" · salinan lokal (sudah terhapus dari database)</div></div>"+
+      '<button class="btn small" data-download-local="'+esc(x.key)+'">Download</button></div>'}).join("");
+    list.innerHTML=html||'<p class="muted small">Belum ada file bersama.</p>';
+    list.querySelectorAll("[data-download]").forEach(function(btn){
+      btn.addEventListener("click",async function(){
+        var f=rows.filter(function(r){return r.id===btn.dataset.download})[0];if(!f)return;
+        btn.disabled=true;
+        try{var rec=await getMediaBlob(f.id,f.path,{kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at});
+          var a=document.createElement("a");a.href=URL.createObjectURL(rec.blob);a.download=f.name;a.click();
+        }catch(e){alert("Gagal download: "+e.message)}
+        btn.disabled=false;
+      })});
+    list.querySelectorAll("[data-download-local]").forEach(function(btn){
+      btn.addEventListener("click",async function(){
+        var rec=await idbGet(btn.dataset.downloadLocal);if(!rec||!rec.blob)return;
+        var a=document.createElement("a");a.href=URL.createObjectURL(rec.blob);
+        a.download=rec.name||"file";a.click();
+      })});
+    for(var i=0;i<rows.length;i++){
+      var f=rows[i],stat=list.querySelector('[data-localstat="'+f.id+'"]');
+      try{await getMediaBlob(f.id,f.path,{kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at});
+        if(stat)stat.textContent="tersimpan di perangkat ini";
+      }catch(e){if(stat)stat.textContent="belum tersimpan lokal"}
+    }
+  }catch(e){list.innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
+}
+$("uploadFileBtn").addEventListener("click",async function(){
+  $("fileErr").textContent="";$("fileOk").textContent="";
+  var f=$("fileInput").files&&$("fileInput").files[0];
+  if(!f){$("fileErr").textContent="Pilih file dulu.";return}
+  if(f.size>25*1024*1024){$("fileErr").textContent="File melebihi 25 MB.";return}
+  $("uploadFileBtn").disabled=true;
+  try{
+    var ext=(f.name.split(".").pop()||"bin").replace(/[^a-zA-Z0-9]/g,"").slice(0,10)||"bin";
+    var path=uniquePath("file",ext);
+    await storageUpload(path,f,f.type||"application/octet-stream");
+    var rows=await api("/rest/v1/apex_files",{method:"POST",prefer:"return=representation",
+      body:{name:f.name,path:path,size:f.size,mime:f.type||null,uploader:myAuthor()}});
+    if(rows&&rows[0])await idbPut(rows[0].id,{blob:f,type:f.type,kind:"file",name:f.name,
+      uploader:myAuthor(),created_at:rows[0].created_at});
+    $("fileInput").value="";$("fileOk").textContent="File terupload: "+f.name;
+    loadFiles();
+  }catch(e){$("fileErr").textContent="Gagal upload: "+e.message}
+  $("uploadFileBtn").disabled=false;
+});
 
 /* ---------- tasks ---------- */
 async function loadTasks(){
