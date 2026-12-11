@@ -200,8 +200,6 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
   <div class="topbar" id="appTopbar">
     <button class="hambtn" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="tabs">☰</button>
     <span class="title">APEX NEXUS</span>
-    <span class="who" id="whoami"></span>
-    <button class="btn ghost small" id="logoutBtn">Keluar</button>
   </div>
   <div id="sideOverlay"></div>
   <nav class="sidebar" id="tabs" aria-label="Menu utama">
@@ -212,7 +210,7 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
     <button data-view="tasks"><span class="ic">📌</span>Papan Tugas</button>
     <button data-view="archives"><span class="ic">🗄️</span>Gudang Arsip</button>
     <button data-view="files"><span class="ic">📁</span>Berbagi File</button>
-    <div class="side-foot">BRO · SYLUS · NOMU · MORGAN · MAESTRO</div>
+    <div class="side-foot"><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
   </nav>
 
   <main id="view-dash" class="wrap">
@@ -416,7 +414,6 @@ async function afterLogin(){
     $("authErr").textContent="Login ok, tapi papan menolak: "+e.message;
     return;
   }
-  $("whoami").textContent=myAuthor()+" · "+email;
   show("screen-app"); setView("dash");
 }
 async function doLogin(){
