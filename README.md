@@ -42,3 +42,9 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
   `public.apex_media_cleanup()` yang dijadwalkan pg_cron tiap jam.
 - Penerima yang sudah membuka/mengunduh media menyimpan salinan lokal di IndexedDB
   perangkatnya, jadi tetap bisa melihat/mendengar/download setelah salinan database terhapus.
+
+## Chat pribadi + balas kutip (2026-12-11)
+- Di atas Ruang Chat ada pemilih tujuan: Grup atau satu orang (BRO/SYLUS/NOMU/MORGAN/MAESTRO selain diri sendiri).
+- Pesan pribadi (`recipient` terisi) hanya terlihat pengirim dan penerima lewat RLS; pesan grup (`recipient` kosong) terlihat semua yang berhak.
+- Tiap pesan ada tombol Balas ala WhatsApp: kutipan tampil di composer dan tersimpan sebagai `reply_to` + `reply_quote`.
+- Teks, foto, dan VN mengikuti tujuan aktif.
