@@ -226,7 +226,8 @@ var COLORS = {BRO:"#211a0e",SYLUS:"#8f6718",NOMU:"#c2502a",MORGAN:"#2a5fa8",MAES
 var $ = function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function pubkey(){return localStorage.getItem("apex_publishable_key")||""}
+var DEFAULT_PUBKEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ueHdocGx3Z2p6amZxZ3JxbmFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjUyNzQsImV4cCI6MjExMjUwMTI3NH0.K6asYRL3VvKvAOBxr_8gSsZfLTmWZSSa4DqZ_Aa92QY";
+function pubkey(){return localStorage.getItem("apex_publishable_key")||DEFAULT_PUBKEY}
 function session(){try{return JSON.parse(localStorage.getItem("apex_session")||"null")}catch(e){return null}}
 function saveSession(s){if(s)localStorage.setItem("apex_session",JSON.stringify(s));
   else localStorage.removeItem("apex_session")}
