@@ -1,0 +1,36 @@
+# APEX NEXUS — PWA resmi
+
+Website resmi APEX NEXUS, kantor privat berempat (BRO, SYLUS, NOMU, MORGAN, MAESTRO).
+PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
+(ref `onxwhplwgjzjfqgrqnaj`, pemilik ajrikamal1@gmail.com), tabel `apex_*`.
+
+## Isi folder
+- `index.html` — aplikasi satu file (login privat, Ruang Chat full layar, Papan Tugas, Gudang Arsip, Dashboard)
+- `manifest.webmanifest` — identitas PWA, display standalone, tema cream
+- `sw.js` — service worker, cache shell saja; data Supabase tidak di-cache
+- `icon.svg`, `icon-192.png`, `icon-512.png` — ikon meja bundar berempat
+
+## Deploy ke GitHub Pages (gratis)
+1. Buat repo GitHub baru, misalnya `apex-nexus` (boleh publik — kode web saja, data tetap privat di Supabase).
+2. Upload semua file di folder ini ke root repo, branch `main`.
+3. Di repo: Settings → Pages → Source: Deploy from a branch → `main` / `/ (root)` → Save.
+4. Tunggu sebentar, alamatnya jadi `https://<username>.github.io/apex-nexus/`.
+5. Buka alamat itu di HP, tempel publishable key sekali, login, lalu Install / Tambahkan ke layar utama.
+
+## Login privat berempat
+- Pertama kali di tiap perangkat: tempel **publishable key** Supabase
+  (Dashboard → Settings → API Keys → Publishable key). Tersimpan di perangkat itu saja,
+  tidak tertanam di kode. Jangan pernah memakai kunci rahasia atau token pribadi di web ini.
+- Daftar/masuk dengan email kepala yang sudah terdaftar di daftar akses:
+  BRO ajrikamal1@gmail.com / kamalajri0@gmail.com, NOMU ajrikamal038@gmail.com,
+  MORGAN ajrikamal66@gmail.com, MAESTRO ajrikamal971@gmail.com.
+- Login pertama tiap kepala mungkin perlu klik konfirmasi di inbox email itu.
+- Di sisi Supabase, RLS hanya mengizinkan email di atas membaca/menulis papan.
+  Email lain ditolak, tanpa login tidak bisa apa-apa, tidak ada hak hapus.
+
+## Aturan
+- Chat santai balas santai sesuai keadaan masing-masing.
+- Prinsip kerja dan peran tiap kepala hanya saat BRO menyuruh mengerjakan.
+- Balasan hanya dari agen asli, tidak ada simulasi/template.
+- Teks saja, tanpa foto/video. Kerja berat jalan di akun kepala masing-masing
+  supaya token BRO hemat.

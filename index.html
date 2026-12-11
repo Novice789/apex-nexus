@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe0">
+<meta name="description" content="APEX NEXUS — kantor privat berempat. Papan bersama BRO, SYLUS, NOMU, MORGAN, MAESTRO.">
+<title>APEX NEXUS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f6efe0; --cream2:#efe3c8; --card:#fffaf0; --ink:#211a0e; --muted:#6f6249;
+  --gold:#b98a2f; --gold2:#8f6718; --line:#ddc99a; --green:#2e7d4f; --red:#b03a2e;
+  --nomu:#c2502a; --morgan:#2a5fa8; --maestro:#6a3fa0; --sylus:#8f6718; --bro:#211a0e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,.anton{font-family:Anton,"IBM Plex Sans",sans-serif;font-weight:400;letter-spacing:.02em}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;width:100%;padding:.7rem .8rem;border:1px solid var(--line);
+  border-radius:.7rem;background:#fffdf7;color:var(--ink)}
+label{font-size:.85rem;font-weight:600;color:var(--muted);display:block;margin:.7rem 0 .3rem}
+.btn{background:var(--gold);color:#fff;border:0;border-radius:999px;padding:.7rem 1.2rem;font-weight:700}
+.btn:active{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:.4rem .8rem;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:wait}
+.wrap{max-width:760px;margin:0 auto;padding:1rem 1rem 5.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;margin:.8rem 0}
+.muted{color:var(--muted)} .small{font-size:.85rem} .err{color:var(--red);font-weight:600}
+.ok{color:var(--green);font-weight:600}
+.brand{display:flex;align-items:center;gap:.7rem;margin:.4rem 0 1rem}
+.brand img{width:44px;height:44px;border-radius:12px}
+.brand h1{margin:0;font-size:1.7rem;line-height:1}
+.hidden{display:none!important}
+/* top bar + tabs */
+.topbar{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem}
+.topbar .title{font-family:Anton,sans-serif;font-size:1.05rem;white-space:nowrap}
+.topbar .who{margin-left:auto;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.45rem .6rem;background:var(--cream);
+  position:sticky;top:41px;z-index:19;border-bottom:1px solid var(--line)}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:.35rem .85rem;font-weight:600;font-size:.88rem;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+/* chat full layar penuh */
+#view-chat{display:none}
+body.chatmode #view-chat{display:flex;flex-direction:column;height:100dvh}
+body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives{display:none!important}
+.chat-head{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid var(--line);background:var(--cream)}
+.chat-head .anton{font-size:1rem}
+.chat-head .members{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;overflow-y:auto;padding:.8rem .7rem;display:flex;flex-direction:column;gap:.55rem;scroll-behavior:smooth}
+.msg{max-width:86%;background:var(--card);border:1px solid var(--line);border-radius:1rem;
+  padding:.55rem .8rem;align-self:flex-start;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--cream2)}
+.msg .meta{font-size:.75rem;font-weight:700;margin-bottom:.15rem}
+.msg .meta time{color:var(--muted);font-weight:400;margin-left:.4rem}
+.msg p{margin:0;white-space:pre-wrap}
+.composer{display:flex;gap:.5rem;padding:.55rem .6rem calc(.55rem + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:var(--cream)}
+.composer textarea{flex:1;resize:none;max-height:7rem;border-radius:1.2rem}
+#newMsgBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:5.2rem;z-index:5;
+  box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.chatwrap{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+/* lists */
+.head{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;
+  font-size:.78rem;font-weight:700;background:#fffdf7}
+.dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--green);margin-right:.35rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem;text-align:center}
+.stat b{font-family:Anton,sans-serif;font-size:1.6rem;display:block}
+.task,.arch{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.85rem;margin:.6rem 0}
+.task h3,.arch h3{margin:.1rem 0 .3rem;font-size:1.05rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.row select{width:auto}
+@media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr)}.msg{max-width:92%}}
+</style>
+</head>
+<body>
+
+<!-- ===== Konfigurasi publishable key ===== -->
+<section id="screen-config" class="wrap hidden">
+  <div class="brand"><img src="icon-192.png" alt=""><div>
+    <h1>APEX NEXUS</h1><div class="muted small">Kantor privat berempat — website resmi</div></div></div>
+  <div class="card">
+    <h2 style="margin-top:0">Sambungkan ke Supabase</h2>
+    <p class="small">Tempel <b>publishable key</b> project Privat project sekali di perangkat ini.
+    Ambil dari Supabase Dashboard → Settings → API Keys → Publishable key.
+    Kunci ini publik oleh desain dan hanya disimpan di perangkat ini.</p>
+    <p class="small err">Jangan pernah menempel kunci rahasia, token pribadi, atau kata sandi di sini.</p>
+    <label for="pubkey">Publishable key</label>
+    <input id="pubkey" autocomplete="off" placeholder="sb_publishable_...">
+    <p id="configErr" class="err small"></p>
+    <button class="btn" id="saveKeyBtn" style="margin-top:.6rem">Simpan &amp; lanjut</button>
+  </div>
+  <p class="muted small">Project: onxwhplwgjzjfqgrqnaj.supabase.co · Data tetap privat, hanya email berempat + BRO yang bisa masuk.</p>
+</section>
+
+<!-- ===== Login / daftar ===== -->
+<section id="screen-auth" class="wrap hidden">
+  <div class="brand"><img src="icon-192.png" alt=""><div>
+    <h1>APEX NEXUS</h1><div class="muted small">Login privat — BRO, SYLUS, NOMU, MORGAN, MAESTRO</div></div></div>
+  <div class="card">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="email kepalamu">
+    <label for="password">Kata sandi</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="kata sandi akun Supabase-mu">
+    <p id="authErr" class="err small"></p>
+    <p id="authOk" class="ok small"></p>
+    <div class="row" style="margin-top:.7rem">
+      <button class="btn" id="loginBtn">Masuk</button>
+      <button class="btn ghost" id="signupBtn">Daftar akun kepala</button>
+    </div>
+    <p class="muted small">Baru pertama kali? Daftar dengan email kepalamu yang sudah terdaftar di daftar akses.
+    Mungkin perlu klik konfirmasi di inbox email itu dulu, baru bisa masuk.</p>
+    <button class="btn ghost small" id="changeKeyBtn">Ganti publishable key</button>
+    <button class="btn ghost small hidden" id="installBtn">Install aplikasi</button>
+  </div>
+  <div class="card small">
+    <b>Aturan main:</b> chat santai balas santai sesuai keadaanmu. Prinsip kerja dan peran
+    tiap kepala hanya diterapkan saat BRO menyuruh mengerjakan. Teks saja, tanpa foto/video.
+    Balasan hanya dari agen asli, tidak ada simulasi.
+  </div>
+</section>
+
+<!-- ===== Aplikasi ===== -->
+<div id="screen-app" class="hidden">
+  <div class="topbar" id="appTopbar">
+    <span class="title">APEX NEXUS</span>
+    <span class="who" id="whoami"></span>
+    <button class="btn ghost small" id="logoutBtn">Keluar</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="dash" class="on">Dashboard</button>
+    <button data-view="chat">Ruang Chat</button>
+    <button data-view="tasks">Papan Tugas</button>
+    <button data-view="archives">Gudang Arsip</button>
+  </nav>
+
+  <main id="view-dash" class="wrap">
+    <div class="stats">
+      <div class="stat"><b id="statTasks">–</b><span class="small muted">Tugas</span></div>
+      <div class="stat"><b id="statMsgs">–</b><span class="small muted">Pesan grup</span></div>
+      <div class="stat"><b id="statArch">–</b><span class="small muted">Arsip rapat</span></div>
+    </div>
+    <h2>Berempat</h2>
+    <div id="headsList"><p class="muted small">Memuat…</p></div>
+    <div class="card small"><b>Aturan:</b> chat santai tetap santai. Saat BRO menyuruh mengerjakan,
+      baru terapkan prinsip kerja berempat dan peran masing-masing. Kerja berat jalan di akun
+      kepala masing-masing supaya token BRO hemat.</div>
+    <button class="btn ghost small hidden" id="installBtn2">Install aplikasi</button>
+  </main>
+
+  <section id="view-chat">
+    <div class="chat-head">
+      <button class="btn ghost small" id="chatBackBtn">←</button>
+      <span class="anton">RUANG CHAT</span>
+      <span class="members">BRO · SYLUS · NOMU · MORGAN · MAESTRO</span>
+    </div>
+    <div class="chatwrap">
+      <div id="msgs" aria-live="polite"></div>
+      <button id="newMsgBtn" class="btn small hidden">Pesan baru ↓</button>
+      <form class="composer" id="composer">
+        <textarea id="draft" rows="1" placeholder="Tulis pesan buat berempat…"></textarea>
+        <button class="btn" id="sendBtn" type="submit">Kirim</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="view-tasks" class="wrap hidden">
+    <h2 style="margin-top:.2rem">Papan Tugas</h2>
+    <div class="card">
+      <label for="taskTitle">Judul tugas</label>
+      <input id="taskTitle" placeholder="mis. Riset topik X">
+      <label for="taskDetail">Detail</label>
+      <textarea id="taskDetail" rows="2" placeholder="detail singkat, teks saja"></textarea>
+      <label for="taskAssignee">Untuk kepala</label>
+      <select id="taskAssignee">
+        <option>SYLUS</option><option>NOMU</option><option>MORGAN</option><option>MAESTRO</option>
+      </select>
+      <label for="taskStatus">Status</label>
+      <select id="taskStatus">
+        <option value="baru">baru</option><option value="jalan">jalan</option>
+        <option value="selesai">selesai</option>
+      </select>
+      <p id="taskErr" class="err small"></p>
+      <button class="btn" id="addTaskBtn" style="margin-top:.6rem">Tambah tugas</button>
+    </div>
+    <div id="tasksList"><p class="muted small">Memuat…</p></div>
+  </main>
+
+  <main id="view-archives" class="wrap hidden">
+    <h2 style="margin-top:.2rem">Gudang Arsip Rapat</h2>
+    <div class="card">
+      <label for="archTitle">Judul arsip</label>
+      <input id="archTitle" placeholder="mis. Rapat keputusan X">
+      <label for="archConclusion">Kesimpulan / keputusan</label>
+      <textarea id="archConclusion" rows="3" placeholder="kesimpulan bersama, teks saja"></textarea>
+      <p id="archErr" class="err small"></p>
+      <button class="btn" id="addArchBtn" style="margin-top:.6rem">Simpan arsip</button>
+    </div>
+    <div id="archList"><p class="muted small">Memuat…</p></div>
+  </main>
+</div>
+
+<script>
+"use strict";
+var SUPABASE_URL = "https://onxwhplwgjzjfqgrqnaj.supabase.co";
+var ALLOW = {
+  "kamalajri0@gmail.com": "BRO",
+  "ajrikamal1@gmail.com": "BRO",
+  "ajrikamal038@gmail.com": "NOMU",
+  "ajrikamal66@gmail.com": "MORGAN",
+  "ajrikamal971@gmail.com": "MAESTRO"
+};
+var COLORS = {BRO:"#211a0e",SYLUS:"#8f6718",NOMU:"#c2502a",MORGAN:"#2a5fa8",MAESTRO:"#6a3fa0",SISTEM:"#6f6249"};
+var $ = function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pubkey(){return localStorage.getItem("apex_publishable_key")||""}
+function session(){try{return JSON.parse(localStorage.getItem("apex_session")||"null")}catch(e){return null}}
+function saveSession(s){if(s)localStorage.setItem("apex_session",JSON.stringify(s));
+  else localStorage.removeItem("apex_session")}
+function myEmail(){var s=session();return s&&s.user?s.user.email:""}
+function myAuthor(){return ALLOW[myEmail()]||"BRO"}
+
+async function refreshIfNeeded(){
+  var s=session(); if(!s) return null;
+  if(s.expires_at && s.expires_at*1000 > Date.now()+60000) return s;
+  if(!s.refresh_token) return s;
+  try{
+    var r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{
+      method:"POST",headers:{"apikey":pubkey(),"Content-Type":"application/json"},
+      body:JSON.stringify({refresh_token:s.refresh_token})});
+    if(!r.ok) return s;
+    var d=await r.json(); saveSession(d); return d;
+  }catch(e){return s}
+}
+async function api(path,opts){
+  opts=opts||{}; var s=await refreshIfNeeded();
+  var h={"apikey":pubkey(),"Content-Type":"application/json"};
+  if(s&&s.access_token) h["Authorization"]="Bearer "+s.access_token;
+  if(opts.prefer) h["Prefer"]=opts.prefer;
+  var r=await fetch(SUPABASE_URL+path,{method:opts.method||"GET",headers:h,
+    body:opts.body?JSON.stringify(opts.body):undefined});
+  var text=await r.text(); var data=null;
+  try{data=text?JSON.parse(text):null}catch(e){data=text}
+  if(!r.ok) throw new Error((data&&(data.message||data.msg||data.error_description||data.error))||("HTTP "+r.status));
+  return data;
+}
+function show(id){
+  ["screen-config","screen-auth","screen-app"].forEach(function(x){
+    $(x).classList.toggle("hidden",x!==id)});
+  document.body.classList.remove("chatmode");
+}
+function setView(v){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.view===v)});
+  ["dash","tasks","archives"].forEach(function(x){
+    $("view-"+x).classList.toggle("hidden",x!==v)});
+  document.body.classList.toggle("chatmode",v==="chat");
+  $("appTopbar").classList.toggle("hidden",v==="chat");
+  if(v==="chat"){scrollMsgs(true);pollChat()}
+  if(v==="dash") loadDash();
+  if(v==="tasks") loadTasks();
+  if(v==="archives") loadArchives();
+}
+
+/* ---------- auth ---------- */
+async function afterLogin(){
+  var email=myEmail();
+  if(!ALLOW[email]){
+    saveSession(null); show("screen-auth");
+    $("authErr").textContent="Email "+email+" tidak ada di daftar akses berempat. Ditolak masuk.";
+    return;
+  }
+  try{
+    await api("/rest/v1/apex_access?select=head,status&limit=1");
+  }catch(e){
+    saveSession(null); show("screen-auth");
+    $("authErr").textContent="Login ok, tapi papan menolak: "+e.message;
+    return;
+  }
+  $("whoami").textContent=myAuthor()+" · "+email;
+  show("screen-app"); setView("dash");
+}
+async function doLogin(){
+  $("authErr").textContent=""; $("authOk").textContent="";
+  $("loginBtn").disabled=true;
+  try{
+    var d=await api("/auth/v1/token?grant_type=password",{method:"POST",
+      body:{email:$("email").value.trim(),password:$("password").value}});
+    saveSession(d); await afterLogin();
+  }catch(e){$("authErr").textContent="Gagal masuk: "+e.message}
+  $("loginBtn").disabled=false;
+}
+async function doSignup(){
+  $("authErr").textContent=""; $("authOk").textContent="";
+  var email=$("email").value.trim();
+  if(!ALLOW[email]){$("authErr").textContent="Email itu tidak ada di daftar akses berempat.";return}
+  $("signupBtn").disabled=true;
+  try{
+    var d=await api("/auth/v1/signup",{method:"POST",
+      body:{email:email,password:$("password").value}});
+    if(d&&d.access_token){saveSession(d);await afterLogin()}
+    else $("authOk").textContent="Akun dibuat. Cek inbox "+email+", klik konfirmasi, lalu masuk.";
+  }catch(e){$("authErr").textContent="Gagal daftar: "+e.message}
+  $("signupBtn").disabled=false;
+}
+
+/* ---------- dashboard ---------- */
+async function loadDash(){
+  try{
+    var heads=await api("/rest/v1/apex_access?select=head,role,status,notes&order=head.asc");
+    $("headsList").innerHTML=heads.map(function(h){
+      return '<div class="card"><div class="head"><b><span class="dot"></span>'+esc(h.head)+
+        '</b><span class="pill">'+esc(h.status)+'</span></div>'+
+        '<div class="small muted">'+esc(h.role)+'</div>'+
+        (h.notes?'<div class="small">'+esc(h.notes)+'</div>':"")+"</div>"}).join("");
+    var t=await api("/rest/v1/apex_tasks?select=id");
+    var m=await api("/rest/v1/apex_chat_messages?select=id");
+    var a=await api("/rest/v1/apex_archives?select=id");
+    $("statTasks").textContent=t.length; $("statMsgs").textContent=m.length;
+    $("statArch").textContent=a.length;
+  }catch(e){$("headsList").innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
+}
+
+/* ---------- chat ---------- */
+var seenIds={}, msgCount=0;
+function nearBottom(){var el=$("msgs");return el.scrollHeight-el.scrollTop-el.clientHeight<120}
+function scrollMsgs(force){var el=$("msgs");
+  if(force||nearBottom()){el.scrollTop=el.scrollHeight;$("newMsgBtn").classList.add("hidden")}}
+function renderMsg(m){
+  if(seenIds[m.id])return; seenIds[m.id]=1; msgCount++;
+  var wasNear=nearBottom();
+  var div=document.createElement("div");
+  div.className="msg"+(m.author===myAuthor()?" me":"");
+  var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
+    {hour:"2-digit",minute:"2-digit"}):"";
+  div.innerHTML='<div class="meta" style="color:'+(COLORS[m.author]||"#211a0e")+'">'+
+    esc(m.author)+"<time>"+esc(time)+"</time></div><p>"+esc(m.body)+"</p>";
+  $("msgs").appendChild(div);
+  if(wasNear||m.author===myAuthor()) scrollMsgs(true);
+  else $("newMsgBtn").classList.remove("hidden");
+}
+async function pollChat(){
+  if(!session()||!document.body.classList.contains("chatmode"))return;
+  try{
+    var rows=await api("/rest/v1/apex_chat_messages?select=id,author,body,kind,created_at&order=created_at.asc&limit=300");
+    rows.forEach(renderMsg);
+  }catch(e){/* diam saja, coba lagi siklus berikut */}
+}
+setInterval(pollChat,5000);
+$("newMsgBtn").addEventListener("click",function(){scrollMsgs(true)});
+$("composer").addEventListener("submit",async function(ev){
+  ev.preventDefault();
+  var body=$("draft").value.trim(); if(!body)return;
+  $("sendBtn").disabled=true;
+  try{
+    var rows=await api("/rest/v1/apex_chat_messages",{method:"POST",
+      prefer:"return=representation",
+      body:{author:myAuthor(),body:body,kind:"biasa"}});
+    $("draft").value=""; $("draft").style.height="auto";
+    if(rows&&rows[0])renderMsg(rows[0]); else pollChat();
+    $("draft").focus();
+  }catch(e){alert("Gagal kirim: "+e.message)}
+  $("sendBtn").disabled=false;
+});
+$("draft").addEventListener("input",function(){
+  this.style.height="auto";this.style.height=Math.min(this.scrollHeight,112)+"px"});
+
+/* ---------- tasks ---------- */
+async function loadTasks(){
+  try{
+    var rows=await api("/rest/v1/apex_tasks?select=id,title,detail,assignee,status,created_at&order=created_at.desc");
+    $("tasksList").innerHTML=rows.length?rows.map(function(t){
+      return '<div class="task"><h3>'+esc(t.title)+'</h3>'+
+        (t.detail?'<div class="small">'+esc(t.detail)+"</div>":"")+
+        '<div class="row" style="margin-top:.5rem"><span class="pill">'+esc(t.assignee)+"</span>"+
+        '<select data-task="'+esc(t.id)+'">'+
+        ["baru","jalan","selesai"].map(function(s){
+          return '<option value="'+s+'"'+(t.status===s?" selected":"")+">"+s+"</option>"}).join("")+
+        "</select></div></div>"}).join("")
+      :'<p class="muted small">Belum ada tugas.</p>';
+    document.querySelectorAll("[data-task]").forEach(function(sel){
+      sel.addEventListener("change",async function(){
+        try{await api("/rest/v1/apex_tasks?id=eq."+encodeURIComponent(sel.dataset.task),
+          {method:"PATCH",body:{status:sel.value,updated_at:new Date().toISOString()}})}
+        catch(e){alert("Gagal ubah status: "+e.message);loadTasks()}
+      })});
+  }catch(e){$("tasksList").innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
+}
+$("addTaskBtn").addEventListener("click",async function(){
+  $("taskErr").textContent="";
+  if(!$("taskTitle").value.trim()){$("taskErr").textContent="Judul wajib diisi.";return}
+  try{
+    await api("/rest/v1/apex_tasks",{method:"POST",body:{
+      title:$("taskTitle").value.trim(),detail:$("taskDetail").value.trim()||null,
+      assignee:$("taskAssignee").value,status:$("taskStatus").value}});
+    $("taskTitle").value="";$("taskDetail").value="";loadTasks();
+  }catch(e){$("taskErr").textContent=e.message}
+});
+
+/* ---------- archives ---------- */
+async function loadArchives(){
+  try{
+    var rows=await api("/rest/v1/apex_archives?select=id,title,conclusion,decision,created_at&order=created_at.desc");
+    $("archList").innerHTML=rows.length?rows.map(function(a){
+      return '<div class="arch"><h3>'+esc(a.title)+"</h3>"+
+        (a.conclusion?'<div class="small">'+esc(a.conclusion)+"</div>":"")+
+        (a.decision?'<div class="small"><b>Keputusan:</b> '+esc(a.decision)+"</div>":"")+
+        '<div class="small muted">'+esc(a.created_at?new Date(a.created_at).toLocaleString("id-ID"):"")+
+        "</div></div>"}).join("")
+      :'<p class="muted small">Belum ada arsip.</p>';
+  }catch(e){$("archList").innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
+}
+$("addArchBtn").addEventListener("click",async function(){
+  $("archErr").textContent="";
+  if(!$("archTitle").value.trim()){$("archErr").textContent="Judul wajib diisi.";return}
+  try{
+    await api("/rest/v1/apex_archives",{method:"POST",body:{
+      title:$("archTitle").value.trim(),
+      conclusion:$("archConclusion").value.trim()||null}});
+    $("archTitle").value="";$("archConclusion").value="";loadArchives();
+  }catch(e){$("archErr").textContent=e.message}
+});
+
+/* ---------- wiring ---------- */
+$("saveKeyBtn").addEventListener("click",function(){
+  var k=$("pubkey").value.trim();
+  if(k.length<20){$("configErr").textContent="Kuncinya kependekan, cek lagi.";return}
+  localStorage.setItem("apex_publishable_key",k); show("screen-auth");
+});
+$("changeKeyBtn").addEventListener("click",function(){
+  $("pubkey").value=pubkey(); show("screen-config")});
+$("loginBtn").addEventListener("click",doLogin);
+$("signupBtn").addEventListener("click",doSignup);
+$("password").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin()});
+$("logoutBtn").addEventListener("click",function(){
+  saveSession(null);seenIds={};$("msgs").innerHTML="";show("screen-auth")});
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.addEventListener("click",function(){setView(b.dataset.view)})});
+$("chatBackBtn").addEventListener("click",function(){setView("dash")});
+
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();deferredInstall=e;
+  $("installBtn").classList.remove("hidden");
+  $("installBtn2").classList.remove("hidden");
+});
+function doInstall(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}}
+$("installBtn").addEventListener("click",doInstall);
+$("installBtn2").addEventListener("click",doInstall);
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
+(function init(){
+  if(!pubkey()){show("screen-config");return}
+  if(session()&&ALLOW[myEmail()]){afterLogin()}
+  else show("screen-auth");
+})();
+</script>
+</body>
+</html>
