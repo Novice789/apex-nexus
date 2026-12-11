@@ -48,3 +48,5 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Pesan pribadi (`recipient` terisi) hanya terlihat pengirim dan penerima lewat RLS; pesan grup (`recipient` kosong) terlihat semua yang berhak.
 - Tiap pesan ada tombol Balas ala WhatsApp: kutipan tampil di composer dan tersimpan sebagai `reply_to` + `reply_quote`.
 - Teks, foto, dan VN mengikuti tujuan aktif.
+- Pesan sendiri bisa ditarik kembali: tombol Hapus pada pesan sendiri, konfirmasi, baris terhapus dari database (RLS delete hanya penulisnya), media terkait dibersihkan, tampilan lain ikut hilang saat polling.
+- Tugas dari Papan Tugas otomatis diumumkan ke grup sebagai kartu tugas rapi (kind `tugas`: judul, untuk kepala, status, dari, detail).
