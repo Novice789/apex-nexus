@@ -125,6 +125,8 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
 .threadbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.32rem .8rem;font-weight:700;font-size:.85rem;white-space:nowrap}
 .threadbar button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 .quote{background:rgba(185,138,47,.14);border-left:3px solid var(--gold);border-radius:.45rem;padding:.35rem .55rem;margin:.25rem 0;font-size:.82rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.forbro{border:2px solid var(--gold)!important;box-shadow:0 0 0 2px rgba(185,138,47,.25)}
+.brobadge{display:inline-block;background:var(--gold);color:#fff;border-radius:999px;padding:.08rem .55rem;font-size:.72rem;font-weight:800;margin-left:.4rem;vertical-align:middle}
 .replybtn{border:0;background:transparent;color:var(--gold2);font-weight:700;font-size:.78rem;padding:.25rem .6rem 0 0;cursor:pointer}
 .delbtn{border:0;background:transparent;color:var(--red);font-weight:700;font-size:.78rem;padding:.25rem 0 0;cursor:pointer}
 .msg.taskcard{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,#f6efe0);min-width:min(320px,86vw)}
@@ -623,11 +625,12 @@ function renderMsg(m){
   var div=document.createElement("div");
   div.dataset.mid=m.id; div.dataset.created=m.created_at||"";
   var task=parseTask(m); var proj=parseProject(m);
-  div.className="msg"+(m.author===myAuthor()?" me":"")+(proj?" taskcard projectcard":task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
+  var forBro=m.author!=="BRO"&&(m.recipient==="BRO"||(m.reply_quote&&m.reply_quote.indexOf("BRO:")===0));
+  div.className="msg"+(m.author===myAuthor()?" me":"")+(forBro?" forbro":"")+(proj?" taskcard projectcard":task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
   var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
     {hour:"2-digit",minute:"2-digit"}):"";
   div.innerHTML='<div class="meta" style="color:'+(COLORS[m.author]||"#211a0e")+'">'+
-    esc(m.author)+(m.recipient?' <span class="muted">→ '+esc(m.recipient)+"</span>":"")+
+    esc(m.author)+(forBro?'<span class="brobadge">👑 Untuk BRO</span>':"")+(m.recipient?' <span class="muted">→ '+esc(m.recipient)+"</span>":"")+
     "<time>"+esc(time)+"</time></div>"+
     (m.reply_quote?'<div class="quote">'+esc(m.reply_quote)+"</div>":"")+
     (proj?'<div class="tk-head">🏗️ PROYEK BARU</div><div class="tk-title">'+esc(proj.title)+"</div>"+
