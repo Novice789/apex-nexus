@@ -74,7 +74,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;
   font-size:.78rem;font-weight:700;background:#fffdf7}
 .dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--green);margin-right:.35rem}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem;text-align:center}
 .stat b{font-family:Anton,sans-serif;font-size:1.6rem;display:block}
 .task,.arch{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.85rem;margin:.6rem 0}
@@ -105,7 +105,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 #quoteBar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.25rem .65rem;font-weight:700}
 .fileitem{display:flex;gap:.6rem;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem;margin:.6rem 0}
 .fileitem .fname{font-weight:700;overflow-wrap:anywhere}
-@media (max-width:420px){.stats{grid-template-columns:repeat(3,1fr)}.msg{max-width:92%}}
+@media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.msg{max-width:92%}}
 </style>
 </head>
 <body>
@@ -173,7 +173,6 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
   <main id="view-dash" class="wrap">
     <div class="stats">
       <div class="stat"><b id="statTasks">–</b><span class="small muted">Tugas</span></div>
-      <div class="stat"><b id="statMsgs">–</b><span class="small muted">Pesan grup</span></div>
       <div class="stat"><b id="statArch">–</b><span class="small muted">Arsip rapat</span></div>
     </div>
     <h2>Berempat</h2>
@@ -371,9 +370,8 @@ async function loadDash(){
         '<div class="small muted">'+esc(h.role)+'</div>'+
         (h.notes?'<div class="small">'+esc(h.notes)+'</div>':"")+"</div>"}).join("");
     var t=await api("/rest/v1/apex_tasks?select=id");
-    var m=await api("/rest/v1/apex_chat_messages?select=id");
     var a=await api("/rest/v1/apex_archives?select=id");
-    $("statTasks").textContent=t.length; $("statMsgs").textContent=m.length;
+    $("statTasks").textContent=t.length;
     $("statArch").textContent=a.length;
   }catch(e){$("headsList").innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
 }
