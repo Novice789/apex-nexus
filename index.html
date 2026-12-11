@@ -18,6 +18,19 @@
   --gold:#b98a2f; --gold2:#8f6718; --line:#ddc99a; --green:#2e7d4f; --red:#b03a2e;
   --nomu:#c2502a; --morgan:#2a5fa8; --maestro:#6a3fa0; --sylus:#8f6718; --bro:#211a0e;
 }
+html[data-theme="dark"]{
+  --cream:#171310; --cream2:#2a2118; --card:#221c16; --ink:#f3e9d2; --muted:#b8a888;
+  --gold:#d9a441; --gold2:#e8bc62; --line:#4a3a26; --green:#4cc38a; --red:#ff8a7a;
+  --nomu:#ff9a76; --morgan:#7db3f0; --maestro:#c4a3f0; --sylus:#e8bc62; --bro:#f3e9d2;
+}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#1d1813}
+html[data-theme="dark"] .pill{background:#1d1813}
+html[data-theme="dark"] .msg.taskcard{background:linear-gradient(180deg,#2a2118,#221c16)}
+html[data-theme="dark"] .msg.donecard{background:linear-gradient(180deg,#17301f,#12261a)}
+html[data-theme="dark"] .sidebar button.on{background:var(--gold);color:#171310;border-color:var(--gold)}
+.themebtn{margin-left:auto;flex:0 0 auto;width:2.5rem;height:2.5rem;border:1px solid var(--line);
+  background:var(--card);border-radius:.7rem;font-size:1.15rem;line-height:1;color:var(--ink);
+  display:flex;align-items:center;justify-content:center}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);
   font-family:"IBM Plex Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -200,6 +213,7 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
   <div class="topbar" id="appTopbar">
     <button class="hambtn" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="tabs">☰</button>
     <span class="title">APEX NEXUS</span>
+    <button class="themebtn" id="themeBtn" type="button" aria-label="Mode siang malam">🌙</button>
   </div>
   <div id="sideOverlay"></div>
   <nav class="sidebar" id="tabs" aria-label="Menu utama">
@@ -1135,6 +1149,12 @@ $("changeKeyBtn").addEventListener("click",function(){
 $("loginBtn").addEventListener("click",doLogin);
 $("signupBtn").addEventListener("click",doSignup);
 $("password").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin()});
+function applyTheme(t){document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("apex-theme",t)}catch(e){}
+  var b=$("themeBtn"); if(b)b.textContent=(t==="dark"?"☀️":"🌙");}
+applyTheme((function(){try{return localStorage.getItem("apex-theme")||"light"}catch(e){return "light"}})());
+$("themeBtn").addEventListener("click",function(){
+  applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");});
 $("logoutBtn").addEventListener("click",function(){
   saveSession(null);seenIds={};msgById={};activeThread="GRUP";clearReply();$("msgs").innerHTML="";show("screen-auth")});
 document.querySelectorAll("#tabs button").forEach(function(b){
