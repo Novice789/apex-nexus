@@ -201,8 +201,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
       </select>
       <label for="taskStatus">Status</label>
       <select id="taskStatus">
-        <option value="baru">baru</option><option value="jalan">jalan</option>
-        <option value="selesai">selesai</option>
+        <option>Antri</option><option>Dikerjakan</option><option>Menunggu BRO</option><option>Selesai</option><option>Dibatalkan</option>
       </select>
       <p id="taskErr" class="err small"></p>
       <button class="btn" id="addTaskBtn" style="margin-top:.6rem">Tambah tugas</button>
@@ -607,7 +606,7 @@ async function loadTasks(){
         (t.detail?'<div class="small">'+esc(t.detail)+"</div>":"")+
         '<div class="row" style="margin-top:.5rem"><span class="pill">'+esc(t.assignee)+"</span>"+
         '<select data-task="'+esc(t.id)+'">'+
-        ["baru","jalan","selesai"].map(function(s){
+        ["Antri","Dikerjakan","Menunggu BRO","Selesai","Dibatalkan"].map(function(s){
           return '<option value="'+s+'"'+(t.status===s?" selected":"")+">"+s+"</option>"}).join("")+
         "</select></div></div>"}).join("")
       :'<p class="muted small">Belum ada tugas.</p>';
