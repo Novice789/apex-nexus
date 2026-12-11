@@ -1,6 +1,6 @@
 "use strict";
 /* APEX NEXUS PWA — cache shell saja. Data Supabase/API tidak pernah di-cache. */
-var CACHE = "apex-nexus-shell-v13";
+var CACHE = "apex-nexus-shell-v14";
 var SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", function (event) {

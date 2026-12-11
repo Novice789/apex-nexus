@@ -235,8 +235,8 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
       <input id="projTitle" placeholder="mis. Pustaka Kitab Web">
       <label for="projDetail">Detail / tujuan proyek</label>
       <textarea id="projDetail" rows="3" placeholder="apa yang dibuat, untuk siapa, hasil akhirnya apa"></textarea>
-      <label for="projLink">Link web proyek</label>
-      <input id="projLink" type="url" inputmode="url" placeholder="tempel link webnya di sini, mis. https://...">
+      <label for="projLink">Link web yang mau diuji</label>
+      <textarea id="projLink" rows="2" placeholder="tempel link webnya di sini, satu link per baris. Bisa web kita atau web orang yang mau diuji."></textarea>
       <label class="row" style="margin-top:.8rem"><input type="checkbox" id="projAuto" checked style="width:auto"> Bagi tugas berempat otomatis</label>
       <div id="projTemplate"></div>
       <p class="small muted">Template di bawah bisa kamu edit dulu sebelum proyek dibuat, dan tugasnya tetap bisa diedit setelahnya.</p>
@@ -585,7 +585,7 @@ function renderMsg(m){
     (m.reply_quote?'<div class="quote">'+esc(m.reply_quote)+"</div>":"")+
     (proj?'<div class="tk-head">🏗️ PROYEK BARU</div><div class="tk-title">'+esc(proj.title)+"</div>"+
       (proj.detail?'<div class="tk-detail">'+esc(proj.detail)+"</div>":"")+
-      (proj.link?'<div class="tk-row"><span>Link web</span><a href="'+esc(proj.link)+'" target="_blank" rel="noopener">Buka web</a></div>':"")+
+      (proj.link?proj.link.split(/\s+/).filter(Boolean).map(function(u,i){return '<div class="tk-row"><span>Link uji '+(i+1)+'</span><a href="'+esc(u)+'" target="_blank" rel="noopener">Buka web</a></div>'}).join(""):"")+
       (proj.assignments&&proj.assignments.length?proj.assignments.map(function(a){
         return '<div class="tk-row"><span>'+esc(a.assignee)+'</span><b>'+esc(a.role||"")+"</b></div>"+
           (a.title?'<div class="small" style="padding:.15rem 0 .35rem">'+esc(a.title)+"</div>":"")}).join("")
@@ -868,7 +868,7 @@ function renderProjects(){
     var html='<div class="proj"><div class="head"><h3>🏗️ '+esc(pr.title)+'</h3>'+
       '<span class="pill">'+esc(pr.status)+"</span></div>"+
       (pr.detail?'<div class="small detail" style="white-space:pre-wrap">'+esc(pr.detail)+"</div>":"")+
-      (pr.link_url?'<div class="small" style="margin:.35rem 0"><a href="'+esc(pr.link_url)+'" target="_blank" rel="noopener">🔗 Buka link web proyek</a></div>':"")+
+      (pr.link_url?pr.link_url.split(/\s+/).filter(Boolean).map(function(u,i){return '<div class="small" style="margin:.35rem 0"><a href="'+esc(u)+'" target="_blank" rel="noopener">🔗 Link uji '+(i+1)+': '+esc(u)+'</a></div>'}).join(""):"")+
       '<div class="small muted">Dari '+esc(pr.created_by)+" · "+
       esc(pr.created_at?new Date(pr.created_at).toLocaleString("id-ID"):"")+"</div>"+
       '<div class="progress"><i style="width:'+pg.pct+'%"></i></div>'+
