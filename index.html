@@ -86,7 +86,7 @@ body.sideopen .sidebar{transform:translateX(0)}
 /* chat full layar penuh */
 #view-chat{display:none}
 body.chatmode #view-chat{display:flex;flex-direction:column;height:100dvh}
-body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files,body.chatmode #view-projects{display:none!important}
+body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files,body.chatmode #view-projects,body.chatmode #view-events{display:none!important}
 .chat-head{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid var(--line);background:var(--cream)}
 .chat-head .anton{font-size:1rem}
 .chat-head .members{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -175,6 +175,26 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
 .tdots i:nth-child(3){animation-delay:.36s}
 @keyframes tblink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
 .threadbar button .tdotmark{color:var(--green);font-size:.7rem;vertical-align:top}
+
+/* event lomba antar kepala */
+.msg.eventcard{border:2px solid #c2502a;background:linear-gradient(180deg,#fff3ec,#ffe7d9);min-width:min(340px,88vw)}
+html[data-theme="dark"] .msg.eventcard{background:linear-gradient(180deg,#332016,#261a12)}
+.eventcard .tk-head{color:#c2502a}
+html[data-theme="dark"] .eventcard .tk-head{color:#ff9a76}
+.ev{background:var(--card);border:2px solid #c2502a;border-radius:1rem;padding:.9rem;margin:.7rem 0}
+.ev h3{margin:.1rem 0 .3rem;font-size:1.15rem}
+.ev.done{border-color:var(--green)}
+.scoreboard{display:flex;flex-direction:column;gap:.3rem;margin:.5rem 0}
+.scorerow{display:flex;align-items:center;gap:.5rem;border:1px solid var(--line);
+  border-radius:.7rem;padding:.4rem .65rem;background:rgba(185,138,47,.07)}
+.scorerow .rank{font-family:Anton,sans-serif;width:1.4rem;text-align:center}
+.scorerow .who{font-weight:800}
+.scorerow .pts{margin-left:auto;font-weight:700;color:var(--muted);font-size:.85rem}
+.finding{border-top:1px dashed var(--line);padding:.45rem 0;font-size:.92rem}
+.finding.invalid{opacity:.5;text-decoration:line-through}
+.sev{display:inline-block;border-radius:999px;padding:.05rem .55rem;font-size:.72rem;font-weight:800;color:#fff}
+.sev-Kritis{background:#b03a2e}.sev-Tinggi{background:#c2502a}.sev-Sedang{background:#b98a2f}
+.sev-Rendah{background:#2a5fa8}.sev-Info{background:#6f6249}
 @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.msg{max-width:92%}}
 </style>
 </head>
@@ -238,6 +258,7 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
     <button data-view="dash" class="on"><span class="ic">▦</span>Dashboard</button>
     <button data-view="chat"><span class="ic">💬</span>Ruang Chat</button>
     <button data-view="projects"><span class="ic">🏗️</span>Proyek</button>
+    <button data-view="events"><span class="ic">🏆</span>Event</button>
     <button data-view="tasks"><span class="ic">📌</span>Papan Tugas</button>
     <button data-view="archives"><span class="ic">🗄️</span>Gudang Arsip</button>
     <button data-view="files"><span class="ic">📁</span>Berbagi File</button>
@@ -301,6 +322,36 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
       <button class="btn" id="addProjBtn" style="margin-top:.6rem">Buat proyek &amp; umumkan ke grup</button>
     </div>
     <div id="projectsList"><p class="muted small">Memuat…</p></div>
+  </main>
+
+
+  <main id="view-events" class="wrap hidden">
+    <h2 style="margin-top:.2rem">🏆 Event</h2>
+    <p class="small muted">Lomba antar kepala saat BRO gabut: lempar satu website, siapa yang paling
+      banyak menemukan celah dialah pemenangnya. Kartu event otomatis terkirim ke grup Ruang Chat.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Event baru</h3>
+      <label for="evTitle">Judul event</label>
+      <input id="evTitle" placeholder="mis. Siapa bisa membobol website ini?">
+      <label for="evUrl">Link website target</label>
+      <input id="evUrl" placeholder="https://contoh-website.com">
+      <label for="evChallenge">Tantangan / aturan main</label>
+      <textarea id="evChallenge" rows="3" placeholder="mis. Temukan celah sebanyak-banyaknya: keamanan, bug, tampilan rusak, apa saja. Setiap temuan wajib bukti + cara reproduksi."></textarea>
+      <div class="grid2">
+        <div><label for="evPrize">Hadiah pemenang (opsional)</label>
+        <input id="evPrize" placeholder="mis. gelar Kepala Terjago minggu ini"></div>
+        <div><label for="evDeadline">Batas waktu (opsional)</label>
+        <input id="evDeadline" type="datetime-local"></div>
+      </div>
+      <label class="row" style="margin-top:.8rem"><input type="checkbox" id="evAuthorized" style="width:auto">
+        Website ini milikku / aku punya izin untuk mengujinya</label>
+      <p class="small muted">Event hanya untuk website milik sendiri atau yang memberi izin pengujian.
+        Temuan dilaporkan untuk diperbaiki, bukan untuk merusak.</p>
+      <p id="evErr" class="err small"></p>
+      <p id="evOk" class="ok small"></p>
+      <button class="btn" id="addEventBtn" style="margin-top:.6rem">Buat event &amp; kirim ke grup</button>
+    </div>
+    <div id="eventsList"><p class="muted small">Memuat…</p></div>
   </main>
 
   <main id="view-tasks" class="wrap hidden">
@@ -419,7 +470,7 @@ function setView(v){
   closeSidebar();
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
-  ["dash","tasks","archives","files","projects"].forEach(function(x){
+  ["dash","tasks","archives","files","projects","events"].forEach(function(x){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
   $("appTopbar").classList.toggle("hidden",v==="chat");
@@ -429,6 +480,7 @@ function setView(v){
   if(v==="archives") loadArchives();
   if(v==="files") loadFiles();
   if(v==="projects") loadProjects();
+  if(v==="events") loadEvents();
 }
 
 /* ---------- auth ---------- */
@@ -608,7 +660,7 @@ function chatPayload(extra){
 }
 function clearReply(){replyTarget=null;var q=$("quoteBar");if(q)q.classList.add("hidden")}
 function startReply(m){
-  var tk=parseTask(m); var pj=parseProject(m); var snippet=(pj?("Proyek: "+pj.title):tk?("Tugas: "+tk.title):(m.body||(m.kind==="foto"?"Foto":m.kind==="vn"?"VN suara":""))).slice(0,180);
+  var tk=parseTask(m); var pj=parseProject(m); var evq=parseEvent(m); var snippet=(evq?("Event: "+evq.title):pj?("Proyek: "+pj.title):tk?("Tugas: "+tk.title):(m.body||(m.kind==="foto"?"Foto":m.kind==="vn"?"VN suara":""))).slice(0,180);
   replyTarget={id:m.id,quote:m.author+": "+snippet};
   $("quoteText").textContent="Membalas "+replyTarget.quote;
   $("quoteBar").classList.remove("hidden"); $("draft").focus();
@@ -620,6 +672,11 @@ function parseProject(m){
   if(m.kind!=="proyek")return null;
   try{var t=JSON.parse(m.body);if(t&&t.title)return t}catch(e){}
   return {title:m.body||"Proyek",detail:"",assignments:[]};
+}
+function parseEvent(m){
+  if(m.kind!=="event")return null;
+  try{var t=JSON.parse(m.body);if(t&&t.title)return t}catch(e){}
+  return {title:m.body||"Event",url:"",challenge:"",prize:"",deadline:"",status:"Berlangsung"};
 }
 function parseTask(m){
   if(m.kind!=="tugas"&&m.kind!=="selesai")return null;
@@ -643,16 +700,28 @@ function renderMsg(m){
   var wasNear=nearBottom();
   var div=document.createElement("div");
   div.dataset.mid=m.id; div.dataset.created=m.created_at||"";
-  var task=parseTask(m); var proj=parseProject(m);
+  var task=parseTask(m); var proj=parseProject(m); var evt=parseEvent(m);
   var forBro=m.author!=="BRO"&&(m.recipient==="BRO"||(m.reply_quote&&m.reply_quote.indexOf("BRO:")===0));
-  div.className="msg"+(m.author===myAuthor()?" me":"")+(forBro?" forbro":"")+(proj?" taskcard projectcard":task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
+  div.className="msg"+(m.author===myAuthor()?" me":"")+(forBro?" forbro":"")+(evt?" taskcard eventcard":proj?" taskcard projectcard":task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
   var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
     {hour:"2-digit",minute:"2-digit"}):"";
   div.innerHTML='<div class="meta" style="color:'+(COLORS[m.author]||"#211a0e")+'">'+
     esc(m.author)+(forBro?'<span class="brobadge">👑 Untuk BRO</span>':"")+(m.recipient?' <span class="muted">→ '+esc(m.recipient)+"</span>":"")+
     "<time>"+esc(time)+"</time></div>"+
     (m.reply_quote?'<div class="quote">'+esc(m.reply_quote)+"</div>":"")+
-    (proj?'<div class="tk-head">🏗️ PROYEK BARU</div><div class="tk-title">'+esc(proj.title)+"</div>"+
+    (evt?'<div class="tk-head">'+(evt.status==="Selesai"?"🏁 EVENT SELESAI":"🏆 EVENT BARU — LOMBA ANTAR KEPALA")+'</div><div class="tk-title">'+esc(evt.title)+"</div>"+
+      (evt.url?'<div class="tk-row"><span>Website target</span><a href="'+esc(evt.url)+'" target="_blank" rel="noopener">Buka website</a></div>'+
+        '<div class="small" style="overflow-wrap:anywhere">'+esc(evt.url)+"</div>":"")+
+      (evt.challenge?'<div class="tk-detail">'+esc(evt.challenge)+"</div>":"")+
+      '<div class="tk-row"><span>Cara menang</span><b>Paling banyak menemukan celah</b></div>'+
+      (evt.prize?'<div class="tk-row"><span>Hadiah</span><b>'+esc(evt.prize)+"</b></div>":"")+
+      (evt.deadline?'<div class="tk-row"><span>Batas waktu</span><b>'+esc(new Date(evt.deadline).toLocaleString("id-ID"))+"</b></div>":"")+
+      (evt.scores&&evt.scores.length?evt.scores.map(function(sc){
+        return '<div class="tk-row"><span>'+esc(sc.head)+'</span><b>'+sc.count+" celah · "+sc.points+" poin</b></div>"}).join(""):"")+
+      (evt.winner?'<div class="tk-row"><span>🏆 Pemenang</span><b>'+esc(evt.winner)+"</b></div>":"")+
+      '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"+
+      (evt.status!=="Selesai"?'<div class="small muted" style="margin-top:.4rem">Setor temuanmu di tab Event, atau laporkan di grup ini. Setiap temuan wajib bukti.</div>':"")
+     :proj?'<div class="tk-head">🏗️ PROYEK BARU</div><div class="tk-title">'+esc(proj.title)+"</div>"+
       (proj.detail?'<div class="tk-detail">'+esc(proj.detail)+"</div>":"")+
       (proj.link?proj.link.split(/\s+/).filter(Boolean).map(function(u,i){return '<div class="tk-row"><span>Link uji '+(i+1)+'</span><a href="'+esc(u)+'" target="_blank" rel="noopener">Buka web</a></div>'}).join(""):"")+
       (proj.assignments&&proj.assignments.length?proj.assignments.map(function(a){
@@ -901,6 +970,167 @@ $("uploadFileBtn").addEventListener("click",async function(){
   }catch(e){$("fileErr").textContent="Gagal upload: "+e.message}
   $("uploadFileBtn").disabled=false;
 });
+
+
+/* ---------- event lomba antar kepala ---------- */
+var eventsCache=[], findingsCache=[];
+var SEV_POINTS={Kritis:10,Tinggi:5,Sedang:3,Rendah:1,Info:0};
+function eventScores(evId){
+  var map={};
+  ["SYLUS","NOMU","MORGAN","MAESTRO"].forEach(function(h){map[h]={head:h,count:0,points:0}});
+  findingsCache.filter(function(f){return f.event_id===evId&&f.valid}).forEach(function(f){
+    if(!map[f.head])map[f.head]={head:f.head,count:0,points:0};
+    map[f.head].count++; map[f.head].points+=SEV_POINTS[f.severity]||0;
+  });
+  return Object.keys(map).map(function(k){return map[k]})
+    .sort(function(a,b){return b.count-a.count||b.points-a.points});
+}
+async function announceEvent(ev,scores){
+  await api("/rest/v1/apex_chat_messages",{method:"POST",body:{
+    author:myAuthor(),recipient:null,kind:"event",
+    body:JSON.stringify({event_id:ev.id,title:ev.title,url:ev.target_url||"",
+      challenge:ev.challenge||"",prize:ev.prize||"",deadline:ev.deadline||"",
+      status:ev.status,winner:ev.winner||"",scores:scores||[]})}});
+}
+$("addEventBtn").addEventListener("click",async function(){
+  $("evErr").textContent="";$("evOk").textContent="";
+  var title=$("evTitle").value.trim(), url=$("evUrl").value.trim();
+  if(!title){$("evErr").textContent="Judul event wajib diisi.";return}
+  if(!url){$("evErr").textContent="Link website target wajib diisi.";return}
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  if(!$("evAuthorized").checked){
+    $("evErr").textContent="Centang dulu: website ini milikmu / kamu punya izin mengujinya.";return}
+  $("addEventBtn").disabled=true;
+  try{
+    var dl=$("evDeadline").value?new Date($("evDeadline").value).toISOString():null;
+    var rows=await api("/rest/v1/apex_events",{method:"POST",prefer:"return=representation",
+      body:{title:title,target_url:url,
+        challenge:$("evChallenge").value.trim()||
+          "Siapa yang bisa membobol dan paling banyak menemukan celah, dialah pemenangnya. Setiap temuan wajib bukti + cara reproduksi.",
+        prize:$("evPrize").value.trim()||null,deadline:dl,
+        status:"Berlangsung",created_by:myAuthor()}});
+    var ev=rows[0];
+    try{await announceEvent(ev,[])}
+    catch(e2){$("evErr").textContent="Event tersimpan, tapi kartu ke grup gagal: "+e2.message}
+    $("evTitle").value="";$("evUrl").value="";$("evChallenge").value="";
+    $("evPrize").value="";$("evDeadline").value="";$("evAuthorized").checked=false;
+    $("evOk").textContent="Event dibuat & terkirim ke grup: "+title;
+    await loadEvents();
+  }catch(e){$("evErr").textContent="Gagal buat event: "+e.message}
+  $("addEventBtn").disabled=false;
+});
+async function loadEvents(){
+  var list=$("eventsList");
+  try{
+    eventsCache=await api("/rest/v1/apex_events?select=id,title,target_url,challenge,prize,deadline,status,winner,created_by,created_at&order=created_at.desc");
+    findingsCache=await api("/rest/v1/apex_event_findings?select=id,event_id,head,title,detail,severity,valid,created_at&order=created_at.asc");
+    renderEvents();
+  }catch(e){list.innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
+}
+function renderEvents(){
+  var list=$("eventsList");
+  if(!eventsCache.length){
+    list.innerHTML='<p class="muted small">Belum ada event. Lagi gabut? Lempar website pertamamu di atas, biar berempat lomba menemukan celahnya.</p>';return}
+  list.innerHTML=eventsCache.map(function(ev){
+    var scores=eventScores(ev.id);
+    var finds=findingsCache.filter(function(f){return f.event_id===ev.id});
+    var mine=(ev.created_by===myAuthor()||myAuthor()==="BRO");
+    var html='<div class="ev'+(ev.status==="Selesai"?" done":"")+'" data-ev-card="'+esc(ev.id)+'">'+
+      '<div class="head"><h3>🏆 '+esc(ev.title)+'</h3><span class="pill">'+esc(ev.status)+"</span></div>"+
+      (ev.target_url?'<div class="small" style="margin:.3rem 0"><a href="'+esc(ev.target_url)+
+        '" target="_blank" rel="noopener">🔗 '+esc(ev.target_url)+"</a></div>":"")+
+      (ev.challenge?'<div class="small detail" style="white-space:pre-wrap">'+esc(ev.challenge)+"</div>":"")+
+      '<div class="small muted">Dari '+esc(ev.created_by)+
+      (ev.prize?" · Hadiah: "+esc(ev.prize):"")+
+      (ev.deadline?" · Batas: "+esc(new Date(ev.deadline).toLocaleString("id-ID")):"")+"</div>"+
+      (ev.winner?'<div style="margin:.5rem 0"><b>🏆 Pemenang: '+esc(ev.winner)+"</b></div>":"")+
+      '<div class="scoreboard">'+scores.map(function(sc,i){
+        return '<div class="scorerow"><span class="rank">'+(i+1)+'</span>'+
+          '<span class="who" style="color:'+(COLORS[sc.head]||"#211a0e")+'">'+esc(sc.head)+"</span>"+
+          (i===0&&sc.count>0?" 👑":"")+
+          '<span class="pts">'+sc.count+" celah · "+sc.points+" poin</span></div>"}).join("")+"</div>"+
+      (finds.length?finds.map(function(f){
+        return '<div class="finding'+(f.valid?"":" invalid")+'">'+
+          '<b style="color:'+(COLORS[f.head]||"#211a0e")+'">'+esc(f.head)+"</b> "+
+          '<span class="sev sev-'+esc(f.severity)+'">'+esc(f.severity)+"</span> "+
+          "<b>"+esc(f.title)+"</b>"+
+          (f.detail?'<div class="small muted" style="white-space:pre-wrap">'+esc(f.detail)+"</div>":"")+
+          ((f.head===myAuthor()||myAuthor()==="BRO")&&ev.status==="Berlangsung"?
+            ' <button type="button" class="replybtn" data-toggle-valid="'+esc(f.id)+'">'+
+            (f.valid?"Tandai tidak valid":"Validkan lagi")+"</button>":"")+
+          "</div>"}).join("")
+        :'<p class="small muted">Belum ada temuan. Siapa duluan?</p>');
+    if(ev.status==="Berlangsung"){
+      html+='<div style="margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem">'+
+        "<b>Setor temuan celah</b>"+
+        '<label>Judul celah</label><input data-find-title placeholder="mis. Login bisa dilewati lewat ...">'+
+        '<div class="grid2"><div><label>Tingkat bahaya</label><select data-find-sev>'+
+        ["Kritis","Tinggi","Sedang","Rendah","Info"].map(function(x){
+          return "<option"+(x==="Sedang"?" selected":"")+">"+x+"</option>"}).join("")+
+        "</select></div></div>"+
+        '<label>Bukti + cara reproduksi</label><textarea data-find-detail rows="2" placeholder="langkah menemukan, bukti, dampaknya apa"></textarea>'+
+        '<button class="btn small" style="margin-top:.5rem" data-add-finding="'+esc(ev.id)+'">Setor temuan</button></div>';
+    }
+    if(mine&&ev.status==="Berlangsung"){
+      html+='<div class="row" style="margin-top:.7rem">'+
+        '<button class="btn small" data-close-event="'+esc(ev.id)+'">🏁 Tutup event &amp; umumkan pemenang</button>'+
+        '<button class="btn ghost small" data-del-event="'+esc(ev.id)+'">Hapus event</button></div>';
+    }
+    return html+"</div>";
+  }).join("");
+  list.querySelectorAll("[data-add-finding]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var card=b.closest("[data-ev-card]");
+      var title=card.querySelector("[data-find-title]").value.trim();
+      if(!title){alert("Judul celah wajib diisi.");return}
+      b.disabled=true;
+      try{
+        var evId=b.dataset.addFinding;
+        await api("/rest/v1/apex_event_findings",{method:"POST",body:{
+          event_id:evId,head:myAuthor(),title:title,
+          detail:card.querySelector("[data-find-detail]").value.trim()||null,
+          severity:card.querySelector("[data-find-sev]").value}});
+        var ev=eventsCache.filter(function(x){return x.id===evId})[0];
+        try{await api("/rest/v1/apex_chat_messages",{method:"POST",body:{
+          author:myAuthor(),recipient:null,kind:"biasa",
+          body:"🔎 "+myAuthor()+" menemukan celah di event \""+(ev?ev.title:"")+"\": "+
+            title+" ("+card.querySelector("[data-find-sev]").value+"). Detailnya di tab Event."}})}
+        catch(e2){}
+        await loadEvents();
+      }catch(e){alert("Gagal setor temuan: "+e.message);b.disabled=false}
+    })});
+  list.querySelectorAll("[data-toggle-valid]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var f=findingsCache.filter(function(x){return x.id===b.dataset.toggleValid})[0];
+      if(!f)return;
+      try{await api("/rest/v1/apex_event_findings?id=eq."+encodeURIComponent(f.id),
+        {method:"PATCH",body:{valid:!f.valid}});await loadEvents()}
+      catch(e){alert("Gagal ubah valid: "+e.message)}
+    })});
+  list.querySelectorAll("[data-close-event]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var ev=eventsCache.filter(function(x){return x.id===b.dataset.closeEvent})[0];
+      if(!ev||!confirm("Tutup event ini dan umumkan pemenangnya ke grup?"))return;
+      var scores=eventScores(ev.id);
+      var top=scores[0], second=scores[1];
+      var winner=(top&&top.count>0&&(!second||top.count>second.count||
+        (top.count===second.count&&top.points>second.points)))?top.head:null;
+      try{
+        var rows=await api("/rest/v1/apex_events?id=eq."+encodeURIComponent(ev.id),
+          {method:"PATCH",prefer:"return=representation",
+           body:{status:"Selesai",winner:winner,updated_at:new Date().toISOString()}});
+        try{await announceEvent(rows[0]||ev,scores)}catch(e2){}
+        await loadEvents();
+      }catch(e){alert("Gagal tutup event: "+e.message)}
+    })});
+  list.querySelectorAll("[data-del-event]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      if(!confirm("Hapus event ini beserta semua temuannya?"))return;
+      try{await api("/rest/v1/apex_events?id=eq."+encodeURIComponent(b.dataset.delEvent),
+        {method:"DELETE"});await loadEvents()}
+      catch(e){alert("Gagal hapus event: "+e.message)}
+    })});
+}
 
 /* ---------- proyek + pembagian tugas berempat ---------- */
 var HEADS=["SYLUS","NOMU","MORGAN","MAESTRO"];
