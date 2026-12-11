@@ -39,20 +39,41 @@ label{font-size:.85rem;font-weight:600;color:var(--muted);display:block;margin:.
 .brand img{width:44px;height:44px;border-radius:12px}
 .brand h1{margin:0;font-size:1.7rem;line-height:1}
 .hidden{display:none!important}
-/* top bar + tabs */
+/* top bar + sidebar kiri (hamburger) */
 .topbar{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem}
 .topbar .title{font-family:Anton,sans-serif;font-size:1.05rem;white-space:nowrap}
 .topbar .who{margin-left:auto;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.45rem .6rem;background:var(--cream);
-  position:sticky;top:41px;z-index:19;border-bottom:1px solid var(--line)}
-.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;
-  padding:.35rem .85rem;font-weight:600;font-size:.88rem;white-space:nowrap}
-.tabs button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.hambtn{flex:0 0 auto;width:2.5rem;height:2.5rem;border:1px solid var(--line);background:var(--card);
+  border-radius:.7rem;font-size:1.25rem;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.hambtn:active{background:var(--cream2)}
+#sideOverlay{position:fixed;inset:0;background:rgba(33,26,14,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s ease}
+body.sideopen #sideOverlay{opacity:1;pointer-events:auto}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:min(272px,84vw);z-index:60;background:var(--card);
+  border-right:1px solid var(--line);box-shadow:6px 0 24px rgba(33,26,14,.18);
+  transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column;
+  padding:calc(.9rem + env(safe-area-inset-top)) .8rem calc(1rem + env(safe-area-inset-bottom));overflow-y:auto}
+body.sideopen .sidebar{transform:translateX(0)}
+.sidebar .side-brand{display:flex;align-items:center;gap:.6rem;padding:.2rem .4rem .9rem;border-bottom:1px solid var(--line);margin-bottom:.7rem}
+.sidebar .side-brand img{width:38px;height:38px;border-radius:10px}
+.sidebar .side-brand b{font-family:Anton,sans-serif;font-weight:400;font-size:1.15rem;letter-spacing:.03em;display:block;line-height:1.1}
+.sidebar .side-brand span{font-size:.75rem;color:var(--muted)}
+.sidebar button{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;border:1px solid transparent;
+  background:transparent;border-radius:.8rem;padding:.75rem .8rem;font-weight:600;font-size:.98rem;color:var(--ink);margin:.15rem 0}
+.sidebar button .ic{flex:0 0 1.6rem;text-align:center;font-size:1.1rem}
+.sidebar button:active{background:var(--cream2)}
+.sidebar button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.sidebar .side-foot{margin-top:auto;padding-top:.8rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+@media (min-width:1024px){
+  #screen-app{padding-left:272px}
+  .sidebar{transform:none;box-shadow:none;width:272px}
+  #sideOverlay{display:none}
+  .hambtn{display:none}
+}
 /* chat full layar penuh */
 #view-chat{display:none}
 body.chatmode #view-chat{display:flex;flex-direction:column;height:100dvh}
-body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files,body.chatmode #view-projects{display:none!important}
+body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files,body.chatmode #view-projects{display:none!important}
 .chat-head{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid var(--line);background:var(--cream)}
 .chat-head .anton{font-size:1rem}
 .chat-head .members{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -177,17 +198,21 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 <!-- ===== Aplikasi ===== -->
 <div id="screen-app" class="hidden">
   <div class="topbar" id="appTopbar">
+    <button class="hambtn" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="tabs">☰</button>
     <span class="title">APEX NEXUS</span>
     <span class="who" id="whoami"></span>
     <button class="btn ghost small" id="logoutBtn">Keluar</button>
   </div>
-  <nav class="tabs" id="tabs">
-    <button data-view="dash" class="on">Dashboard</button>
-    <button data-view="chat">Ruang Chat</button>
-    <button data-view="projects">Proyek</button>
-    <button data-view="tasks">Papan Tugas</button>
-    <button data-view="archives">Gudang Arsip</button>
-    <button data-view="files">Berbagi File</button>
+  <div id="sideOverlay"></div>
+  <nav class="sidebar" id="tabs" aria-label="Menu utama">
+    <div class="side-brand"><img src="icon.svg" alt=""><div><b>APEX NEXUS</b><span>Kantor privat berempat</span></div></div>
+    <button data-view="dash" class="on"><span class="ic">▦</span>Dashboard</button>
+    <button data-view="chat"><span class="ic">💬</span>Ruang Chat</button>
+    <button data-view="projects"><span class="ic">🏗️</span>Proyek</button>
+    <button data-view="tasks"><span class="ic">📌</span>Papan Tugas</button>
+    <button data-view="archives"><span class="ic">🗄️</span>Gudang Arsip</button>
+    <button data-view="files"><span class="ic">📁</span>Berbagi File</button>
+    <div class="side-foot">BRO · SYLUS · NOMU · MORGAN · MAESTRO</div>
   </nav>
 
   <main id="view-dash" class="wrap">
@@ -205,6 +230,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 
   <section id="view-chat">
     <div class="chat-head">
+      <button class="hambtn" id="chatMenuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="tabs">☰</button>
       <button class="btn ghost small" id="chatBackBtn">←</button>
       <span class="anton">RUANG CHAT</span>
       <span class="members" id="threadMembers">BRO · SYLUS · NOMU · MORGAN · MAESTRO</span>
@@ -349,8 +375,18 @@ function show(id){
   ["screen-config","screen-auth","screen-app"].forEach(function(x){
     $(x).classList.toggle("hidden",x!==id)});
   document.body.classList.remove("chatmode");
+  closeSidebar();
+}
+function closeSidebar(){
+  document.body.classList.remove("sideopen");
+  ["menuBtn","chatMenuBtn"].forEach(function(id){var b=$(id);if(b)b.setAttribute("aria-expanded","false")});
+}
+function toggleSidebar(){
+  var open=document.body.classList.toggle("sideopen");
+  ["menuBtn","chatMenuBtn"].forEach(function(id){var b=$(id);if(b)b.setAttribute("aria-expanded",open?"true":"false")});
 }
 function setView(v){
+  closeSidebar();
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
   ["dash","tasks","archives","files","projects"].forEach(function(x){
@@ -1106,6 +1142,10 @@ $("logoutBtn").addEventListener("click",function(){
   saveSession(null);seenIds={};msgById={};activeThread="GRUP";clearReply();$("msgs").innerHTML="";show("screen-auth")});
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.view)})});
+$("menuBtn").addEventListener("click",toggleSidebar);
+$("chatMenuBtn").addEventListener("click",toggleSidebar);
+$("sideOverlay").addEventListener("click",closeSidebar);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSidebar()});
 $("chatBackBtn").addEventListener("click",function(){setView("dash")});
 
 var deferredInstall=null;
