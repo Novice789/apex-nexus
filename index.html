@@ -850,8 +850,8 @@ function buildProjTemplate(){
     return '<div class="tmpl"><h4 style="color:'+COLORS[h]+'">'+h+'</h4>'+
       '<div class="grid2"><div><label>Peran '+h+'</label>'+
       '<select data-tmpl-role="'+h+'">'+roleOptionsHtml(t.role)+"</select></div>"+
-      '<div><label>Peran bebas (bila Lainnya)</label>'+
-      '<input data-tmpl-rolefree="'+h+'" placeholder="mis. Desain tampilan"></div></div>'+
+      '<div><label>Peran manual — isi sendiri</label>'+
+      '<input data-tmpl-rolefree="'+h+'" placeholder="tulis peran sesukamu, mis. desain tampilan kitab"></div></div>'+
       '<label>Judul tugas '+h+'</label><input data-tmpl-title="'+h+'" value="'+esc(t.title)+'">'+
       '<label>Detail tugas '+h+'</label><textarea data-tmpl-detail="'+h+'" rows="2">'+esc(t.detail)+"</textarea></div>";
   }).join("");
@@ -860,7 +860,7 @@ function readTemplate(){
   return HEADS.map(function(h){
     var role=document.querySelector('[data-tmpl-role="'+h+'"]').value;
     var free=document.querySelector('[data-tmpl-rolefree="'+h+'"]').value.trim();
-    if(role==="Lainnya"&&free)role=free;
+    if(free)role=free;
     return {assignee:h,role:role,
       title:document.querySelector('[data-tmpl-title="'+h+'"]').value.trim()||HEAD_TEMPLATES[h].title,
       detail:document.querySelector('[data-tmpl-detail="'+h+'"]').value.trim()};
@@ -959,8 +959,8 @@ function renderProjectDetail(pr,tasks){
     '<div class="grid2"><div><label>Untuk kepala</label><select id="ptAssignee">'+
     HEADS.map(function(h){return "<option>"+h+"</option>"}).join("")+"</select></div>"+
     '<div><label>Peran</label><select id="ptRole">'+roleOptionsHtml("Riset")+"</select></div></div>"+
-    '<label>Peran bebas (bila Lainnya / mau lebih spesifik)</label>'+
-    '<input id="ptRoleFree" placeholder="mis. Desain tampilan">'+
+    '<label>Peran manual — isi sendiri</label>'+
+    '<input id="ptRoleFree" placeholder="tulis peran sesukamu, mis. desain tampilan kitab">'+
     '<label>Status</label><select id="ptStatus">'+statusOptionsHtml("Antri")+"</select>"+
     '<p id="ptErr" class="err small"></p><div class="row" style="margin-top:.5rem">'+
     '<button class="btn small" data-save-ptask="'+esc(pr.id)+'">Simpan tugas</button>'+
