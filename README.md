@@ -50,3 +50,19 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Teks, foto, dan VN mengikuti tujuan aktif.
 - Pesan sendiri bisa ditarik kembali: tombol Hapus pada pesan sendiri, konfirmasi, baris terhapus dari database (RLS delete hanya penulisnya), media terkait dibersihkan, tampilan lain ikut hilang saat polling.
 - Tugas dari Papan Tugas otomatis diumumkan ke grup sebagai kartu tugas rapi (kind `tugas`: judul, untuk kepala, status, dari, detail).
+
+## Proyek + pembagian tugas berempat (2026-12-11)
+- Tab Proyek: BRO (atau kepala) membuat proyek, misalnya pustaka kitab web, lalu mengatur
+  tugas tiap kepala SYLUS/NOMU/MORGAN/MAESTRO tersusun rapi per kepala dengan progress selesai/total.
+- Tombol bagi tugas berempat otomatis memakai peran tetap: SYLUS pimpin + cek keamanan,
+  NOMU repo GitHub/keamanan/desain/coding, MORGAN riset & pengetahuan, MAESTRO berita & konten populer.
+  Template bisa diedit sebelum proyek dibuat; tugas bisa diedit/dihapus/diubah statusnya setelahnya,
+  dan BRO boleh mengganti peran per proyek (mis. MORGAN desain).
+- Pilihan peran cepat: Keamanan, Desain, Coding/Repo, Riset, Konten/Berita, Pengujian,
+  Dokumentasi, Lainnya + teks bebas.
+- Proyek baru diumumkan ke grup sebagai kartu proyek (kind `proyek`) berisi judul, detail,
+  dan pembagian empat kepala. Tugas proyek yang selesai tetap memicu kartu hijau ✅ TUGAS SELESAI
+  otomatis, kini menyertakan nama proyek dan peran.
+- Data: tabel `apex_projects` (RLS allowlist BRO+berempat, hapus proyek hanya BRO),
+  `apex_tasks.project_id` + `apex_tasks.role_label`. Tugas proyek juga tampil di Papan Tugas
+  dengan label proyek/peran.

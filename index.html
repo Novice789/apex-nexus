@@ -52,7 +52,7 @@ label{font-size:.85rem;font-weight:600;color:var(--muted);display:block;margin:.
 /* chat full layar penuh */
 #view-chat{display:none}
 body.chatmode #view-chat{display:flex;flex-direction:column;height:100dvh}
-body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files{display:none!important}
+body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,body.chatmode #view-files,body.chatmode #view-projects{display:none!important}
 .chat-head{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid var(--line);background:var(--cream)}
 .chat-head .anton{font-size:1rem}
 .chat-head .members{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -108,6 +108,22 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 #quoteBar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.25rem .65rem;font-weight:700}
 .fileitem{display:flex;gap:.6rem;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.8rem;margin:.6rem 0}
 .fileitem .fname{font-weight:700;overflow-wrap:anywhere}
+.msg.projectcard{border:2px solid #2a5fa8;background:linear-gradient(180deg,#f2f7ff,#e3edfb);min-width:min(340px,88vw)}
+.projectcard .tk-head{color:#2a5fa8}
+.projectcard .tk-detail{background:rgba(42,95,168,.1)}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.9rem;margin:.7rem 0}
+.proj h3{margin:.1rem 0 .3rem;font-size:1.15rem}
+.progress{height:.55rem;background:var(--cream2);border-radius:999px;overflow:hidden;margin:.45rem 0}
+.progress i{display:block;height:100%;background:var(--green);border-radius:999px}
+.headgroup{border-top:2px solid var(--line);margin-top:.8rem;padding-top:.5rem}
+.headgroup>h4{margin:.2rem 0 .4rem;font-family:Anton,sans-serif;font-weight:400;letter-spacing:.03em}
+.ptask{background:#fffdf7;border:1px solid var(--line);border-radius:.8rem;padding:.65rem .75rem;margin:.45rem 0}
+.ptask b.t{overflow-wrap:anywhere}
+.rolepill{display:inline-block;border-radius:999px;padding:.08rem .55rem;font-size:.75rem;font-weight:700;background:rgba(42,95,168,.12);color:#2a5fa8}
+.tmpl{border:1px dashed var(--line);border-radius:.8rem;padding:.6rem .75rem;margin:.5rem 0;background:#fffdf7}
+.tmpl h4{margin:.1rem 0;font-family:Anton,sans-serif;font-weight:400}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
 @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.msg{max-width:92%}}
 </style>
 </head>
@@ -168,6 +184,7 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
   <nav class="tabs" id="tabs">
     <button data-view="dash" class="on">Dashboard</button>
     <button data-view="chat">Ruang Chat</button>
+    <button data-view="projects">Proyek</button>
     <button data-view="tasks">Papan Tugas</button>
     <button data-view="archives">Gudang Arsip</button>
     <button data-view="files">Berbagi File</button>
@@ -208,6 +225,26 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
     </div>
   </section>
 
+
+  <main id="view-projects" class="wrap hidden">
+    <h2 style="margin-top:.2rem">Proyek</h2>
+    <p class="small muted">Lempar satu proyek, atur tugas tiap kepala: SYLUS, NOMU, MORGAN, MAESTRO. Pembagian bisa diubah kapan saja.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Proyek baru</h3>
+      <label for="projTitle">Judul proyek</label>
+      <input id="projTitle" placeholder="mis. Pustaka Kitab Web">
+      <label for="projDetail">Detail / tujuan proyek</label>
+      <textarea id="projDetail" rows="3" placeholder="apa yang dibuat, untuk siapa, hasil akhirnya apa"></textarea>
+      <label class="row" style="margin-top:.8rem"><input type="checkbox" id="projAuto" checked style="width:auto"> Bagi tugas berempat otomatis</label>
+      <div id="projTemplate"></div>
+      <p class="small muted">Template di bawah bisa kamu edit dulu sebelum proyek dibuat, dan tugasnya tetap bisa diedit setelahnya.</p>
+      <p id="projErr" class="err small"></p>
+      <p id="projOk" class="ok small"></p>
+      <button class="btn" id="addProjBtn" style="margin-top:.6rem">Buat proyek &amp; umumkan ke grup</button>
+    </div>
+    <div id="projectsList"><p class="muted small">Memuat…</p></div>
+  </main>
+
   <main id="view-tasks" class="wrap hidden">
     <h2 style="margin-top:.2rem">Papan Tugas</h2>
     <div class="card">
@@ -219,6 +256,10 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
       <select id="taskAssignee">
         <option>SYLUS</option><option>NOMU</option><option>MORGAN</option><option>MAESTRO</option>
       </select>
+      <label for="taskProject">Proyek (opsional)</label>
+      <select id="taskProject"><option value="">Tanpa proyek</option></select>
+      <label for="taskRole">Peran (opsional)</label>
+      <select id="taskRole"><option value="">—</option></select>
       <label for="taskStatus">Status</label>
       <select id="taskStatus">
         <option>Antri</option><option>Dikerjakan</option><option>Menunggu BRO</option><option>Selesai</option><option>Dibatalkan</option>
@@ -310,7 +351,7 @@ function show(id){
 function setView(v){
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
-  ["dash","tasks","archives","files"].forEach(function(x){
+  ["dash","tasks","archives","files","projects"].forEach(function(x){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
   $("appTopbar").classList.toggle("hidden",v==="chat");
@@ -319,6 +360,7 @@ function setView(v){
   if(v==="tasks") loadTasks();
   if(v==="archives") loadArchives();
   if(v==="files") loadFiles();
+  if(v==="projects") loadProjects();
 }
 
 /* ---------- auth ---------- */
@@ -496,7 +538,7 @@ function chatPayload(extra){
 }
 function clearReply(){replyTarget=null;var q=$("quoteBar");if(q)q.classList.add("hidden")}
 function startReply(m){
-  var tk=parseTask(m); var snippet=(tk?("Tugas: "+tk.title):(m.body||(m.kind==="foto"?"Foto":m.kind==="vn"?"VN suara":""))).slice(0,180);
+  var tk=parseTask(m); var pj=parseProject(m); var snippet=(pj?("Proyek: "+pj.title):tk?("Tugas: "+tk.title):(m.body||(m.kind==="foto"?"Foto":m.kind==="vn"?"VN suara":""))).slice(0,180);
   replyTarget={id:m.id,quote:m.author+": "+snippet};
   $("quoteText").textContent="Membalas "+replyTarget.quote;
   $("quoteBar").classList.remove("hidden"); $("draft").focus();
@@ -504,6 +546,11 @@ function startReply(m){
 function nearBottom(){var el=$("msgs");return el.scrollHeight-el.scrollTop-el.clientHeight<120}
 function scrollMsgs(force){var el=$("msgs");
   if(force||nearBottom()){el.scrollTop=el.scrollHeight;$("newMsgBtn").classList.add("hidden")}}
+function parseProject(m){
+  if(m.kind!=="proyek")return null;
+  try{var t=JSON.parse(m.body);if(t&&t.title)return t}catch(e){}
+  return {title:m.body||"Proyek",detail:"",assignments:[]};
+}
 function parseTask(m){
   if(m.kind!=="tugas"&&m.kind!=="selesai")return null;
   try{var t=JSON.parse(m.body);if(t&&t.title)return t}catch(e){}
@@ -526,16 +573,25 @@ function renderMsg(m){
   var wasNear=nearBottom();
   var div=document.createElement("div");
   div.dataset.mid=m.id; div.dataset.created=m.created_at||"";
-  var task=parseTask(m);
-  div.className="msg"+(m.author===myAuthor()?" me":"")+(task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
+  var task=parseTask(m); var proj=parseProject(m);
+  div.className="msg"+(m.author===myAuthor()?" me":"")+(proj?" taskcard projectcard":task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
   var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
     {hour:"2-digit",minute:"2-digit"}):"";
   div.innerHTML='<div class="meta" style="color:'+(COLORS[m.author]||"#211a0e")+'">'+
     esc(m.author)+(m.recipient?' <span class="muted">→ '+esc(m.recipient)+"</span>":"")+
     "<time>"+esc(time)+"</time></div>"+
     (m.reply_quote?'<div class="quote">'+esc(m.reply_quote)+"</div>":"")+
-    (task?'<div class="tk-head">'+(m.kind==="selesai"?"✅ TUGAS SELESAI":"📌 TUGAS BARU")+'</div><div class="tk-title">'+esc(task.title)+"</div>"+
+    (proj?'<div class="tk-head">🏗️ PROYEK BARU</div><div class="tk-title">'+esc(proj.title)+"</div>"+
+      (proj.detail?'<div class="tk-detail">'+esc(proj.detail)+"</div>":"")+
+      (proj.assignments&&proj.assignments.length?proj.assignments.map(function(a){
+        return '<div class="tk-row"><span>'+esc(a.assignee)+'</span><b>'+esc(a.role||"")+"</b></div>"+
+          (a.title?'<div class="small" style="padding:.15rem 0 .35rem">'+esc(a.title)+"</div>":"")}).join("")
+        :'<div class="small muted" style="margin-top:.4rem">Pembagian tugas menyusul di tab Proyek.</div>')+
+      '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"
+     :task?'<div class="tk-head">'+(m.kind==="selesai"?"✅ TUGAS SELESAI":"📌 TUGAS BARU")+'</div><div class="tk-title">'+esc(task.title)+"</div>"+
+      (task.project?'<div class="tk-row"><span>Proyek</span><b>'+esc(task.project)+"</b></div>":"")+
       '<div class="tk-row"><span>Untuk</span><b>'+esc(task.assignee||"-")+"</b></div>"+
+      (task.role?'<div class="tk-row"><span>Peran</span><b>'+esc(task.role)+"</b></div>":"")+
       '<div class="tk-row"><span>Status</span><b>'+esc(task.status||"Antri")+"</b></div>"+
       '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"+
       (task.detail?'<div class="tk-detail">'+esc(task.detail)+"</div>":"")
@@ -712,14 +768,266 @@ $("uploadFileBtn").addEventListener("click",async function(){
   $("uploadFileBtn").disabled=false;
 });
 
+/* ---------- proyek + pembagian tugas berempat ---------- */
+var HEADS=["SYLUS","NOMU","MORGAN","MAESTRO"];
+var ROLE_OPTIONS=["Keamanan","Desain","Coding/Repo","Riset","Konten/Berita","Pengujian","Dokumentasi","Lainnya"];
+var TASK_STATUSES=["Antri","Dikerjakan","Menunggu BRO","Selesai","Dibatalkan"];
+var HEAD_TEMPLATES={
+  SYLUS:{role:"Keamanan",title:"Pimpin proyek & cek keamanan web/aplikasi",
+    detail:"Pimpin pembagian kerja, periksa keamanan web dan aplikasi, putuskan hasil akhir sebelum dilaporkan ke BRO."},
+  NOMU:{role:"Coding/Repo",title:"Telusuri repo GitHub, keamanan, desain & coding",
+    detail:"Cek repo dan kode: struktur, keamanan, kualitas desain/coding, lalu perbaiki atau laporkan celahnya."},
+  MORGAN:{role:"Riset",title:"Riset & pengetahuan pendukung proyek",
+    detail:"Kumpulkan bahan, referensi, dan pengetahuan yang dibutuhkan proyek; saring yang benar dan relevan."},
+  MAESTRO:{role:"Konten/Berita",title:"Berita, konten populer & permukaan publik",
+    detail:"Cek sisi publik: konten, pengumuman, dan hal populer/terbaru yang bisa mengangkat proyek."}
+};
+var projectsCache=[], projectTasksCache=[], openProjectId=null, editingTaskId=null;
+function roleOptionsHtml(sel){
+  return ROLE_OPTIONS.map(function(r){
+    return '<option value="'+esc(r)+'"'+(r===sel?" selected":"")+">"+esc(r)+"</option>"}).join("");
+}
+function statusOptionsHtml(sel){
+  return TASK_STATUSES.map(function(x){
+    return '<option value="'+esc(x)+'"'+(x===sel?" selected":"")+">"+esc(x)+"</option>"}).join("");
+}
+function buildProjTemplate(){
+  $("projTemplate").innerHTML=HEADS.map(function(h){
+    var t=HEAD_TEMPLATES[h];
+    return '<div class="tmpl"><h4 style="color:'+COLORS[h]+'">'+h+'</h4>'+
+      '<div class="grid2"><div><label>Peran '+h+'</label>'+
+      '<select data-tmpl-role="'+h+'">'+roleOptionsHtml(t.role)+"</select></div>"+
+      '<div><label>Peran bebas (bila Lainnya)</label>'+
+      '<input data-tmpl-rolefree="'+h+'" placeholder="mis. Desain tampilan"></div></div>'+
+      '<label>Judul tugas '+h+'</label><input data-tmpl-title="'+h+'" value="'+esc(t.title)+'">'+
+      '<label>Detail tugas '+h+'</label><textarea data-tmpl-detail="'+h+'" rows="2">'+esc(t.detail)+"</textarea></div>";
+  }).join("");
+}
+function readTemplate(){
+  return HEADS.map(function(h){
+    var role=document.querySelector('[data-tmpl-role="'+h+'"]').value;
+    var free=document.querySelector('[data-tmpl-rolefree="'+h+'"]').value.trim();
+    if(role==="Lainnya"&&free)role=free;
+    return {assignee:h,role:role,
+      title:document.querySelector('[data-tmpl-title="'+h+'"]').value.trim()||HEAD_TEMPLATES[h].title,
+      detail:document.querySelector('[data-tmpl-detail="'+h+'"]').value.trim()};
+  });
+}
+async function announceProject(proj,assignments){
+  await api("/rest/v1/apex_chat_messages",{method:"POST",body:{
+    author:myAuthor(),recipient:null,kind:"proyek",
+    body:JSON.stringify({title:proj.title,detail:proj.detail||"",assignments:assignments||[]})}});
+}
+$("addProjBtn").addEventListener("click",async function(){
+  $("projErr").textContent="";$("projOk").textContent="";
+  var title=$("projTitle").value.trim();
+  if(!title){$("projErr").textContent="Judul proyek wajib diisi.";return}
+  $("addProjBtn").disabled=true;
+  try{
+    var rows=await api("/rest/v1/apex_projects",{method:"POST",prefer:"return=representation",
+      body:{title:title,detail:$("projDetail").value.trim()||null,status:"Aktif",created_by:myAuthor()}});
+    var proj=rows[0], assignments=[];
+    if($("projAuto").checked){
+      assignments=readTemplate();
+      await api("/rest/v1/apex_tasks",{method:"POST",body:assignments.map(function(a){
+        return {title:a.title,detail:a.detail||null,assignee:a.assignee,status:"Antri",
+          project_id:proj.id,role_label:a.role}})});
+    }
+    try{await announceProject(proj,assignments)}
+    catch(e2){$("projErr").textContent="Proyek tersimpan, tapi pengumuman ke grup gagal: "+e2.message}
+    $("projTitle").value="";$("projDetail").value="";buildProjTemplate();
+    openProjectId=proj.id;
+    $("projOk").textContent="Proyek dibuat: "+title+(assignments.length?" — tugas berempat sudah dibagi.":"");
+    await loadProjects();
+  }catch(e){$("projErr").textContent="Gagal buat proyek: "+e.message}
+  $("addProjBtn").disabled=false;
+});
+function projProgress(tasks){
+  var active=tasks.filter(function(t){return t.status!=="Dibatalkan"});
+  var done=active.filter(function(t){return t.status==="Selesai"}).length;
+  return {done:done,total:active.length,
+    pct:active.length?Math.round(done*100/active.length):0};
+}
+async function loadProjects(){
+  var list=$("projectsList");
+  try{
+    projectsCache=await api("/rest/v1/apex_projects?select=id,title,detail,status,created_by,created_at&order=created_at.desc");
+    projectTasksCache=await api("/rest/v1/apex_tasks?select=id,title,detail,assignee,status,project_id,role_label,created_at&project_id=not.is.null&order=created_at.asc");
+    renderProjects();
+  }catch(e){list.innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
+}
+function renderProjects(){
+  var list=$("projectsList");
+  if(!projectsCache.length){list.innerHTML='<p class="muted small">Belum ada proyek. Buat proyek pertamamu di atas.</p>';return}
+  list.innerHTML=projectsCache.map(function(pr){
+    var tasks=projectTasksCache.filter(function(t){return t.project_id===pr.id});
+    var pg=projProgress(tasks), open=openProjectId===pr.id;
+    var html='<div class="proj"><div class="head"><h3>🏗️ '+esc(pr.title)+'</h3>'+
+      '<span class="pill">'+esc(pr.status)+"</span></div>"+
+      (pr.detail?'<div class="small detail" style="white-space:pre-wrap">'+esc(pr.detail)+"</div>":"")+
+      '<div class="small muted">Dari '+esc(pr.created_by)+" · "+
+      esc(pr.created_at?new Date(pr.created_at).toLocaleString("id-ID"):"")+"</div>"+
+      '<div class="progress"><i style="width:'+pg.pct+'%"></i></div>'+
+      '<div class="small"><b>'+pg.done+"/"+pg.total+" tugas selesai ("+pg.pct+"%)</b></div>"+
+      '<div class="row" style="margin-top:.55rem">'+
+      '<button class="btn small" data-open-proj="'+esc(pr.id)+'">'+(open?"Tutup":"Buka & atur tugas")+"</button>"+
+      '<select data-proj-status="'+esc(pr.id)+'">'+
+      ["Aktif","Dikerjakan","Menunggu BRO","Selesai","Dibatalkan"].map(function(x){
+        return '<option value="'+x+'"'+(pr.status===x?" selected":"")+">"+x+"</option>"}).join("")+
+      "</select>"+
+      (myAuthor()==="BRO"?'<button class="btn ghost small" data-del-proj="'+esc(pr.id)+'">Hapus proyek</button>':"")+
+      "</div>";
+    if(open)html+=renderProjectDetail(pr,tasks);
+    return html+"</div>";
+  }).join("");
+  wireProjectEvents();
+}
+function renderProjectDetail(pr,tasks){
+  var html="";
+  var missing=HEADS.filter(function(h){
+    return !tasks.some(function(t){return t.assignee===h&&t.status!=="Dibatalkan"})});
+  if(missing.length){
+    html+='<div class="row" style="margin-top:.6rem"><button class="btn ghost small" data-auto-proj="'+esc(pr.id)+
+      '">Bagi tugas otomatis untuk yang belum dapat ('+missing.join(", ")+")</button></div>";
+  }
+  HEADS.forEach(function(h){
+    var mine=tasks.filter(function(t){return t.assignee===h});
+    html+='<div class="headgroup"><h4 style="color:'+COLORS[h]+'">'+h+
+      ' <span class="small muted">('+mine.filter(function(t){return t.status==="Selesai"}).length+
+      "/"+mine.filter(function(t){return t.status!=="Dibatalkan"}).length+' selesai)</span></h4>';
+    html+=mine.length?mine.map(function(t){return renderProjectTask(t)}).join("")
+      :'<p class="small muted">Belum ada tugas untuk '+h+'.</p>';
+    html+="</div>";
+  });
+  html+='<div class="tmpl" style="margin-top:.9rem"><h4 id="ptFormTitle">Tambah tugas proyek</h4>'+
+    '<label>Judul tugas</label><input id="ptTitle" placeholder="mis. Desain halaman pustaka kitab">'+
+    '<label>Detail</label><textarea id="ptDetail" rows="2" placeholder="detail tugas, teks saja"></textarea>'+
+    '<div class="grid2"><div><label>Untuk kepala</label><select id="ptAssignee">'+
+    HEADS.map(function(h){return "<option>"+h+"</option>"}).join("")+"</select></div>"+
+    '<div><label>Peran</label><select id="ptRole">'+roleOptionsHtml("Riset")+"</select></div></div>"+
+    '<label>Peran bebas (bila Lainnya / mau lebih spesifik)</label>'+
+    '<input id="ptRoleFree" placeholder="mis. Desain tampilan">'+
+    '<label>Status</label><select id="ptStatus">'+statusOptionsHtml("Antri")+"</select>"+
+    '<p id="ptErr" class="err small"></p><div class="row" style="margin-top:.5rem">'+
+    '<button class="btn small" data-save-ptask="'+esc(pr.id)+'">Simpan tugas</button>'+
+    '<button class="btn ghost small hidden" id="ptCancelEdit">Batal edit</button></div></div>';
+  return html;
+}
+function renderProjectTask(t){
+  var canDelete=myAuthor()==="BRO"||t.assignee===myAuthor();
+  return '<div class="ptask"><b class="t">'+esc(t.title)+"</b> "+
+    (t.role_label?'<span class="rolepill">'+esc(t.role_label)+"</span>":"")+
+    (t.detail?'<div class="small detail" style="white-space:pre-wrap;margin-top:.25rem">'+esc(t.detail)+"</div>":"")+
+    '<div class="row" style="margin-top:.45rem"><select data-ptask-status="'+esc(t.id)+'">'+
+    statusOptionsHtml(t.status)+"</select>"+
+    '<button class="btn ghost small" data-edit-ptask="'+esc(t.id)+'">Edit</button>'+
+    (canDelete?'<button class="btn ghost small" data-del-ptask="'+esc(t.id)+'">Hapus</button>':"")+
+    "</div></div>";
+}
+function wireProjectEvents(){
+  document.querySelectorAll("[data-open-proj]").forEach(function(b){
+    b.addEventListener("click",function(){
+      openProjectId=openProjectId===b.dataset.openProj?null:b.dataset.openProj;
+      editingTaskId=null;renderProjects()})});
+  document.querySelectorAll("[data-proj-status]").forEach(function(sel){
+    sel.addEventListener("change",async function(){
+      try{await api("/rest/v1/apex_projects?id=eq."+encodeURIComponent(sel.dataset.projStatus),
+        {method:"PATCH",body:{status:sel.value,updated_at:new Date().toISOString()}});
+        await loadProjects();
+      }catch(e){alert("Gagal ubah status proyek: "+e.message);loadProjects()}})});
+  document.querySelectorAll("[data-del-proj]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      if(!confirm("Hapus proyek ini beserta semua tugas proyeknya?"))return;
+      try{await api("/rest/v1/apex_projects?id=eq."+encodeURIComponent(b.dataset.delProj),{method:"DELETE"});
+        if(openProjectId===b.dataset.delProj)openProjectId=null;await loadProjects();
+      }catch(e){alert("Gagal hapus proyek: "+e.message)}})});
+  document.querySelectorAll("[data-auto-proj]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var pr=projectsCache.filter(function(x){return x.id===b.dataset.autoProj})[0];if(!pr)return;
+      var tasks=projectTasksCache.filter(function(t){return t.project_id===pr.id});
+      var missing=HEADS.filter(function(h){
+        return !tasks.some(function(t){return t.assignee===h&&t.status!=="Dibatalkan"})});
+      b.disabled=true;
+      try{
+        await api("/rest/v1/apex_tasks",{method:"POST",body:missing.map(function(h){
+          var t=HEAD_TEMPLATES[h];
+          return {title:t.title,detail:t.detail,assignee:h,status:"Antri",
+            project_id:pr.id,role_label:t.role}})});
+        await loadProjects();
+      }catch(e){alert("Gagal bagi tugas otomatis: "+e.message);b.disabled=false}})});
+  document.querySelectorAll("[data-ptask-status]").forEach(function(sel){
+    sel.addEventListener("change",async function(){
+      try{await api("/rest/v1/apex_tasks?id=eq."+encodeURIComponent(sel.dataset.ptaskStatus),
+        {method:"PATCH",body:{status:sel.value,updated_at:new Date().toISOString()}});
+        await loadProjects();
+      }catch(e){alert("Gagal ubah status tugas: "+e.message);loadProjects()}})});
+  document.querySelectorAll("[data-del-ptask]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      if(!confirm("Hapus tugas proyek ini?"))return;
+      try{await api("/rest/v1/apex_tasks?id=eq."+encodeURIComponent(b.dataset.delPtask),{method:"DELETE"});
+        if(editingTaskId===b.dataset.delPtask)editingTaskId=null;await loadProjects();
+      }catch(e){alert("Gagal hapus tugas: "+e.message)}})});
+  document.querySelectorAll("[data-edit-ptask]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=projectTasksCache.filter(function(x){return x.id===b.dataset.editPtask})[0];if(!t)return;
+      editingTaskId=t.id;
+      $("ptFormTitle").textContent="Edit tugas — "+t.assignee;
+      $("ptTitle").value=t.title||"";$("ptDetail").value=t.detail||"";
+      $("ptAssignee").value=t.assignee;
+      if(ROLE_OPTIONS.indexOf(t.role_label)>=0){$("ptRole").value=t.role_label;$("ptRoleFree").value=""}
+      else{$("ptRole").value="Lainnya";$("ptRoleFree").value=t.role_label||""}
+      $("ptStatus").value=t.status;
+      $("ptCancelEdit").classList.remove("hidden");
+      $("ptTitle").focus();$("ptTitle").scrollIntoView({behavior:"smooth",block:"center"});
+    })});
+  var cancel=$("ptCancelEdit");
+  if(cancel)cancel.addEventListener("click",function(){editingTaskId=null;renderProjects()});
+  document.querySelectorAll("[data-save-ptask]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var title=$("ptTitle").value.trim();
+      if(!title){$("ptErr").textContent="Judul tugas wajib diisi.";return}
+      var role=$("ptRole").value,free=$("ptRoleFree").value.trim();
+      if(free)role=free;
+      var payload={title:title,detail:$("ptDetail").value.trim()||null,
+        assignee:$("ptAssignee").value,role_label:role,status:$("ptStatus").value,
+        updated_at:new Date().toISOString()};
+      b.disabled=true;
+      try{
+        if(editingTaskId){
+          await api("/rest/v1/apex_tasks?id=eq."+encodeURIComponent(editingTaskId),
+            {method:"PATCH",body:payload});
+          editingTaskId=null;
+        }else{
+          payload.project_id=b.dataset.savePtask;
+          await api("/rest/v1/apex_tasks",{method:"POST",body:payload});
+        }
+        await loadProjects();
+      }catch(e){$("ptErr").textContent="Gagal simpan tugas: "+e.message;b.disabled=false}
+    })});
+}
+buildProjTemplate();
+
+
 /* ---------- tasks ---------- */
 async function loadTasks(){
   try{
-    var rows=await api("/rest/v1/apex_tasks?select=id,title,detail,assignee,status,created_at&order=created_at.desc");
+    var projs=[];
+    try{projs=await api("/rest/v1/apex_projects?select=id,title&order=created_at.desc")}catch(e0){}
+    var projName={};projs.forEach(function(x){projName[x.id]=x.title});
+    var curProj=$("taskProject").value;
+    $("taskProject").innerHTML='<option value="">Tanpa proyek</option>'+projs.map(function(x){
+      return '<option value="'+esc(x.id)+'"'+(x.id===curProj?" selected":"")+">"+esc(x.title)+"</option>"}).join("");
+    if(!$("taskRole").dataset.filled){
+      $("taskRole").innerHTML='<option value="">—</option>'+roleOptionsHtml("");
+      $("taskRole").dataset.filled="1";
+    }
+    var rows=await api("/rest/v1/apex_tasks?select=id,title,detail,assignee,status,project_id,role_label,created_at&order=created_at.desc");
     $("tasksList").innerHTML=rows.length?rows.map(function(t){
       return '<div class="task"><h3>'+esc(t.title)+'</h3>'+
         (t.detail?'<div class="small detail">'+esc(t.detail)+"</div>":"")+
         '<div class="row" style="margin-top:.5rem"><span class="pill">'+esc(t.assignee)+"</span>"+
+        (t.project_id&&projName[t.project_id]?'<span class="rolepill">🏗️ '+esc(projName[t.project_id])+"</span>":"")+
+        (t.role_label?'<span class="rolepill">'+esc(t.role_label)+"</span>":"")+
         '<select data-task="'+esc(t.id)+'">'+
         ["Antri","Dikerjakan","Menunggu BRO","Selesai","Dibatalkan"].map(function(s){
           return '<option value="'+s+'"'+(t.status===s?" selected":"")+">"+s+"</option>"}).join("")+
@@ -737,11 +1045,15 @@ $("addTaskBtn").addEventListener("click",async function(){
   $("taskErr").textContent="";
   if(!$("taskTitle").value.trim()){$("taskErr").textContent="Judul wajib diisi.";return}
   try{
+    var projId=$("taskProject").value||null;
+    var projTitle=projId?$("taskProject").options[$("taskProject").selectedIndex].text:"";
     var task={title:$("taskTitle").value.trim(),detail:$("taskDetail").value.trim(),
-      assignee:$("taskAssignee").value,status:$("taskStatus").value};
+      assignee:$("taskAssignee").value,status:$("taskStatus").value,
+      project:projTitle,role:$("taskRole").value||""};
     await api("/rest/v1/apex_tasks",{method:"POST",body:{
       title:task.title,detail:task.detail||null,
-      assignee:task.assignee,status:task.status}});
+      assignee:task.assignee,status:task.status,
+      project_id:projId,role_label:task.role||null}});
     try{
       await api("/rest/v1/apex_chat_messages",{method:"POST",body:{
         author:myAuthor(),recipient:null,kind:"tugas",
