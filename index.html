@@ -94,6 +94,9 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
 .replybtn{border:0;background:transparent;color:var(--gold2);font-weight:700;font-size:.78rem;padding:.25rem .6rem 0 0;cursor:pointer}
 .delbtn{border:0;background:transparent;color:var(--red);font-weight:700;font-size:.78rem;padding:.25rem 0 0;cursor:pointer}
 .msg.taskcard{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,#f6efe0);min-width:min(320px,86vw)}
+.msg.donecard{border:2px solid #1d7a3a;background:linear-gradient(180deg,#eefbf1,#dff5e4);min-width:min(320px,86vw)}
+.donecard .tk-head{color:#1d7a3a}
+.donecard .tk-detail{background:rgba(29,122,58,.12)}
 .taskcard .tk-head{font-family:Anton,sans-serif;letter-spacing:.04em;color:var(--gold2);font-size:.82rem}
 .taskcard .tk-title{font-family:Anton,sans-serif;font-size:1.25rem;line-height:1.15;margin:.25rem 0 .5rem}
 .taskcard .tk-row{display:flex;gap:.5rem;justify-content:space-between;border-top:1px dashed var(--line);padding:.35rem 0;font-size:.88rem}
@@ -502,7 +505,7 @@ function nearBottom(){var el=$("msgs");return el.scrollHeight-el.scrollTop-el.cl
 function scrollMsgs(force){var el=$("msgs");
   if(force||nearBottom()){el.scrollTop=el.scrollHeight;$("newMsgBtn").classList.add("hidden")}}
 function parseTask(m){
-  if(m.kind!=="tugas")return null;
+  if(m.kind!=="tugas"&&m.kind!=="selesai")return null;
   try{var t=JSON.parse(m.body);if(t&&t.title)return t}catch(e){}
   return {title:m.body||"Tugas",detail:"",assignee:"",status:""};
 }
@@ -524,14 +527,14 @@ function renderMsg(m){
   var div=document.createElement("div");
   div.dataset.mid=m.id; div.dataset.created=m.created_at||"";
   var task=parseTask(m);
-  div.className="msg"+(m.author===myAuthor()?" me":"")+(task?" taskcard":"");
+  div.className="msg"+(m.author===myAuthor()?" me":"")+(task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
   var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
     {hour:"2-digit",minute:"2-digit"}):"";
   div.innerHTML='<div class="meta" style="color:'+(COLORS[m.author]||"#211a0e")+'">'+
     esc(m.author)+(m.recipient?' <span class="muted">→ '+esc(m.recipient)+"</span>":"")+
     "<time>"+esc(time)+"</time></div>"+
     (m.reply_quote?'<div class="quote">'+esc(m.reply_quote)+"</div>":"")+
-    (task?'<div class="tk-head">📌 TUGAS BARU</div><div class="tk-title">'+esc(task.title)+"</div>"+
+    (task?'<div class="tk-head">'+(m.kind==="selesai"?"✅ TUGAS SELESAI":"📌 TUGAS BARU")+'</div><div class="tk-title">'+esc(task.title)+"</div>"+
       '<div class="tk-row"><span>Untuk</span><b>'+esc(task.assignee||"-")+"</b></div>"+
       '<div class="tk-row"><span>Status</span><b>'+esc(task.status||"Antri")+"</b></div>"+
       '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"+
