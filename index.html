@@ -235,6 +235,8 @@ body.chatmode .tabs,body.chatmode #view-dash,body.chatmode #view-tasks,body.chat
       <input id="projTitle" placeholder="mis. Pustaka Kitab Web">
       <label for="projDetail">Detail / tujuan proyek</label>
       <textarea id="projDetail" rows="3" placeholder="apa yang dibuat, untuk siapa, hasil akhirnya apa"></textarea>
+      <label for="projLink">Link web proyek</label>
+      <input id="projLink" type="url" inputmode="url" placeholder="tempel link webnya di sini, mis. https://...">
       <label class="row" style="margin-top:.8rem"><input type="checkbox" id="projAuto" checked style="width:auto"> Bagi tugas berempat otomatis</label>
       <div id="projTemplate"></div>
       <p class="small muted">Template di bawah bisa kamu edit dulu sebelum proyek dibuat, dan tugasnya tetap bisa diedit setelahnya.</p>
@@ -583,6 +585,7 @@ function renderMsg(m){
     (m.reply_quote?'<div class="quote">'+esc(m.reply_quote)+"</div>":"")+
     (proj?'<div class="tk-head">🏗️ PROYEK BARU</div><div class="tk-title">'+esc(proj.title)+"</div>"+
       (proj.detail?'<div class="tk-detail">'+esc(proj.detail)+"</div>":"")+
+      (proj.link?'<div class="tk-row"><span>Link web</span><a href="'+esc(proj.link)+'" target="_blank" rel="noopener">Buka web</a></div>':"")+
       (proj.assignments&&proj.assignments.length?proj.assignments.map(function(a){
         return '<div class="tk-row"><span>'+esc(a.assignee)+'</span><b>'+esc(a.role||"")+"</b></div>"+
           (a.title?'<div class="small" style="padding:.15rem 0 .35rem">'+esc(a.title)+"</div>":"")}).join("")
@@ -816,7 +819,7 @@ function readTemplate(){
 async function announceProject(proj,assignments){
   await api("/rest/v1/apex_chat_messages",{method:"POST",body:{
     author:myAuthor(),recipient:null,kind:"proyek",
-    body:JSON.stringify({title:proj.title,detail:proj.detail||"",assignments:assignments||[]})}});
+    body:JSON.stringify({title:proj.title,detail:proj.detail||"",link:proj.link_url||"",assignments:assignments||[]})}});
 }
 $("addProjBtn").addEventListener("click",async function(){
   $("projErr").textContent="";$("projOk").textContent="";
@@ -825,7 +828,7 @@ $("addProjBtn").addEventListener("click",async function(){
   $("addProjBtn").disabled=true;
   try{
     var rows=await api("/rest/v1/apex_projects",{method:"POST",prefer:"return=representation",
-      body:{title:title,detail:$("projDetail").value.trim()||null,status:"Aktif",created_by:myAuthor()}});
+      body:{title:title,detail:$("projDetail").value.trim()||null,link_url:$("projLink").value.trim()||null,status:"Aktif",created_by:myAuthor()}});
     var proj=rows[0], assignments=[];
     if($("projAuto").checked){
       assignments=readTemplate();
@@ -835,7 +838,7 @@ $("addProjBtn").addEventListener("click",async function(){
     }
     try{await announceProject(proj,assignments)}
     catch(e2){$("projErr").textContent="Proyek tersimpan, tapi pengumuman ke grup gagal: "+e2.message}
-    $("projTitle").value="";$("projDetail").value="";buildProjTemplate();
+    $("projTitle").value="";$("projDetail").value="";$("projLink").value="";buildProjTemplate();
     openProjectId=proj.id;
     $("projOk").textContent="Proyek dibuat: "+title+(assignments.length?" — tugas berempat sudah dibagi.":"");
     await loadProjects();
@@ -851,7 +854,7 @@ function projProgress(tasks){
 async function loadProjects(){
   var list=$("projectsList");
   try{
-    projectsCache=await api("/rest/v1/apex_projects?select=id,title,detail,status,created_by,created_at&order=created_at.desc");
+    projectsCache=await api("/rest/v1/apex_projects?select=id,title,detail,link_url,status,created_by,created_at&order=created_at.desc");
     projectTasksCache=await api("/rest/v1/apex_tasks?select=id,title,detail,assignee,status,project_id,role_label,created_at&project_id=not.is.null&order=created_at.asc");
     renderProjects();
   }catch(e){list.innerHTML='<p class="err small">'+esc(e.message)+"</p>"}
@@ -865,6 +868,7 @@ function renderProjects(){
     var html='<div class="proj"><div class="head"><h3>🏗️ '+esc(pr.title)+'</h3>'+
       '<span class="pill">'+esc(pr.status)+"</span></div>"+
       (pr.detail?'<div class="small detail" style="white-space:pre-wrap">'+esc(pr.detail)+"</div>":"")+
+      (pr.link_url?'<div class="small" style="margin:.35rem 0"><a href="'+esc(pr.link_url)+'" target="_blank" rel="noopener">🔗 Buka link web proyek</a></div>':"")+
       '<div class="small muted">Dari '+esc(pr.created_by)+" · "+
       esc(pr.created_at?new Date(pr.created_at).toLocaleString("id-ID"):"")+"</div>"+
       '<div class="progress"><i style="width:'+pg.pct+'%"></i></div>'+
