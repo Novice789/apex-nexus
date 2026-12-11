@@ -160,6 +160,21 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
 .tmpl h4{margin:.1rem 0;font-family:Anton,sans-serif;font-weight:400}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+
+/* indikator sedang mengetik */
+#typingBar{padding:.15rem .7rem .45rem;background:var(--cream)}
+#typingBar:empty{display:none}
+.typingbubble{display:inline-flex;align-items:center;gap:.45rem;background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:.32rem .8rem;font-size:.85rem;
+  box-shadow:0 2px 8px rgba(33,26,14,.08)}
+.typingbubble b{font-weight:700}
+.tdots{display:inline-flex;gap:.22rem;align-items:center}
+.tdots i{width:.42rem;height:.42rem;border-radius:50%;background:var(--gold);
+  animation:tblink 1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.18s}
+.tdots i:nth-child(3){animation-delay:.36s}
+@keyframes tblink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+.threadbar button .tdotmark{color:var(--green);font-size:.7rem;vertical-align:top}
 @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.msg{max-width:92%}}
 </style>
 </head>
@@ -253,6 +268,7 @@ body.chatmode #view-dash,body.chatmode #view-tasks,body.chatmode #view-archives,
     <div class="chatwrap">
       <div id="msgs" aria-live="polite"></div>
       <button id="newMsgBtn" class="btn small hidden">Pesan baru ↓</button>
+      <div id="typingBar" aria-live="polite"></div>
       <div id="mediaStatus"></div>
       <div id="quoteBar" class="hidden"><div class="quote" id="quoteText"></div><button type="button" id="quoteCancel">Batal</button></div>
       <form class="composer" id="composer">
@@ -407,7 +423,7 @@ function setView(v){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
   $("appTopbar").classList.toggle("hidden",v==="chat");
-  if(v==="chat"){buildThreadBar();scrollMsgs(true);pollChat()}
+  if(v==="chat"){buildThreadBar();scrollMsgs(true);pollChat();pollTyping()}
   if(v==="dash") loadDash();
   if(v==="tasks") loadTasks();
   if(v==="archives") loadArchives();
@@ -560,8 +576,11 @@ function buildThreadBar(){
   var bar=$("threadBar"); if(!bar)return;
   if(threadOptions().indexOf(activeThread)<0)activeThread="GRUP";
   bar.innerHTML=threadOptions().map(function(t){
+    var adaMengetik=(typeof typingRows!=="undefined"?typingRows:[]).some(function(r){
+      if(r.head===myAuthor()||new Date(r.expires_at).getTime()<=Date.now())return false;
+      return t==="GRUP"?!r.recipient:(r.head===t&&r.recipient===myAuthor())});
     return '<button type="button" data-thread="'+t+'" class="'+(t===activeThread?"on":"")+'">'+
-      (t==="GRUP"?"Grup":t)+"</button>"}).join("");
+      (t==="GRUP"?"Grup":t)+(adaMengetik?' <span class="tdotmark">●</span>':"")+"</button>"}).join("");
   bar.querySelectorAll("[data-thread]").forEach(function(b){
     b.addEventListener("click",function(){switchThread(b.dataset.thread)})});
   $("threadMembers").textContent=activeThread==="GRUP"
@@ -574,7 +593,7 @@ function switchThread(t){
   activeThread=t; clearReply();
   seenIds={}; msgById={}; msgCount=0; $("msgs").innerHTML="";
   $("newMsgBtn").classList.add("hidden");
-  buildThreadBar(); pollChat(); scrollMsgs(true);
+  stopTyping(); buildThreadBar(); pollChat(); pollTyping(); scrollMsgs(true);
 }
 function msgMatches(m){
   if(activeThread==="GRUP")return !m.recipient;
@@ -698,6 +717,65 @@ async function pollChat(){
   }catch(e){/* diam saja, coba lagi siklus berikut */}
 }
 setInterval(pollChat,5000);
+
+/* ---------- indikator sedang mengetik ---------- */
+var typingRows=[], lastTypingSent=0, typingClearTimer=null;
+function typingMatches(r){
+  if(!r||r.head===myAuthor())return false;
+  if(activeThread==="GRUP")return !r.recipient;
+  return r.head===activeThread&&r.recipient===myAuthor();
+}
+function renderTyping(){
+  var bar=$("typingBar"); if(!bar)return;
+  var now=Date.now();
+  var active=typingRows.filter(function(r){
+    return typingMatches(r)&&new Date(r.expires_at).getTime()>now});
+  if(!active.length){bar.innerHTML="";return}
+  var names=active.map(function(r){
+    return '<b style="color:'+(COLORS[r.head]||"#211a0e")+'">'+esc(r.head)+"</b>"});
+  var label=names.length===1?names[0]+" sedang mengetik"
+    :names.slice(0,-1).join(", ")+" dan "+names[names.length-1]+" sedang mengetik";
+  var wasNear=nearBottom();
+  bar.innerHTML='<span class="typingbubble">'+label+
+    '<span class="tdots"><i></i><i></i><i></i></span></span>';
+  if(wasNear)scrollMsgs(true);
+}
+async function pollTyping(){
+  if(!session()||!document.body.classList.contains("chatmode"))return;
+  try{
+    var rows=await api("/rest/v1/apex_typing?select=head,recipient,updated_at,expires_at&expires_at=gt."+
+      encodeURIComponent(new Date().toISOString()));
+    typingRows=rows||[]; renderTyping(); buildThreadBar();
+  }catch(e){/* diam saja, coba lagi siklus berikut */}
+}
+setInterval(pollTyping,2000);
+async function sendTyping(on){
+  if(!session())return;
+  try{
+    if(on){
+      await api("/rest/v1/apex_typing?on_conflict=head",{method:"POST",
+        prefer:"resolution=merge-duplicates",
+        body:{head:myAuthor(),
+          recipient:activeThread==="GRUP"?null:activeThread,
+          updated_at:new Date().toISOString(),
+          expires_at:new Date(Date.now()+9000).toISOString()}});
+    }else{
+      await api("/rest/v1/apex_typing?head=eq."+encodeURIComponent(myAuthor()),
+        {method:"DELETE"});
+    }
+  }catch(e){/* indikator saja, jangan ganggu chat */}
+}
+function broadcastTyping(){
+  var now=Date.now();
+  if(now-lastTypingSent<3000)return;
+  lastTypingSent=now; sendTyping(true);
+  clearTimeout(typingClearTimer);
+  typingClearTimer=setTimeout(function(){sendTyping(false)},6000);
+}
+function stopTyping(){
+  clearTimeout(typingClearTimer); lastTypingSent=0; sendTyping(false);
+}
+
 $("newMsgBtn").addEventListener("click",function(){scrollMsgs(true)});
 $("quoteCancel").addEventListener("click",clearReply);
 $("composer").addEventListener("submit",async function(ev){
@@ -708,7 +786,7 @@ $("composer").addEventListener("submit",async function(ev){
     var rows=await api("/rest/v1/apex_chat_messages",{method:"POST",
       prefer:"return=representation",
       body:chatPayload({body:body,kind:"biasa"})});
-    clearReply();
+    clearReply(); stopTyping();
     $("draft").value=""; $("draft").style.height="auto";
     if(rows&&rows[0])renderMsg(rows[0]); else pollChat();
     $("draft").focus();
@@ -716,7 +794,10 @@ $("composer").addEventListener("submit",async function(ev){
   $("sendBtn").disabled=false;
 });
 $("draft").addEventListener("input",function(){
-  this.style.height="auto";this.style.height=Math.min(this.scrollHeight,112)+"px"});
+  this.style.height="auto";this.style.height=Math.min(this.scrollHeight,112)+"px";
+  if(this.value.trim())broadcastTyping(); else stopTyping();});
+$("draft").addEventListener("blur",function(){
+  if(!this.value.trim())stopTyping();});
 $("photoBtn").addEventListener("click",function(){$("photoInput").click()});
 $("photoInput").addEventListener("change",async function(){
   var f=this.files&&this.files[0];this.value="";if(!f)return;
