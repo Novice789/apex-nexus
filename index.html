@@ -749,7 +749,7 @@ function renderMsg(m){
       '<div class="tk-row"><span>Status</span><b>'+esc(task.status||"Antri")+"</b></div>"+
       '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"+
       (task.detail?'<div class="tk-detail">'+esc(task.detail)+"</div>":"")
-     :(m.body&&m.body.indexOf("data:")!==0?"<p>"+esc(m.body)+"</p>":""))+'<div class="mediabox"></div>'+
+     :(m.body&&m.kind!=="vn"&&m.kind!=="foto"&&m.body.indexOf("data:")!==0?"<p>"+esc(m.body)+"</p>":""))+'<div class="mediabox"></div>'+
     '<button type="button" class="replybtn" data-reply="'+esc(m.id)+'">Balas</button>'+
     (m.body&&m.kind!=="foto"&&m.kind!=="vn"?'<button type="button" class="replybtn" data-speak="'+esc(m.id)+'">🔊 Dengar</button>':"")+
     (m.author===myAuthor()?'<button type="button" class="delbtn" data-del="'+esc(m.id)+'">Hapus</button>':"");
