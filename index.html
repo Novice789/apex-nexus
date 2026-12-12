@@ -835,7 +835,14 @@ function renderMsg(m){
   var delBtn=div.querySelector("[data-del]");
   if(delBtn)delBtn.addEventListener("click",function(){deleteOwnMsg(m,div)});
   $("msgs").appendChild(div);
-  if(m.kind==="vn"&&m.body&&m.body.indexOf("data:audio")===0){var vbox=div.querySelector(".mediabox");var vau=document.createElement("audio");vau.controls=true;vau.src=m.body;vbox.appendChild(vau)}
+  if(m.kind==="vn"&&m.has_audio){var vbox=div.querySelector(".mediabox");
+    var vbtn=document.createElement("button");vbtn.type="button";vbtn.className="btn small";vbtn.textContent="▶ Putar VN";
+    vbtn.addEventListener("click",async function(){vbtn.disabled=true;vbtn.textContent="Memuat suara…";
+      try{var one=await api("/rest/v1/apex_chat_messages?select=body&id=eq."+m.id);
+        var vau=document.createElement("audio");vau.controls=true;vau.autoplay=true;vau.src=one[0].body;
+        vbox.innerHTML="";vbox.appendChild(vau);}catch(e){vbtn.disabled=false;vbtn.textContent="▶ Putar VN"}});
+    vbox.appendChild(vbtn)}
+  else if(m.kind==="vn"&&m.body&&m.body.indexOf("data:audio")===0){var vbox2=div.querySelector(".mediabox");var vau2=document.createElement("audio");vau2.controls=true;vau2.src=m.body;vbox2.appendChild(vau2)}
   else if((m.kind==="foto"||m.kind==="vn")&&(m.media_path||m.localBlob)){
     var box=div.querySelector(".mediabox");box.innerHTML='<span class="small muted">Memuat media…</span>';
     (async function(){
@@ -866,7 +873,7 @@ async function pollChat(){
         kind:x.val.kind,media_path:x.val.media_path,media_type:x.val.type,
         created_at:x.val.created_at,recipient:x.val.recipient||null,
         reply_to:x.val.reply_to||null,reply_quote:x.val.reply_quote||null,localBlob:x.val.blob})});
-    var rows=await api("/rest/v1/apex_chat_messages?select=id,author,recipient,reply_to,reply_quote,body,kind,media_path,media_type,created_at&order=created_at.desc&limit=300");
+    var rows=await api("/rest/v1/apex_chat_light?select=id,author,recipient,reply_to,reply_quote,body,kind,media_path,media_type,created_at,has_audio&order=created_at.desc&limit=120");
     rows=rows.reverse();
     var present={}; rows.forEach(function(r){if(msgMatches(r))present[r.id]=1});
     document.querySelectorAll("#msgs .msg").forEach(function(el){
