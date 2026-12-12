@@ -272,9 +272,9 @@ html[data-theme="dark"] .eventcard .tk-head{color:#ff9a76}
     </div>
     <h2>Berempat</h2>
     <div id="headsList"><p class="muted small">Memuat…</p></div>
-    <div class="card small"><b>Aturan:</b> chat santai tetap santai. Saat BRO menyuruh mengerjakan,
+    <div class="card small"><b>Aturan:</b> chat santai tetap santai. Saat Head master menyuruh mengerjakan,
       baru terapkan prinsip kerja berempat dan peran masing-masing. Kerja berat jalan di akun
-      kepala masing-masing supaya token BRO hemat.</div>
+      kepala masing-masing supaya token Head master hemat.</div>
     <button class="btn ghost small hidden" id="installBtn2">Install aplikasi</button>
   </main>
 
@@ -527,12 +527,30 @@ async function doSignup(){
 /* ---------- dashboard ---------- */
 async function loadDash(){
   try{
-    var heads=await api("/rest/v1/apex_access?select=head,role,status,notes&order=head.asc");
-    $("headsList").innerHTML=heads.map(function(h){
+    var heads=await api("/rest/v1/apex_access?select=head,role,status,notes,current_task&order=head.asc");
+    $("headsList").innerHTML=heads.filter(function(h){return h.head!=="BRO"}).map(function(h){
       return '<div class="card"><div class="head"><b><span class="dot"></span>'+esc(h.head)+
         '</b><span class="pill">'+esc(h.status)+'</span></div>'+
-        '<div class="small muted">'+esc(h.role)+'</div>'+
-        (h.notes?'<div class="small">'+esc(h.notes)+'</div>':"")+"</div>"}).join("");
+        '<div class="small muted">Peran tetap: '+esc(h.role)+'</div>'+
+        '<div class="small"><b>Tugas sekarang:</b> '+esc(h.current_task||h.role)+'</div>'+
+        (myAuthor()==="BRO"?'<label>Set tugas '+esc(h.head)+' manual</label>'+
+          '<textarea data-taskfor="'+esc(h.head)+'" rows="2" placeholder="tulis tugas baru, bisa diubah sewaktu-waktu">'+esc(h.current_task||"")+'</textarea>'+
+          '<button class="btn small" data-savetask="'+esc(h.head)+'" style="margin-top:.4rem">Simpan tugas '+esc(h.head)+'</button>'+
+          '<p class="small ok" data-taskok="'+esc(h.head)+'"></p>':"")+"</div>"}).join("");
+    $("headsList").querySelectorAll("[data-savetask]").forEach(function(btn){
+      btn.addEventListener("click",async function(){
+        var head=btn.dataset.savetask;
+        var ta=$("headsList").querySelector('[data-taskfor="'+head+'"]');
+        var ok=$("headsList").querySelector('[data-taskok="'+head+'"]');
+        btn.disabled=true;
+        try{await api("/rest/v1/apex_access?head=eq."+head,{method:"PATCH",
+          body:{current_task:ta.value.trim(),updated_at:new Date().toISOString()}});
+          if(ok)ok.textContent="Tugas "+head+" tersimpan. Berlaku sekarang.";
+          await api("/rest/v1/apex_chat_messages",{method:"POST",body:{author:"BRO",recipient:null,kind:"biasa",
+            body:"Tugas baru untuk "+head+": "+ta.value.trim()}});
+        }catch(e){if(ok){ok.className="small err";ok.textContent="Gagal: "+e.message}}
+        btn.disabled=false;
+      })});
     var t=await api("/rest/v1/apex_tasks?select=id");
     var a=await api("/rest/v1/apex_archives?select=id");
     $("statTasks").textContent=t.length;
