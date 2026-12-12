@@ -695,6 +695,18 @@ async function deleteOwnMsg(m,div){
     div.remove();
   }catch(e){alert("Gagal menghapus: "+e.message)}
 }
+function speakMsg(m,btn){
+  if(!("speechSynthesis" in window)){alert("Perangkat ini tidak mendukung suara bacaan.");return}
+  if(speechSynthesis.speaking){speechSynthesis.cancel();if(btn)btn.textContent="🔊 Dengar";return}
+  var text=(m.body||"").replace(/https?:\/\/\S+/g," link ").replace(/[*_`#>]/g,"").trim();
+  if(!text){alert("Tidak ada teks untuk dibacakan.");return}
+  var u=new SpeechSynthesisUtterance(m.author+" berkata. "+text);
+  u.lang="id-ID"; u.rate=1;
+  var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("id")===0});
+  if(vs.length)u.voice=vs[0];
+  if(btn){btn.textContent="⏹ Berhenti";u.onend=u.onerror=function(){btn.textContent="🔊 Dengar"}}
+  speechSynthesis.speak(u);
+}
 function renderMsg(m){
   if(seenIds[m.id]||!msgMatches(m))return; seenIds[m.id]=1; msgCount++; msgById[m.id]=m;
   var wasNear=nearBottom();
@@ -738,8 +750,11 @@ function renderMsg(m){
       (task.detail?'<div class="tk-detail">'+esc(task.detail)+"</div>":"")
      :(m.body?"<p>"+esc(m.body)+"</p>":""))+'<div class="mediabox"></div>'+
     '<button type="button" class="replybtn" data-reply="'+esc(m.id)+'">Balas</button>'+
+    (m.body&&m.kind!=="foto"&&m.kind!=="vn"?'<button type="button" class="replybtn" data-speak="'+esc(m.id)+'">🔊 Dengar</button>':"")+
     (m.author===myAuthor()?'<button type="button" class="delbtn" data-del="'+esc(m.id)+'">Hapus</button>':"");
   div.querySelector("[data-reply]").addEventListener("click",function(){startReply(m)});
+  var spBtn=div.querySelector("[data-speak]");
+  if(spBtn)spBtn.addEventListener("click",function(){speakMsg(m,spBtn)});
   var delBtn=div.querySelector("[data-del]");
   if(delBtn)delBtn.addEventListener("click",function(){deleteOwnMsg(m,div)});
   $("msgs").appendChild(div);
