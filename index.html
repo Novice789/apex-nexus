@@ -215,6 +215,19 @@ html[data-theme="dark"] .card:hover{border-color:#00aeef;box-shadow:0 0 0 1px rg
 .msg{animation:apexFadeUp .35s ease both}
 .pill{border-radius:999px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tiruan desain Clippo tahap 2 */
+html[data-theme="dark"] .topbar{background:rgba(2,11,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(53,196,243,.18)}
+html[data-theme="dark"] .sidebar{background:#04101d;border-right:1px solid rgba(53,196,243,.18)}
+html[data-theme="dark"] .sidebar button{border-radius:999px}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2{color:#fff;text-shadow:0 0 24px rgba(0,174,239,.35)}
+html[data-theme="dark"] .msg{background:linear-gradient(180deg,#0a1b2c,#071522);border:1px solid rgba(53,196,243,.16)}
+html[data-theme="dark"] .msg.me{background:linear-gradient(180deg,rgba(0,174,239,.24),rgba(0,152,216,.14));border-color:rgba(53,196,243,.45)}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{border-radius:18px;border-color:rgba(53,196,243,.25)}
+html[data-theme="dark"] .threadbtn{border-radius:999px}
+html[data-theme="dark"] .threadbtn.on{background:linear-gradient(180deg,#35c4f3,#0098d8);color:#fff;border-color:transparent;box-shadow:0 6px 22px rgba(0,174,239,.35)}
+@keyframes apexGlowPulse{0%,100%{box-shadow:0 6px 24px rgba(0,174,239,.30)}50%{box-shadow:0 6px 36px rgba(0,174,239,.55)}}
+html[data-theme="dark"] .btn{animation:apexGlowPulse 3s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -1526,9 +1539,9 @@ $("loginBtn").addEventListener("click",doLogin);
 $("signupBtn").addEventListener("click",doSignup);
 $("password").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin()});
 function applyTheme(t){document.documentElement.dataset.theme=t;
-  try{localStorage.setItem("apex-theme",t)}catch(e){}
+  try{localStorage.setItem("apex-theme2",t)}catch(e){}
   var b=$("themeBtn"); if(b)b.textContent=(t==="dark"?"☀️":"🌙");}
-applyTheme((function(){try{return localStorage.getItem("apex-theme")||"light"}catch(e){return "light"}})());
+applyTheme((function(){try{return localStorage.getItem("apex-theme2")||"dark"}catch(e){return "dark"}})());
 $("themeBtn").addEventListener("click",function(){
   applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");});
 $("logoutBtn").addEventListener("click",function(){
