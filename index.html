@@ -701,9 +701,10 @@ function speakMsg(m,btn){
   var text=(m.body||"").replace(/https?:\/\/\S+/g," link ").replace(/[*_`#>]/g,"").trim();
   if(!text){alert("Tidak ada teks untuk dibacakan.");return}
   var u=new SpeechSynthesisUtterance(m.author+" berkata. "+text);
-  u.lang="id-ID"; u.rate=1;
+  u.lang="id-ID"; u.rate=0.98; u.pitch=0.75;
   var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("id")===0});
-  if(vs.length)u.voice=vs[0];
+  var male=vs.filter(function(v){return /male|pria|ardi|dimas|budi|agus/i.test(v.name)});
+  if(male.length)u.voice=male[0]; else if(vs.length)u.voice=vs[0];
   if(btn){btn.textContent="⏹ Berhenti";u.onend=u.onerror=function(){btn.textContent="🔊 Dengar"}}
   speechSynthesis.speak(u);
 }
