@@ -749,7 +749,7 @@ function renderMsg(m){
       '<div class="tk-row"><span>Status</span><b>'+esc(task.status||"Antri")+"</b></div>"+
       '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"+
       (task.detail?'<div class="tk-detail">'+esc(task.detail)+"</div>":"")
-     :(m.body?"<p>"+esc(m.body)+"</p>":""))+'<div class="mediabox"></div>'+
+     :(m.body&&m.body.indexOf("data:")!==0?"<p>"+esc(m.body)+"</p>":""))+'<div class="mediabox"></div>'+
     '<button type="button" class="replybtn" data-reply="'+esc(m.id)+'">Balas</button>'+
     (m.body&&m.kind!=="foto"&&m.kind!=="vn"?'<button type="button" class="replybtn" data-speak="'+esc(m.id)+'">🔊 Dengar</button>':"")+
     (m.author===myAuthor()?'<button type="button" class="delbtn" data-del="'+esc(m.id)+'">Hapus</button>':"");
@@ -759,7 +759,8 @@ function renderMsg(m){
   var delBtn=div.querySelector("[data-del]");
   if(delBtn)delBtn.addEventListener("click",function(){deleteOwnMsg(m,div)});
   $("msgs").appendChild(div);
-  if((m.kind==="foto"||m.kind==="vn")&&(m.media_path||m.localBlob)){
+  if(m.kind==="vn"&&m.body&&m.body.indexOf("data:audio")===0){var vbox=div.querySelector(".mediabox");var vau=document.createElement("audio");vau.controls=true;vau.src=m.body;vbox.appendChild(vau)}
+  else if((m.kind==="foto"||m.kind==="vn")&&(m.media_path||m.localBlob)){
     var box=div.querySelector(".mediabox");box.innerHTML='<span class="small muted">Memuat media…</span>';
     (async function(){
       try{
