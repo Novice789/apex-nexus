@@ -839,11 +839,17 @@ function renderMsg(m){
   $("msgs").appendChild(div);
   if(m.kind==="vn"&&m.has_audio){var vbox=div.querySelector(".mediabox");
     var vbtn=document.createElement("button");vbtn.type="button";vbtn.className="btn small";vbtn.textContent="▶ Putar VN";
-    vbtn.addEventListener("click",async function(){vbtn.disabled=true;vbtn.textContent="Memuat suara…";
+    var loadVn=async function(auto){if(vbtn.dataset.loading)return;vbtn.dataset.loading="1";
+      vbtn.disabled=true;vbtn.textContent="Memuat suara…";
       try{var one=await api("/rest/v1/apex_chat_messages?select=body&id=eq."+m.id);
-        var vau=document.createElement("audio");vau.controls=true;vau.autoplay=true;vau.src=one[0].body;
-        vbox.innerHTML="";vbox.appendChild(vau);}catch(e){vbtn.disabled=false;vbtn.textContent="▶ Putar VN"}});
-    vbox.appendChild(vbtn)}
+        var vau=document.createElement("audio");vau.controls=true;vau.preload="auto";vau.src=one[0].body;
+        if(!auto)vau.autoplay=true;
+        vbox.innerHTML="";vbox.appendChild(vau);}catch(e){delete vbtn.dataset.loading;vbtn.disabled=false;vbtn.textContent="▶ Putar VN"}};
+    vbtn.addEventListener("click",function(){loadVn(false)});
+    vbox.appendChild(vbtn);
+    if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){if(en.isIntersecting){io.disconnect();loadVn(true)}})},{root:$("msgs"),rootMargin:"300px"});
+      io.observe(div)}else loadVn(true)}
   else if(m.kind==="vn"&&m.body&&m.body.indexOf("data:audio")===0){var vbox2=div.querySelector(".mediabox");var vau2=document.createElement("audio");vau2.controls=true;vau2.src=m.body;vbox2.appendChild(vau2)}
   else if((m.kind==="foto"||m.kind==="vn")&&(m.media_path||m.localBlob)){
     var box=div.querySelector(".mediabox");box.innerHTML='<span class="small muted">Memuat media…</span>';
