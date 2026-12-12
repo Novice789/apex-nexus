@@ -929,13 +929,13 @@ function fmtSize(n){if(n==null)return"";if(n<1024)return n+" B";
 async function loadFiles(){
   var list=$("filesList");
   try{
-    var rows=await api("/rest/v1/apex_files?select=id,name,path,size,mime,uploader,created_at&order=created_at.desc");
+    var rows=await api("/rest/v1/apex_files?select=id,name,path,size,mime,uploader,recipient,created_at&order=created_at.desc");
     var locals=await idbAll();
     var localFiles=locals.filter(function(x){return x.val&&x.val.kind==="file"});
     var serverIds={};rows.forEach(function(r){serverIds[r.id]=1});
     var html=rows.map(function(f){
       return '<div class="fileitem"><div><div class="fname">'+esc(f.name)+'</div>'+
-      '<div class="small muted">'+esc(fmtSize(f.size))+" · "+esc(f.uploader)+" · "+
+      '<div class="small muted">'+esc(fmtSize(f.size))+" · dari "+esc(f.uploader)+(f.recipient?" → "+esc(f.recipient):" · untuk semua")+" · "+
       esc(f.created_at?new Date(f.created_at).toLocaleString("id-ID"):"")+
       ' · <span data-localstat="'+esc(f.id)+'">cek salinan lokal…</span></div></div>'+
       '<button class="btn small" data-download="'+esc(f.id)+'">Download</button></div>'}).join("");
@@ -949,7 +949,14 @@ async function loadFiles(){
       btn.addEventListener("click",async function(){
         var f=rows.filter(function(r){return r.id===btn.dataset.download})[0];if(!f)return;
         btn.disabled=true;
-        try{var rec=await getMediaBlob(f.id,f.path,{kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at});
+        try{var rec;
+          if(f.path){rec=await getMediaBlob(f.id,f.path,{kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at})}
+          else{var one=await api("/rest/v1/apex_files?select=data&id=eq."+f.id);
+            var b64=one&&one[0]&&one[0].data; if(!b64)throw new Error("data file kosong");
+            var bin=atob(b64),arr=new Uint8Array(bin.length);
+            for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+            rec={blob:new Blob([arr],{type:f.mime||"application/octet-stream"})};
+            await idbPut(f.id,{blob:rec.blob,type:f.mime,kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at});}
           var a=document.createElement("a");a.href=URL.createObjectURL(rec.blob);a.download=f.name;a.click();
         }catch(e){alert("Gagal download: "+e.message)}
         btn.disabled=false;
@@ -962,7 +969,8 @@ async function loadFiles(){
       })});
     for(var i=0;i<rows.length;i++){
       var f=rows[i],stat=list.querySelector('[data-localstat="'+f.id+'"]');
-      try{await getMediaBlob(f.id,f.path,{kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at});
+      try{if(!f.path){if(stat)stat.textContent="file antar-kepala, ketuk Download";continue}
+        await getMediaBlob(f.id,f.path,{kind:"file",name:f.name,uploader:f.uploader,created_at:f.created_at});
         if(stat)stat.textContent="tersimpan di perangkat ini";
       }catch(e){if(stat)stat.textContent="belum tersimpan lokal"}
     }
