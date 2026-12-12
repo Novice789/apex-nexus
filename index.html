@@ -382,8 +382,8 @@ html[data-theme="dark"] .eventcard .tk-head{color:#ff9a76}
   <main id="view-files" class="wrap hidden">
     <h2 style="margin-top:.2rem">Berbagi File</h2>
     <div class="card">
-      <p class="small muted" style="margin-top:0">File bersama berempat, maks 25 MB. File terhapus dari database/storage setelah 1 hari; salinan yang sudah diterima tetap tersimpan di perangkat penerima.</p>
-      <label for="fileInput">Pilih file</label>
+      <p class="small muted" style="margin-top:0">File bersama berempat, maks 25 MB. File biasa terhapus setelah 1 minggu, file desain setelah 3 hari; salinan penerima tetap tersimpan di perangkatnya.</p>
+      <label for="fileCategory">Jenis file</label><select id="fileCategory"><option value="">File biasa (1 minggu)</option><option value="desain">Desain (3 hari)</option></select><label for="fileInput">Pilih file</label>
       <input id="fileInput" type="file">
       <p id="fileErr" class="err small"></p>
       <p id="fileOk" class="ok small"></p>
@@ -929,13 +929,13 @@ function fmtSize(n){if(n==null)return"";if(n<1024)return n+" B";
 async function loadFiles(){
   var list=$("filesList");
   try{
-    var rows=await api("/rest/v1/apex_files?select=id,name,path,size,mime,uploader,recipient,created_at&order=created_at.desc");
+    var rows=await api("/rest/v1/apex_files?select=id,name,path,size,mime,uploader,recipient,category,created_at&order=created_at.desc");
     var locals=await idbAll();
     var localFiles=locals.filter(function(x){return x.val&&x.val.kind==="file"});
     var serverIds={};rows.forEach(function(r){serverIds[r.id]=1});
     var html=rows.map(function(f){
       return '<div class="fileitem"><div><div class="fname">'+esc(f.name)+'</div>'+
-      '<div class="small muted">'+esc(fmtSize(f.size))+" · dari "+esc(f.uploader)+(f.recipient?" → "+esc(f.recipient):" · untuk semua")+" · "+
+      '<div class="small muted">'+esc(fmtSize(f.size))+" · dari "+esc(f.uploader)+(f.recipient?" → "+esc(f.recipient):" · untuk semua")+(f.category==="desain"?" · desain":"")+" · "+
       esc(f.created_at?new Date(f.created_at).toLocaleString("id-ID"):"")+
       ' · <span data-localstat="'+esc(f.id)+'">cek salinan lokal…</span></div></div>'+
       '<button class="btn small" data-download="'+esc(f.id)+'">Download</button></div>'}).join("");
@@ -987,7 +987,7 @@ $("uploadFileBtn").addEventListener("click",async function(){
     var path=uniquePath("file",ext);
     await storageUpload(path,f,f.type||"application/octet-stream");
     var rows=await api("/rest/v1/apex_files",{method:"POST",prefer:"return=representation",
-      body:{name:f.name,path:path,size:f.size,mime:f.type||null,uploader:myAuthor()}});
+      body:{name:f.name,path:path,size:f.size,mime:f.type||null,uploader:myAuthor(),category:$("fileCategory").value||null}});
     if(rows&&rows[0])await idbPut(rows[0].id,{blob:f,type:f.type,kind:"file",name:f.name,
       uploader:myAuthor(),created_at:rows[0].created_at});
     $("fileInput").value="";$("fileOk").textContent="File terupload: "+f.name;
