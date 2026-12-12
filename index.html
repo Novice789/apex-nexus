@@ -532,7 +532,7 @@ function setView(v){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
   $("appTopbar").classList.toggle("hidden",v==="chat");
-  if(v==="chat"){buildThreadBar();scrollMsgs(true);pollChat();pollTyping()}
+  if(v==="chat"){buildThreadBar();chatJustOpened=true;scrollMsgs(true);pollChat();pollTyping()}
   if(v==="dash") loadDash();
   if(v==="tasks") loadTasks();
   if(v==="archives") loadArchives();
@@ -742,8 +742,10 @@ function startReply(m){
   $("quoteBar").classList.remove("hidden"); $("draft").focus();
 }
 function nearBottom(){var el=$("msgs");return el.scrollHeight-el.scrollTop-el.clientHeight<120}
+var chatJustOpened=false;
 function scrollMsgs(force){var el=$("msgs");
-  if(force||nearBottom()){el.scrollTop=el.scrollHeight;$("newMsgBtn").classList.add("hidden")}}
+  if(force||nearBottom()){var go=function(){el.scrollTop=el.scrollHeight;$("newMsgBtn").classList.add("hidden")};
+    go();requestAnimationFrame(go);setTimeout(go,120);setTimeout(go,450)}}
 function parseProject(m){
   if(m.kind!=="proyek")return null;
   try{var t=JSON.parse(m.body);if(t&&t.title)return t}catch(e){}
@@ -883,6 +885,7 @@ async function pollChat(){
       delete seenIds[mid]; delete msgById[mid]; idbDelete(mid); el.remove();
     });
     rows.forEach(renderMsg);
+    if(chatJustOpened){chatJustOpened=false;scrollMsgs(true)}
   }catch(e){/* diam saja, coba lagi siklus berikut */}
 }
 setInterval(pollChat,5000);
