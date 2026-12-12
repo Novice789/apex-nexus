@@ -196,6 +196,25 @@ html[data-theme="dark"] .eventcard .tk-head{color:#ff9a76}
 .sev-Kritis{background:#b03a2e}.sev-Tinggi{background:#c2502a}.sev-Sedang{background:#b98a2f}
 .sev-Rendah{background:#2a5fa8}.sev-Info{background:#6f6249}
 @media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}.msg{max-width:92%}}
+
+/* gaya animasi ala Clippo: navy gelap, cyan elektrik, glow, fade-up */
+html[data-theme="dark"]{--cream:#020b14;--cream2:#071522;--card:#0a1b2c;--ink:#ffffff;--muted:#8a9ba8;--gold:#00aeef;--gold2:#35c4f3;--line:#17344d;--sylus:#35c4f3;--bro:#ffffff}
+html[data-theme="dark"] body{background:radial-gradient(600px 300px at 50% -80px,rgba(0,174,239,.28),transparent 70%),radial-gradient(rgba(53,196,243,.13) 1px,transparent 1px);background-size:auto,22px 22px;background-color:#020b14}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#071522}
+html[data-theme="dark"] .btn{background:linear-gradient(180deg,#35c4f3,#0098d8);box-shadow:0 6px 24px rgba(0,174,239,.35)}
+html[data-theme="dark"] .sidebar button.on{background:linear-gradient(180deg,#35c4f3,#0098d8);color:#fff;border-color:transparent}
+.card,.msg{border-radius:24px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(0,0,0,.14)}
+html[data-theme="dark"] .card:hover{border-color:#00aeef;box-shadow:0 0 0 1px rgba(0,174,239,.35),0 14px 40px rgba(0,174,239,.18)}
+.btn{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn:active{transform:translateY(0) scale(.98)}
+@keyframes apexFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.wrap>.card,.wrap>h2,#headsList>.card,.fileitem{animation:apexFadeUp .55s ease both}
+#headsList>.card:nth-child(2){animation-delay:.07s}#headsList>.card:nth-child(3){animation-delay:.14s}#headsList>.card:nth-child(4){animation-delay:.21s}
+.msg{animation:apexFadeUp .35s ease both}
+.pill{border-radius:999px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
