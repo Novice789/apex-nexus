@@ -95,3 +95,8 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Arena Injection disederhanakan atas permintaan Head master: tanpa energi/perisai/nyawa/skor/combo/gelombang, tanpa Jeda Orbit/Reset/Serang Semua, modul tidak ditekan satu-satu.
 - Satu tombol JALANKAN OTOMATIS SAMPAI SELESAI: menempel target, menjalankan 8 modul berurutan, mengirim tugas resmi per modul (Antri/Menunggu BRO sesuai kesiapan mesin, anti-duplikat sesi), membunyikan pesan ke Ruang Chat, lalu Chatbot APEX otomatis menyusun Hasil Akhir.
 - Cache shell v62.
+
+## Injection simpel tanpa ubin (2026-12-14)
+- Ubin-ubin modul di bawah arena dihapus atas permintaan Head master; semuanya tercakup mode otomatis di atas.
+- Masukan disederhanakan: tempel link web ATAU pilih file APK, centang izin, satu tombol. APK diperiksa lokal di HP (scanApkLocal) dan diunggah ke apex-media sebelum modul berjalan; modul Statis/Repackaging/Backdoor masuk Antri bila file ada, modul Web Antri bila link valid, Runtime/Trafik/Pertahanan Menunggu BRO menunggu perangkat uji.
+- Cache shell v63.
