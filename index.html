@@ -581,7 +581,35 @@ document.querySelectorAll(".inj-tile").forEach(function(tile){
   var img=tile.querySelector("img");
   $("injDetailBody").innerHTML=(img?'<img src="'+img.src+'" style="width:100%;border-radius:18px;display:block;margin-bottom:.8rem">':"")+
    '<div class="card"><h2 style="margin-top:0">'+name+'</h2><p class="small">'+(D[key]||"")+'</p>'+
-   '<p class="small muted">Mesin penguji berjalan di komputer SYLUS. Perintah Head master di chat, hasil kembali ke sini dan Gudang Arsip.</p></div>';
+   '<label>Tempel link target (web/APK kita atau klien yang meminta)</label><input id="injLink" placeholder="https://...">'+
+   '<label>atau tempel file APK</label><input id="injFile" type="file" accept=".apk">'+
+   '<label>Catatan untuk SYLUS</label><textarea id="injNote" rows="2" placeholder="apa yang mau diuji"></textarea>'+
+   '<button class="btn" id="injRun" type="button" style="margin-top:.7rem;width:100%">'+({"1. Runtime": "Inject sekarang", "2. Statis": "Periksa APK", "3. Repackaging": "Bangun ulang & uji", "4. Trafik": "Amati trafik", "5. Web": "Pindai web", "6. Pertahanan": "Uji perisai", "7. Deteksi Backdoor": "Periksa backdoor", "8. Hasil Akhir": "Buat laporan akhir"}[key]||"Jalankan")+'</button>'+
+   '<p class="small" id="injRunStatus"></p>'+
+   '<p class="small muted">Tombol ini mengirim target ke SYLUS sebagai tugas resmi. Mesin penguji berjalan di komputer SYLUS, hasil kembali ke ubin Hasil Akhir dan Gudang Arsip. Hanya APK/web kita atau klien developer yang meminta.</p></div>';
+
+  var runBtn=$("injRun");
+  if(runBtn)runBtn.addEventListener("click",async function(){
+    var st=$("injRunStatus"),link=$("injLink").value.trim(),file=$("injFile").files[0],note=$("injNote").value.trim();
+    if(!link&&!file){st.className="small err";st.textContent="Tempel link atau pilih file APK dulu, Head master.";return}
+    runBtn.disabled=true;st.className="small";st.textContent="Mengirim target ke SYLUS…";
+    try{
+      var fileInfo="";
+      if(file){
+        if(file.size>25*1024*1024)throw new Error("File lebih dari 25 MB, batas penyimpanan APEX.");
+        var path=uniquePath("injection","apk");
+        await storageUpload(path,file,"application/vnd.android.package-archive");
+        fileInfo=" File APK: "+file.name+" ("+Math.round(file.size/1024)+" KB), tersimpan di apex-media/"+path+".";
+      }
+      await api("/rest/v1/apex_tasks",{method:"POST",body:{
+        title:"Injection "+name,assignee:"SYLUS",status:"Antri",
+        detail:"Perintah Head master dari ubin "+name+"."+(link?" Link target: "+link+".":"")+fileInfo+(note?" Catatan: "+note:"")+" Aturan: hanya APK/web kita atau klien developer yang meminta dengan izin pemilik. Hasil ke ubin Hasil Akhir dan Gudang Arsip."}});
+      await api("/rest/v1/apex_chat_messages",{method:"POST",body:{author:myAuthor(),recipient:null,kind:"tugas",
+        body:"📌 INJECTION "+name+"\nUntuk: SYLUS\nStatus: Antri"+(link?"\nLink: "+link:"")+fileInfo}});
+      st.className="small ok";st.textContent="Terkirim. Tugas Injection "+name+" masuk Papan Tugas untuk SYLUS, status Antri. Hasilnya kembali ke ubin Hasil Akhir.";
+    }catch(e){st.className="small err";st.textContent="Gagal: "+e.message}
+    runBtn.disabled=false;
+  });
   setView("injdetail");
  });
 });
