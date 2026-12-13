@@ -75,3 +75,7 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Data: tabel `apex_projects` (RLS allowlist BRO+berempat, hapus proyek hanya BRO),
   `apex_tasks.project_id` + `apex_tasks.role_label`. Tugas proyek juga tampil di Papan Tugas
   dengan label proyek/peran.
+
+## Planet Siege + PWA (desain v2)
+- Layar Injection kini punya arena Planet Siege: planet di tengah adalah aplikasi/web target yang ditempel pengguna, modul-modul mengorbit sebagai stasiun penyerang visual (laser, perisai/HP/energi, HUD, log misi). Ini visualisasi lokal saja — tidak menjalankan uji sungguhan dan tidak mengirim data target ke mana pun; pemeriksaan nyata tetap lewat kartu modul.
+- Manifest PWA dirampingkan: ikon data URI base64 192/512 dikeluarkan, manifest kini merujuk `icon.svg` fetchable (purpose any + maskable). File PNG sungguhan `icon-192.png`/`icon-512.png` masih perlu diunggah terpisah untuk launcher/splash Android terbaik, karena konektor GitHub yang dipakai hanya bisa push teks UTF-8.
