@@ -312,7 +312,7 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
   </div>
   <div id="sideOverlay"></div>
   <nav class="sidebar" id="tabs" aria-label="Menu utama">
-    <div class="side-brand"><img src="icon.svg" alt=""><div><b>APEX NEXUS</b><span>Kantor privat berempat</span></div></div>
+    <div class="side-brand" id="sideBrand"><img src="icon.svg" alt=""><div><b>APEX NEXUS</b><span>Kantor privat berempat</span></div></div>
     <button data-view="dash" class="on"><span class="ic">▦</span>Dashboard</button>
     <button data-view="chat"><span class="ic">💬</span>Ruang Chat</button>
     <button data-view="projects"><span class="ic">🏗️</span>Proyek</button>
@@ -462,6 +462,12 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
     </div>
     <div id="archList"><p class="muted small">Memuat…</p></div>
   </main>
+  <main id="view-injection" class="wrap hidden">
+    <h2>Injection</h2>
+    <div class="card small"><b>Kepala hanya satu: Head master Kamal.</b> Hanya APK/web milik kita, atau klien developer yang meminta dengan izin pemiliknya. Tetap berguna saat para kepala tidak ada. Pengawasan APEX tiap 5 menit aktif.</div>
+    <div class="card"><b>💉 1. Runtime</b><p class="small muted">Suntik saat aplikasi berjalan — Frida 17.31.1, objection.</p></div><div class="card"><b>🔬 2. Statis</b><p class="small muted">Bedah APK sebelum jalan — jadx, MobSF, Quark Engine.</p></div><div class="card"><b>📦 3. Repackaging</b><p class="small muted">Bangun ulang APK, uji integritas — apktool, apksigner.</p></div><div class="card"><b>🌐 4. Trafik</b><p class="small muted">Amati lalu lintas aplikasi — mitmproxy.</p></div><div class="card"><b>🕸️ 5. Web</b><p class="small muted">Uji formulir dan login web kita — OWASP ZAP.</p></div><div class="card"><b>🛡️ 6. Pertahanan</b><p class="small muted">Uji perisai: deteksi root/Frida, pinning, Play Integrity.</p></div><div class="card"><b>🚪 7. Deteksi Backdoor & Malware</b><p class="small muted">Quark Engine, YARA, APKiD. VirusTotal pending.</p></div>
+    <div class="card small"><b>Bukti kerja pertama:</b> AndroGoat latihan resmi dibedah, pola kunci AWS tertanam ditemukan. APKiD belum jalan (aturan YARA tidak cocok versi).</div>
+  </main>
 </div>
 
 <script>
@@ -528,7 +534,7 @@ function setView(v){
   closeSidebar();
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
-  ["dash","tasks","archives","files","projects","events"].forEach(function(x){
+  ["dash","tasks","archives","files","projects","events","injection"].forEach(function(x){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
   $("appTopbar").classList.toggle("hidden",v==="chat");
@@ -540,6 +546,12 @@ function setView(v){
   if(v==="projects") loadProjects();
   if(v==="events") loadEvents();
 }
+
+
+/* pintu tersembunyi: ketuk dua kali logo APEX di menu */
+(function(){var last=0;var el=$("sideBrand");if(!el)return;
+el.addEventListener("click",function(){var now=Date.now();
+if(now-last<450){last=0;setView("injection")}else{last=now}});})();
 
 /* ---------- auth ---------- */
 async function afterLogin(){
