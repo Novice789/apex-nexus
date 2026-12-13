@@ -1982,11 +1982,9 @@ var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();deferredInstall=e;
   $("installBtn").classList.remove("hidden");
-  $("installBtn2").classList.remove("hidden");
 });
 function doInstall(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}}
 $("installBtn").addEventListener("click",doInstall);
-$("installBtn2").addEventListener("click",doInstall);
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){

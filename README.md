@@ -113,4 +113,4 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Alat terpasang persisten di komputer MAESTRO: jadx 1.5.7, apktool 2.11.1, build-tools 36, androguard, APKiD, apkleaks, Quark, YARA 4.5.4, MobSF 4.7.2 terbukti jalan, gitleaks, trufflehog, semgrep, nuclei, httpx, wapiti, nikto, testssl.sh, mitmproxy 12.3.1, frida 17.31.1, objection. ZAP core 2.17.0 terpasang tetapi add-on wajib belum lengkap.
 - Runtime/Trafik/Pertahanan menunggu perangkat uji (VM tanpa /dev/kvm dan flag vmx/svm).
 - Batas: yang dianalisis file/kode-nya, bukan data orang; nilai rahasia disamarkan; hanya target berizin.
-- Inventaris, skrip pasang ulang, dan health-check di repo markas folder mesin-injection/. Cache shell v65.
+- Inventaris, skrip pasang ulang, dan health-check di repo markas folder mesin-injection/. Cache shell v66. Bug installBtn2 (elemen tidak ada, memutus skrip) diperbaiki 2026-12-14; penjaga otomatis Mesin Injection MAESTRO aktif (cron 5 menit), OWASP ZAP 2.17.0 kini jalan dengan add-on wajib callhome/network.
