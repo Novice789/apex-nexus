@@ -553,6 +553,24 @@ function setView(v){
 }
 
 
+
+/* ubin injection bisa diketuk */
+(function(){var D={"1. Runtime": "<b>Cara pakai:</b> sambungkan perangkat uji, jalankan Frida ke aplikasi uji kita, amati fungsi yang berjalan.<br><b>Alat:</b> Frida 17.31.1, objection 1.12.5.<br><b>Status:</b> alat siap, menunggu perangkat uji.", "2. Statis": "<b>Cara pakai:</b> satu perintah <code>periksa-apk.sh file.apk</code> \u2014 identitas, izin, rahasia tertanam, perilaku mencurigakan.<br><b>Alat:</b> jadx, MobSF, Quark Engine, APKLeaks.<br><b>Status:</b> terbukti di AndroGoat.", "3. Repackaging": "<b>Cara pakai:</b> bongkar APK kita, bangun ulang, tandatangani, pasang di perangkat uji \u2014 aplikasi harus menolak versi ubahan.<br><b>Alat:</b> apktool, apksigner, zipalign.<br><b>Status:</b> alat siap.", "4. Trafik": "<b>Cara pakai:</b> arahkan aplikasi uji kita lewat mitmproxy, baca data yang keluar dan tujuannya.<br><b>Alat:</b> mitmproxy 12.3.1.<br><b>Status:</b> alat siap, menunggu perangkat uji.", "5. Web": "<b>Cara pakai:</b> pindai web kita sendiri dengan OWASP ZAP: formulir, login, aturan akses.<br><b>Alat:</b> OWASP ZAP 2.17.1.<br><b>Status:</b> alat siap.", "6. Pertahanan": "<b>Cara pakai:</b> uji perisai aplikasi kita: deteksi root, deteksi Frida, certificate pinning, Play Integrity.<br><b>Status:</b> rancangan siap, menunggu aplikasi target kita.", "7. Deteksi Backdoor": "<b>Cara pakai:</b> periksa file yang masuk sebelum dipasang: perilaku jahat, packer, pintu belakang.<br><b>Alat:</b> Quark Engine, YARA, APKiD (belum jalan). VirusTotal pending.", "8. Hasil Akhir": "<b>Cara pakai:</b> setelah semua ubin diuji, temuan diurutkan dari paling bahaya, cara menutup tiap celah ditulis, diuji ulang sampai bersih, laporan masuk Gudang Arsip."};
+document.querySelectorAll(".inj-tile").forEach(function(tile){
+ tile.style.cursor="pointer";
+ tile.addEventListener("click",function(){
+  var old=tile.querySelector(".inj-detail");
+  document.querySelectorAll(".inj-detail").forEach(function(x){x.remove()});
+  if(old)return;
+  var name=tile.querySelector("b").textContent.trim();
+  var key=Object.keys(D).find(function(k){return name.indexOf(k)===0});
+  var d=document.createElement("div");d.className="inj-detail small";
+  d.style.cssText="padding:.6rem;border-top:1px solid var(--line)";
+  d.innerHTML=D[key]||"";
+  tile.appendChild(d);
+ });
+});})();
+
 /* pintu tersembunyi: ketuk dua kali logo APEX di menu */
 (function(){var last=0;var el=$("sideBrand");if(!el)return;
 el.addEventListener("click",function(){var now=Date.now();
