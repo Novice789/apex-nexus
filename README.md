@@ -107,3 +107,10 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Pengukur persen keamanan besar bergerak mengikuti gelombang; nilai akhir perkiraan awal dari pemeriksaan yang bisa jalan sekarang (skema link, temuan APK lokal, modul perangkat uji yang belum terbukti) dan diperbarui hasil mesin SYLUS di Hasil Akhir.
 - Tugas resmi per modul tetap terkirim sekali (anti-duplikat sesi), pesan bangun ke Ruang Chat, Chatbot APEX menyusun Hasil Akhir otomatis.
 - Cache shell v64; registrasi service worker memakai updateViaCache none + reg.update() + reload sekali saat controller berganti supaya versi baru memaksa masuk.
+
+## Mesin Injection diambil alih MAESTRO (2026-12-14)
+- Atas perintah Head master, semua mesin Injection pindah dari SYLUS ke MAESTRO: tugas Injection kini assignee MAESTRO.
+- Alat terpasang persisten di komputer MAESTRO: jadx 1.5.7, apktool 2.11.1, build-tools 36, androguard, APKiD, apkleaks, Quark, YARA 4.5.4, MobSF 4.7.2 terbukti jalan, gitleaks, trufflehog, semgrep, nuclei, httpx, wapiti, nikto, testssl.sh, mitmproxy 12.3.1, frida 17.31.1, objection. ZAP core 2.17.0 terpasang tetapi add-on wajib belum lengkap.
+- Runtime/Trafik/Pertahanan menunggu perangkat uji (VM tanpa /dev/kvm dan flag vmx/svm).
+- Batas: yang dianalisis file/kode-nya, bukan data orang; nilai rahasia disamarkan; hanya target berizin.
+- Inventaris, skrip pasang ulang, dan health-check di repo markas folder mesin-injection/. Cache shell v65.
