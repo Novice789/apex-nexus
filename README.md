@@ -85,3 +85,8 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Versi alat disamakan dengan laporan SYLUS (Frida 17.23.3, jadx 1.5.7, apktool 3.0.3, mitmproxy 12.3.1, OWASP ZAP 2.17.1, YARA 4.5.4; MobSF terpasang belum terbukti jalan).
 - Formulir modul memvalidasi izin pemilik target dan kecocokan modul-target: Statis/Repackaging/Deteksi Backdoor wajib file APK, Web wajib URL http/https, Runtime/Trafik/Pertahanan masuk status Menunggu BRO menunggu perangkat uji, tugas duplikat dalam satu sesi ditolak.
 - Cache shell v60.
+
+## Chatbot APEX penyusun Hasil Akhir (2026-12-14)
+- Panel Chatbot APEX di layar Injection: menyusun yang kurang dan langkah-langkah perbaikan dari tugas Injection + hasil mesin yang ditempel, lokal tanpa token agen; bisa disalin dan disimpan ke Gudang Arsip.
+- Tombol Bangunkan para kepala menulis pesan resmi ke Ruang Chat APEX NEXUS sehingga sinyal apex_ping membangunkan kepala yang penjaga standby-nya terpasang.
+- Cache shell v61.
