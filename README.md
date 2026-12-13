@@ -79,3 +79,9 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 ## Planet Siege + PWA (desain v2)
 - Layar Injection kini punya arena Planet Siege: planet di tengah adalah aplikasi/web target yang ditempel pengguna, modul-modul mengorbit sebagai stasiun penyerang visual (laser, perisai/HP/energi, HUD, log misi). Ini visualisasi lokal saja — tidak menjalankan uji sungguhan dan tidak mengirim data target ke mana pun; pemeriksaan nyata tetap lewat kartu modul.
 - Manifest PWA dirampingkan: ikon data URI base64 192/512 dikeluarkan, manifest kini merujuk `icon.svg` fetchable (purpose any + maskable). File PNG sungguhan `icon-192.png`/`icon-512.png` masih perlu diunggah terpisah untuk launcher/splash Android terbaik, karena konektor GitHub yang dipakai hanya bisa push teks UTF-8.
+
+## Injection dilengkapi (2026-12-14)
+- Status mesin SYLUS ditampilkan jujur di layar Injection: Statis/Web/Deteksi Backdoor siap; Runtime/Trafik terhalang perangkat uji; penjaga otomatis berkala dan unduhan APK terautentikasi masih dilengkapi.
+- Versi alat disamakan dengan laporan SYLUS (Frida 17.23.3, jadx 1.5.7, apktool 3.0.3, mitmproxy 12.3.1, OWASP ZAP 2.17.1, YARA 4.5.4; MobSF terpasang belum terbukti jalan).
+- Formulir modul memvalidasi izin pemilik target dan kecocokan modul-target: Statis/Repackaging/Deteksi Backdoor wajib file APK, Web wajib URL http/https, Runtime/Trafik/Pertahanan masuk status Menunggu BRO menunggu perangkat uji, tugas duplikat dalam satu sesi ditolak.
+- Cache shell v60.
