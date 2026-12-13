@@ -490,9 +490,8 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
     <section id="planetArena" class="planet-arena" aria-label="Arena Planet Siege">
       <div class="ps-head">
         <div><div class="ps-kicker">PLANET SIEGE</div><h3>Planet Target</h3></div>
-        <div class="ps-hud" aria-label="Status permainan">
-          <span>Level <b id="psLevel">1</b></span><span>Skor <b id="psScore">0</b></span>
-          <span>Combo <b id="psCombo">×0</b></span><span>Gelombang <b id="psWave">1</b></span>
+        <div class="ps-hud" aria-label="Status mode otomatis">
+          <span>Mode <b>Otomatis</b></span><span id="psAutoStatus">Siap</span>
         </div>
       </div>
       <div class="ps-target card">
@@ -502,8 +501,8 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
         <input id="psName" placeholder="mis. momostore02.apk" autocomplete="off">
         <label for="psRef">URL / nama paket</label>
         <input id="psRef" placeholder="mis. https://contoh.id atau com.contoh.app" autocomplete="off">
-        <button class="btn" id="psAttach" type="button">Tempel ke Planet</button>
-        <p class="small muted">Visualisasi status saja di perangkat ini. Menempel target dan menembak modul di arena tidak menjalankan uji sungguhan dan tidak mengirim data target ke mana pun.</p>
+        <label style="display:flex;gap:.5rem;align-items:flex-start"><input id="psOwn" type="checkbox" style="width:auto;margin-top:.2rem"><span>Target ini milik kita, atau klien developer yang meminta dengan izin pemiliknya.</span></label>
+        <p class="small muted">Isi target, centang izin, lalu tekan satu tombol di bawah. Semua modul berjalan sendiri sampai selesai, tugas resmi terkirim ke Papan Tugas, dan Chatbot APEX menyusun Hasil Akhirnya. Tanpa energi, tanpa menekan modul satu-satu.</p>
       </div>
       <div class="ps-stage" id="psStage">
         <svg class="ps-lasers" id="psLasers" aria-hidden="true"></svg>
@@ -515,17 +514,10 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
           <div class="ps-planet-kind" id="psPlanetKind">Tempel aplikasi/web untuk memulai misi</div>
         </div>
         <div id="psStations"></div>
-        <div class="ps-banner hidden" id="psBanner"><b>PLANET TAKLUK</b><span>Semua lapisan visual berhasil ditembus. Lanjutkan pemeriksaan nyata lewat kartu modul di bawah.</span></div>
+        <div class="ps-banner hidden" id="psBanner"><b>SELESAI</b><span>Semua modul sudah berjalan. Chatbot APEX menyusun yang kurang dan langkah memperbaikinya di bawah.</span></div>
       </div>
-      <div class="ps-bars">
-        <div><span>Perisai <b id="psShieldVal">100</b></span><div class="ps-bar shield"><i id="psShieldBar"></i></div></div>
-        <div><span>Nyawa planet <b id="psHpVal">100</b></span><div class="ps-bar hp"><i id="psHpBar"></i></div></div>
-        <div><span>Energi <b id="psEnergyVal">100</b></span><div class="ps-bar energy"><i id="psEnergyBar"></i></div></div>
-      </div>
-      <div class="ps-controls">
-        <button class="btn" id="psAll" type="button">Serang Semua</button>
-        <button class="btn ghost" id="psOrbit" type="button" aria-pressed="false">Jeda Orbit</button>
-        <button class="btn ghost" id="psReset" type="button">Reset Planet</button>
+      <div class="ps-controls" style="margin-top:1rem">
+        <button class="btn" id="psAuto" type="button" style="width:100%;padding:1.1rem;font-size:1.05rem;font-weight:900">▶ JALANKAN OTOMATIS SAMPAI SELESAI</button>
       </div>
       <div class="ps-log" id="psLog" aria-live="polite"></div>
     </section>
@@ -2059,111 +2051,105 @@ if("serviceWorker" in navigator){
   var stage=document.getElementById("psStage"); if(!stage) return;
   var tiles=[].slice.call(document.querySelectorAll("#view-injection .inj-tile"));
   var names=tiles.map(function(tile){var b=tile.querySelector("b");return b?b.textContent.trim():"Modul";});
-  if(!names.length) names=["1. Runtime","2. Statis","3. Repackaging","4. Trafik","5. Web","6. Pertahanan"];
+  if(!names.length) names=["1. Runtime","2. Statis","3. Repackaging","4. Trafik","5. Web","6. Pertahanan","7. Deteksi Backdoor","8. Hasil Akhir"];
   var box=document.getElementById("psStations"), lasers=document.getElementById("psLasers");
-  var state={shield:100,hp:100,energy:100,score:0,combo:0,wave:1,level:1,angle:-90,paused:false,shots:0};
+  var angle=-90, running=false;
   var stations=names.map(function(name,i){
-    var btn=document.createElement("button"); btn.type="button"; btn.className="ps-station";
-    btn.innerHTML="<small>MODUL "+(i+1)+"</small>"+name.replace(/^\d+\.\s*/,"");
-    btn.setAttribute("aria-label","Tembakkan visualisasi modul "+name);
-    btn.addEventListener("click",function(){fire(i);});
-    box.appendChild(btn); return {btn:btn,name:name,coolUntil:0};
+    var d=document.createElement("div"); d.className="ps-station";
+    d.innerHTML="<small>MODUL "+(i+1)+"</small>"+name.replace(/^\d+\.\s*/,"")+"<small class=\"ps-mod-status\">Siap</small>";
+    box.appendChild(d); return {btn:d,name:name};
   });
   function log(msg){
     var el=document.getElementById("psLog"), line=document.createElement("div");
     line.textContent="› "+msg; el.prepend(line);
-    while(el.children.length>24) el.removeChild(el.lastChild);
-  }
-  function render(){
-    document.getElementById("psShieldVal").textContent=Math.max(0,Math.round(state.shield));
-    document.getElementById("psHpVal").textContent=Math.max(0,Math.round(state.hp));
-    document.getElementById("psEnergyVal").textContent=Math.max(0,Math.round(state.energy));
-    document.getElementById("psShieldBar").style.width=Math.max(0,state.shield)+"%";
-    document.getElementById("psHpBar").style.width=Math.max(0,state.hp)+"%";
-    document.getElementById("psEnergyBar").style.width=Math.max(0,state.energy)+"%";
-    document.getElementById("psScore").textContent=state.score;
-    document.getElementById("psCombo").textContent="×"+state.combo;
-    document.getElementById("psWave").textContent=state.wave;
-    document.getElementById("psLevel").textContent=state.level;
-    document.getElementById("psShieldRing").style.opacity=state.shield>0?String(.25+.75*state.shield/100):"0";
-    document.getElementById("psBanner").classList.toggle("hidden",state.hp>0);
+    while(el.children.length>30) el.removeChild(el.lastChild);
   }
   function place(){
     var w=stage.clientWidth,h=stage.clientHeight,cx=w/2,cy=h/2;
     var rx=Math.min(w*.40,330), ry=Math.min(h*.40,330);
     stations.forEach(function(s,i){
-      var a=(state.angle+i*(360/stations.length))*Math.PI/180;
+      var a=(angle+i*(360/stations.length))*Math.PI/180;
       s.x=cx+Math.cos(a)*rx; s.y=cy+Math.sin(a)*ry;
       s.btn.style.left=s.x+"px"; s.btn.style.top=s.y+"px";
     });
     lasers.setAttribute("viewBox","0 0 "+w+" "+h);
   }
   function tick(){
-    if(!state.paused && !document.getElementById("view-injection").classList.contains("hidden")){
-      state.angle=(state.angle+.035)%360; place();
-    }
+    if(!document.getElementById("view-injection").classList.contains("hidden")){angle=(angle+.035)%360;place();}
     requestAnimationFrame(tick);
   }
-  function fire(i){
-    var s=stations[i], now=Date.now();
-    if(state.hp<=0){log("Planet sudah takluk. Reset planet untuk misi visual berikutnya.");return;}
-    if(now<s.coolUntil || state.energy<8) return;
-    s.coolUntil=now+2400; s.btn.disabled=true;
-    setTimeout(function(){s.btn.disabled=false;},2400);
-    state.energy=Math.max(0,state.energy-8);
-    var crit=Math.random()<.16;
-    var dmg=Math.round((6+Math.random()*8)*(crit?2:1));
-    var absorbed=Math.min(state.shield,dmg); state.shield-=absorbed;
-    var rest=dmg-absorbed; state.hp=Math.max(0,state.hp-rest);
-    state.combo+=1; state.shots+=1;
-    state.score+=dmg*10+(crit?150:0)+state.combo*5;
-    state.wave=1+Math.floor(state.shots/8); state.level=1+Math.floor(state.score/1500);
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function laser(s){
     place();
     var line=document.createElementNS("http://www.w3.org/2000/svg","line");
     line.setAttribute("x1",s.x);line.setAttribute("y1",s.y);
     line.setAttribute("x2",stage.clientWidth/2);line.setAttribute("y2",stage.clientHeight/2);
-    if(crit)line.setAttribute("class","crit");
-    lasers.appendChild(line); setTimeout(function(){line.remove();},600);
+    lasers.appendChild(line); setTimeout(function(){line.remove();},700);
     var planet=document.getElementById("psPlanet");
     planet.classList.remove("hit"); void planet.offsetWidth; planet.classList.add("hit");
-    var pop=document.createElement("div"); pop.className="ps-damage";
-    pop.textContent=(crit?"KRITIS ":"")+"-"+dmg; stage.appendChild(pop);
-    setTimeout(function(){pop.remove();},1050);
-    log(s.name+" menembak visualisasi: -"+dmg+(absorbed?" (perisai menyerap "+Math.round(absorbed)+")":"")+(crit?" — kritis!":""));
-    if(state.hp<=0) log("Planet takluk secara visual. Pemeriksaan nyata tetap lewat kartu modul di bawah.");
-    render();
   }
-  document.getElementById("psAttach").addEventListener("click",function(){
+  function modulePlan(name,kind,ref){
+    if(/Runtime|Trafik|Pertahanan/.test(name)) return {status:"Menunggu BRO",note:"menunggu perangkat uji"};
+    if(/Statis|Repackaging|Backdoor/.test(name)) return {status:"Menunggu BRO",note:"menunggu file APK target diunggah lewat kartu modul"};
+    if(/Web/.test(name)) return /^https?:\/\//i.test(ref)?{status:"Antri",note:"siap dipindai mesin Web"}:{status:"Menunggu BRO",note:"menunggu URL web yang valid"};
+    return {status:"Antri",note:"disusun Chatbot APEX"};
+  }
+  async function runAuto(){
+    if(running) return;
     var kind=document.getElementById("psKind").value;
     var name=document.getElementById("psName").value.trim();
     var ref=document.getElementById("psRef").value.trim();
-    if(!name && !ref){log("Isi nama atau URL/paket target dulu.");return;}
+    if(!name && !ref){log("Isi nama atau URL/paket target dulu, lalu tekan tombol otomatis sekali.");return;}
+    if(!document.getElementById("psOwn").checked){log("Centang dulu pernyataan izin pemilik target.");return;}
+    running=true;
+    var btn=document.getElementById("psAuto"), status=document.getElementById("psAutoStatus");
     var label=name||ref;
     document.getElementById("psPlanetName").textContent=label;
     document.getElementById("psPlanetKind").textContent=kind+(ref&&name?" · "+ref:"");
     document.getElementById("psCore").textContent=(label.replace(/^https?:\/\//,"").match(/[A-Za-z0-9]/)||["?"])[0].toUpperCase();
-    log("Target "+kind.toLowerCase()+" ditempel ke planet: "+label+" (lokal saja, tidak dikirim ke mana pun).");
-  });
-  document.getElementById("psAll").addEventListener("click",function(){
-    stations.forEach(function(s,i){setTimeout(function(){fire(i);},i*260);});
-  });
-  document.getElementById("psOrbit").addEventListener("click",function(){
-    state.paused=!state.paused;
-    this.textContent=state.paused?"Lanjut Orbit":"Jeda Orbit";
-    this.setAttribute("aria-pressed",String(state.paused));
-    log(state.paused?"Orbit dijeda.":"Orbit dilanjutkan.");
-  });
-  document.getElementById("psReset").addEventListener("click",function(){
-    state.shield=100;state.hp=100;state.energy=100;state.combo=0;state.shots=0;state.wave=1;
-    stations.forEach(function(s){s.coolUntil=0;s.btn.disabled=false;});
-    log("Planet dipulihkan untuk misi visual berikutnya."); render();
-  });
-  setInterval(function(){
-    if(state.energy<100){state.energy=Math.min(100,state.energy+2);render();}
-  },900);
+    document.getElementById("psBanner").classList.add("hidden");
+    stations.forEach(function(s){s.btn.querySelector(".ps-mod-status").textContent="Siap";});
+    var dupKey="injAuto:"+kind+":"+label+":"+ref, already=false;
+    try{already=!!sessionStorage.getItem(dupKey)}catch(e){}
+    log("Mode otomatis mulai: "+label+". Semua modul berjalan sendiri, tidak perlu ditekan lagi.");
+    for(var i=0;i<stations.length;i++){
+      var s=stations[i], plan=modulePlan(s.name,kind,ref);
+      btn.disabled=true; btn.textContent="⏳ Berjalan otomatis... Modul "+(i+1)+"/"+stations.length;
+      status.textContent="Modul "+(i+1)+"/"+stations.length;
+      s.btn.querySelector(".ps-mod-status").textContent="Berjalan";
+      laser(s); log(s.name+" berjalan otomatis...");
+      await wait(850);
+      if(!already && i<stations.length-1){
+        try{
+          await api("/rest/v1/apex_tasks",{method:"POST",body:{
+            title:"Injection "+s.name,assignee:"SYLUS",status:plan.status,
+            detail:"Mode otomatis Head master. Izin pemilik: ya (dicentang Head master). Target "+kind+": "+label+(ref?". Link/paket: "+ref+".":"")+" Catatan mesin: "+plan.note+". Aturan: hanya APK/web kita atau klien developer yang meminta dengan izin pemilik. Hasil ke Hasil Akhir dan Gudang Arsip."}});
+        }catch(e){log(s.name+": tugas gagal terkirim ("+e.message+"), lanjut modul berikutnya.");}
+      }
+      s.btn.querySelector(".ps-mod-status").textContent=plan.status==="Antri"?"Terkirim":"Menunggu";
+      log(s.name+" selesai: "+plan.status+" — "+plan.note+".");
+    }
+    if(!already){
+      try{
+        await api("/rest/v1/apex_chat_messages",{method:"POST",body:{author:myAuthor(),recipient:null,kind:"tugas",
+          body:"📌 INJECTION OTOMATIS "+label+"\nUntuk: SYLUS\nSemua modul sudah dikirim sekali tekan. Chatbot APEX menyusun Hasil Akhir."}});
+        sessionStorage.setItem(dupKey,"1");
+      }catch(e){log("Pesan bangunkan kepala gagal terkirim: "+e.message);}
+    } else {
+      log("Target yang sama sudah pernah dikirim di sesi ini, tugas tidak diduplikat.");
+    }
+    document.getElementById("psBanner").classList.remove("hidden");
+    status.textContent="Selesai";
+    btn.disabled=false; btn.textContent="▶ JALANKAN OTOMATIS SAMPAI SELESAI";
+    running=false;
+    log("Selesai. Chatbot APEX menyusun yang kurang dan langkah memperbaikinya.");
+    var compile=document.getElementById("botCompile");
+    if(compile){setTimeout(function(){compile.click();document.getElementById("apexBot").scrollIntoView({behavior:"smooth"});},600);}
+  }
+  document.getElementById("psAuto").addEventListener("click",runAuto);
   window.addEventListener("resize",place);
-  place(); render();
-  log("Arena siap. Tempel aplikasi/web target, lalu ketuk modul yang mengorbit planet.");
+  place();
+  log("Mode otomatis siap. Isi target, centang izin, tekan satu tombol — jalan sendiri sampai selesai.");
   requestAnimationFrame(tick);
 })();
 

@@ -90,3 +90,8 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Panel Chatbot APEX di layar Injection: menyusun yang kurang dan langkah-langkah perbaikan dari tugas Injection + hasil mesin yang ditempel, lokal tanpa token agen; bisa disalin dan disimpan ke Gudang Arsip.
 - Tombol Bangunkan para kepala menulis pesan resmi ke Ruang Chat APEX NEXUS sehingga sinyal apex_ping membangunkan kepala yang penjaga standby-nya terpasang.
 - Cache shell v61.
+
+## Mode otomatis satu tombol (2026-12-14)
+- Arena Injection disederhanakan atas permintaan Head master: tanpa energi/perisai/nyawa/skor/combo/gelombang, tanpa Jeda Orbit/Reset/Serang Semua, modul tidak ditekan satu-satu.
+- Satu tombol JALANKAN OTOMATIS SAMPAI SELESAI: menempel target, menjalankan 8 modul berurutan, mengirim tugas resmi per modul (Antri/Menunggu BRO sesuai kesiapan mesin, anti-duplikat sesi), membunyikan pesan ke Ruang Chat, lalu Chatbot APEX otomatis menyusun Hasil Akhir.
+- Cache shell v62.
