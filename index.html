@@ -590,6 +590,27 @@ document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener(
 el.addEventListener("click",function(){var now=Date.now();
 if(now-last<450){last=0;var sp=$("angelSplash");sp.style.display="flex";setTimeout(function(){sp.style.display="none";setView("injection")},1900)}else{last=now}});})();
 
+
+/* tombol back HP: kembali ke halaman sebelumnya, bukan keluar */
+var _navStack=["dash"],_navBack=false;
+var _setView0=setView;
+setView=function(v){
+  if(!_navBack && _navStack[_navStack.length-1]!==v){
+    _navStack.push(v);
+    try{history.pushState({view:v},"","#"+v)}catch(e){}
+  }
+  _setView0(v);
+};
+window.addEventListener("popstate",function(){
+  if(_navStack.length>1){
+    _navStack.pop();
+    _navBack=true;
+    setView(_navStack[_navStack.length-1]);
+    _navBack=false;
+  }
+});
+try{history.replaceState({view:"dash"},"","#dash")}catch(e){}
+
 /* ---------- auth ---------- */
 async function afterLogin(){
   var email=myEmail();
