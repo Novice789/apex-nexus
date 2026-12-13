@@ -260,7 +260,18 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 
 
 <!-- ===== Login / daftar ===== -->
-<style>#screen-auth{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100dvh;text-align:center}#screen-auth .card{width:100%;max-width:460px;text-align:left}#screen-auth .brand{justify-content:center}#screen-auth .row{justify-content:center}</style><section id="screen-auth" class="wrap hidden">
+<style>#screen-auth{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100dvh;text-align:center}#screen-auth .card{width:100%;max-width:460px;text-align:left}#screen-auth .brand{justify-content:center}#screen-auth .row{justify-content:center}</style><style>
+#screen-auth{position:relative;overflow:hidden;background:linear-gradient(180deg,#020617,#071a33 60%,#020617)}
+#screen-auth::before,#screen-auth::after{content:"";position:absolute;inset:-40%;pointer-events:none;filter:blur(50px);opacity:.75}
+#screen-auth::before{background:radial-gradient(ellipse at 30% 20%,rgba(53,196,243,.65),transparent 55%),radial-gradient(ellipse at 75% 30%,rgba(52,255,190,.45),transparent 55%);animation:auroraA 14s ease-in-out infinite alternate}
+#screen-auth::after{background:radial-gradient(ellipse at 65% 75%,rgba(245,197,66,.35),transparent 55%),radial-gradient(ellipse at 20% 85%,rgba(53,196,243,.4),transparent 55%);animation:auroraB 18s ease-in-out infinite alternate}
+@keyframes auroraA{from{transform:translate(-6%,-4%) rotate(-4deg) scale(1)}to{transform:translate(7%,6%) rotate(5deg) scale(1.18)}}
+@keyframes auroraB{from{transform:translate(6%,4%) rotate(3deg) scale(1.12)}to{transform:translate(-7%,-6%) rotate(-5deg) scale(1)}}
+#screen-auth>*{position:relative;z-index:1}
+#screen-auth .card{background:rgba(6,20,38,.72);backdrop-filter:blur(14px);color:#eaf6ff;border-color:rgba(53,196,243,.35)}
+#screen-auth h1{color:#fff;text-shadow:0 0 24px rgba(53,196,243,.8)}
+#screen-auth .muted{color:#b9d6ea}
+</style><section id="screen-auth" class="wrap hidden">
   <div class="brand"><img src="icon.svg" alt=""><div>
     <h1>APEX NEXUS</h1><div class="muted small">Login privat — BRO, SYLUS, NOMU, MORGAN, MAESTRO</div></div></div>
   <div class="card">
