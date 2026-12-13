@@ -571,6 +571,38 @@ function setView(v){
 
 
 
+
+/* pemeriksa APK langsung di browser, tanpa server */
+async function scanApkLocal(file){
+  var buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);
+  var eocd=-1;for(var i=buf.length-22;i>=Math.max(0,buf.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error("File bukan APK/ZIP yang valid");
+  var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),names=[],dex=0,native=0,sus=[];
+  var patterns=[[/AKIA[0-9A-Z]{16}/,"kunci AWS tertanam"],[/-----BEGIN (RSA |EC )?PRIVATE KEY-----/,"private key tertanam"],[/https?:\/\/(?:\d{1,3}\.){3}\d{1,3}/,"alamat IP langsung"],[/api[_-]?key\s*[:=]\s*["'][^"']{8,}/i,"api key tertanam"],[/password\s*[:=]\s*["'][^"']{4,}/i,"password tertanam"]];
+  for(var n=0;n<count&&off+46<=buf.length;n++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),usize=dv.getUint32(off+24,true);
+    var nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true);
+    var lho=dv.getUint32(off+42,true);
+    var name=new TextDecoder().decode(buf.slice(off+46,off+46+nlen));names.push(name);
+    if(/\.dex$/.test(name))dex++; if(/\.so$/.test(name))native++;
+    if(/(\.dex|\.xml|\.json|\.properties|\.txt)$/.test(name)&&usize>0&&usize<8000000){
+      try{
+        var lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true),start=lho+30+lnlen+lelen;
+        var data=buf.slice(start,start+csize),raw;
+        if(method===0)raw=data;
+        else{var ds=new DecompressionStream("deflate-raw");
+          raw=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+        var text=new TextDecoder("utf-8",{fatal:false}).decode(raw);
+        patterns.forEach(function(pat){if(pat[0].test(text))sus.push(pat[1]+" di "+name)});
+      }catch(e){}
+    }
+    off+=46+nlen+elen+clen;
+  }
+  return {files:count,dex:dex,native:native,sus:sus.slice(0,10),
+    hasManifest:names.indexOf("AndroidManifest.xml")>=0};
+}
+
 /* ubin injection membuka halaman detail */
 (function(){var D={"1. Runtime": "Suntik saat aplikasi berjalan.<br><b>Cara pakai:</b> sambungkan perangkat uji, jalankan Frida ke aplikasi uji kita, amati fungsi yang berjalan.<br><b>Alat:</b> Frida 17.31.1, objection 1.12.5.<br><b>Status:</b> alat siap, menunggu perangkat uji.", "2. Statis": "Bedah APK sebelum jalan.<br><b>Cara pakai:</b> satu perintah <code>periksa-apk.sh file.apk</code> \u2014 identitas, izin, rahasia tertanam, perilaku mencurigakan.<br><b>Alat:</b> jadx, MobSF, Quark Engine, APKLeaks.<br><b>Status:</b> terbukti di AndroGoat, pola kunci AWS tertanam ditemukan.", "3. Repackaging": "Bangun ulang APK, uji integritas.<br><b>Cara pakai:</b> bongkar APK kita, bangun ulang, tandatangani, pasang di perangkat uji \u2014 aplikasi harus menolak versi ubahan.<br><b>Alat:</b> apktool, apksigner, zipalign.<br><b>Status:</b> alat siap.", "4. Trafik": "Amati lalu lintas aplikasi.<br><b>Cara pakai:</b> arahkan aplikasi uji kita lewat mitmproxy, baca data yang keluar dan tujuannya.<br><b>Alat:</b> mitmproxy 12.3.1.<br><b>Status:</b> alat siap, menunggu perangkat uji.", "5. Web": "Uji formulir dan login web kita.<br><b>Cara pakai:</b> pindai web kita sendiri dengan OWASP ZAP.<br><b>Alat:</b> OWASP ZAP 2.17.1.<br><b>Status:</b> alat siap.", "6. Pertahanan": "Uji perisai aplikasi kita: deteksi root, deteksi Frida, certificate pinning, Play Integrity.<br><b>Status:</b> rancangan siap, menunggu aplikasi target kita.", "7. Deteksi Backdoor": "Periksa file yang masuk sebelum dipasang: perilaku jahat, packer, pintu belakang.<br><b>Alat:</b> Quark Engine, YARA, APKiD (belum jalan). VirusTotal pending.", "8. Hasil Akhir": "Setelah semua ubin diuji: temuan diurutkan dari paling bahaya, bukti dilampirkan, cara menutup tiap celah ditulis langkah demi langkah, diuji ulang sampai bersih, laporan masuk Gudang Arsip."};
 document.querySelectorAll(".inj-tile").forEach(function(tile){
@@ -594,7 +626,14 @@ document.querySelectorAll(".inj-tile").forEach(function(tile){
     if(!link&&!file){st.className="small err";st.textContent="Tempel link atau pilih file APK dulu, Head master.";return}
     runBtn.disabled=true;st.className="small";st.textContent="Mengirim target ke SYLUS…";
     try{
-      var fileInfo="";
+      var fileInfo="",localScan="";
+      if(file){
+        st.textContent="Memeriksa APK langsung di HP-mu…";
+        try{var sc=await scanApkLocal(file);
+          localScan="Hasil periksa langsung di HP: "+sc.files+" file di dalam APK, "+sc.dex+" dex, "+sc.native+" library native, manifest "+(sc.hasManifest?"ada":"TIDAK ADA")+". "+(sc.sus.length?"Temuan mencurigakan: "+sc.sus.join("; ")+".":"Tidak ditemukan pola rahasia tertanam.");
+          st.className="small";st.textContent=localScan+" Mengirim ke SYLUS untuk pemeriksaan dalam…";
+        }catch(e){localScan="Pemeriksaan di HP gagal: "+e.message}
+      }
       if(file){
         if(file.size>25*1024*1024)throw new Error("File lebih dari 25 MB, batas penyimpanan APEX.");
         var path=uniquePath("injection","apk");
@@ -606,7 +645,7 @@ document.querySelectorAll(".inj-tile").forEach(function(tile){
         detail:"Perintah Head master dari ubin "+name+"."+(link?" Link target: "+link+".":"")+fileInfo+(note?" Catatan: "+note:"")+" Aturan: hanya APK/web kita atau klien developer yang meminta dengan izin pemilik. Hasil ke ubin Hasil Akhir dan Gudang Arsip."}});
       await api("/rest/v1/apex_chat_messages",{method:"POST",body:{author:myAuthor(),recipient:null,kind:"tugas",
         body:"📌 INJECTION "+name+"\nUntuk: SYLUS\nStatus: Antri"+(link?"\nLink: "+link:"")+fileInfo}});
-      st.className="small ok";st.textContent="Terkirim. Tugas Injection "+name+" masuk Papan Tugas untuk SYLUS, status Antri. Hasilnya kembali ke ubin Hasil Akhir.";
+      st.className="small ok";st.textContent=(localScan?localScan+" ":"")+"Terkirim. Tugas Injection "+name+" masuk Papan Tugas untuk SYLUS, status Antri. Hasilnya kembali ke ubin Hasil Akhir.";
     }catch(e){st.className="small err";st.textContent="Gagal: "+e.message}
     runBtn.disabled=false;
   });
