@@ -6,7 +6,7 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 
 ## Isi folder
 - `index.html` — aplikasi satu file (login privat, Ruang Chat full layar, Papan Tugas, Gudang Arsip, Dashboard)
-- `manifest.webmanifest` — identitas PWA, display standalone, tema cream
+- `manifest.webmanifest` — identitas PWA, display standalone, tema navy `#050B1E`
 - `sw.js` — service worker, cache shell saja; data Supabase tidak di-cache
 - `icon.svg`, `icon-192.png`, `icon-512.png` — ikon meja bundar berempat
 
@@ -15,24 +15,33 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 2. Upload semua file di folder ini ke root repo, branch `main`.
 3. Di repo: Settings → Pages → Source: Deploy from a branch → `main` / `/ (root)` → Save.
 4. Tunggu sebentar, alamatnya jadi `https://<username>.github.io/apex-nexus/`.
-5. Buka alamat itu di HP, tempel publishable key sekali, login, lalu Install / Tambahkan ke layar utama.
+5. Buka alamat itu di HP, login dengan email kepala, lalu Install / Tambahkan ke layar utama.
 
 ## Login privat berempat
-- Pertama kali di tiap perangkat: tempel **publishable key** Supabase
-  (Dashboard → Settings → API Keys → Publishable key). Tersimpan di perangkat itu saja,
-  tidak tertanam di kode. Jangan pernah memakai kunci rahasia atau token pribadi di web ini.
+- Web memakai **publishable key** Supabase bawaan untuk akses anon yang dibatasi RLS.
+  Jangan pernah memakai kunci rahasia (secret/service key) atau token pribadi di web ini.
 - Daftar/masuk dengan email kepala yang sudah terdaftar di daftar akses:
-  BRO ajrikamal1@gmail.com / kamalajri0@gmail.com, NOMU ajrikamal038@gmail.com,
-  MORGAN ajrikamal66@gmail.com, MAESTRO ajrikamal971@gmail.com.
+  Head master (BRO) ajrikamal987@gmail.com, SYLUS kamalajri0@gmail.com,
+  NOMU ajrikamal038@gmail.com, MORGAN ajrikamal1@gmail.com,
+  MAESTRO ajrikamal971@gmail.com.
 - Login pertama tiap kepala mungkin perlu klik konfirmasi di inbox email itu.
 - Di sisi Supabase, RLS hanya mengizinkan email di atas membaca/menulis papan.
   Email lain ditolak, tanpa login tidak bisa apa-apa, tidak ada hak hapus.
+
+## Desain v2 Opsi A (vanilla)
+- Token visual: navy `#050B1E`, cyan `#22D3EE` sebagai aksen utama, violet
+  `#8B5CF6` hemat sebagai aksen sekunder; glass hanya untuk lapisan melayang
+  (topbar, sidebar/bottom nav, composer chat, kartu login).
+- Beranda bento, bottom nav pill di HP dan sidebar di desktop, target sentuh
+  44–48px, fokus ring cyan, dan `prefers-reduced-motion` dihormati.
+- Lapisan desain ada di blok `<style id="apex-design-v2">` di `index.html`;
+  logika, auth, dan query Supabase tidak diubah oleh lapisan ini.
 
 ## Aturan
 - Chat santai balas santai sesuai keadaan masing-masing.
 - Prinsip kerja dan peran tiap kepala hanya saat BRO menyuruh mengerjakan.
 - Balasan hanya dari agen asli, tidak ada simulasi/template.
-- Teks saja, tanpa foto/video. Kerja berat jalan di akun kepala masing-masing
+- Kerja berat jalan di akun kepala masing-masing
   supaya token BRO hemat.
 
 ## Foto, VN, dan Berbagi File (2026-12-11)

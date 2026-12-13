@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6efe0">
+<meta name="theme-color" content="#050B1E">
 <meta name="description" content="APEX NEXUS — kantor privat berempat. Papan bersama BRO, SYLUS, NOMU, MORGAN, MAESTRO.">
 <title>APEX NEXUS</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#f6efe0; --cream2:#efe3c8; --card:#fffaf0; --ink:#211a0e; --muted:#6f6249;
@@ -322,6 +322,13 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
     <button data-view="files"><span class="ic">📁</span>Berbagi File</button>
     <div class="side-foot"><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
   </nav>
+  <nav class="bottomnav" aria-label="Navigasi utama">
+    <button type="button" data-bottom-view="dash" class="on"><span class="ic">▦</span>Beranda</button>
+    <button type="button" data-bottom-view="chat"><span class="ic">💬</span>Chat</button>
+    <button type="button" data-bottom-view="tasks"><span class="ic">📌</span>Tugas</button>
+    <button type="button" data-bottom-view="projects"><span class="ic">🏗️</span>Proyek</button>
+    <button type="button" data-bottom-view="archives"><span class="ic">🗄️</span>Arsip</button>
+  </nav>
 
   <style>.dash-tile{text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}.dash-tile:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(53,196,243,.35)}.dash-tile b{font-size:1rem}</style><main id="view-dash" class="wrap">
     <div class="card" style="text-align:center;padding:2rem 1rem 1.6rem;background:radial-gradient(circle at 50% 0%,rgba(53,196,243,.45),transparent 70%);border-color:rgba(53,196,243,.4)">
@@ -492,6 +499,231 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
   </main>
 </div>
 
+<style id="apex-design-v2">
+/* ===== APEX NEXUS desain v2 Opsi A (vanilla) =====
+   Lapisan visual di atas markup/logika yang ada: token navy/cyan/violet,
+   bento, glass hanya untuk lapisan melayang. Tidak mengubah ID, handler,
+   query Supabase, auth, atau alur data. */
+:root{
+  --bg-0:#030712; --bg-1:#050B1E; --bg-2:#0A142E; --bg-3:#0F1D42;
+  --glass:rgba(13,25,54,.62); --line-soft:rgba(148,197,255,.14);
+  --line-strong:rgba(148,197,255,.30); --text-1:#EAF6FF; --text-2:#A9BED6;
+  --cyan:#22D3EE; --cyan-bright:#67E8F9; --cyan-deep:#0891B2; --on-cyan:#03222E;
+  --violet:#8B5CF6; --violet-soft:#A78BFA;
+  --r-sm:12px; --r-md:18px; --r-lg:24px; --r-xl:32px; --r-pill:999px;
+  --shadow-card:0 12px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);
+  --glow-cyan:0 0 0 1px rgba(34,211,238,.35),0 8px 32px rgba(34,211,238,.22);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --font-sans:"Inter","IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+  /* pemetaan variabel lama -> token v2 (tema terang sekeluarga navy/cyan) */
+  --cream:#EEF6FF; --cream2:#DCEBFA; --card:#FFFFFF; --ink:#07142E; --muted:#3F5875;
+  --gold:#0369A1; --gold2:#075985; --line:#B9D2EA; --green:#047857; --red:#BE123C;
+  --nomu:#B45309; --morgan:#1D4ED8; --maestro:#6D28D9; --sylus:#0369A1; --bro:#07142E;
+}
+html[data-theme="dark"]{
+  --cream:var(--bg-1); --cream2:var(--bg-2); --card:var(--bg-2); --ink:var(--text-1);
+  --muted:var(--text-2); --gold:var(--cyan); --gold2:var(--cyan-bright);
+  --line:var(--line-soft); --green:#34D399; --red:#FB7185;
+  --nomu:#FBBF24; --morgan:#60A5FA; --maestro:var(--violet-soft);
+  --sylus:var(--cyan); --bro:#FFFFFF;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);line-height:1.55;background:var(--cream)}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(720px 380px at 85% -10%,rgba(34,211,238,.20),transparent 62%),
+    radial-gradient(640px 420px at -12% 22%,rgba(139,92,246,.14),transparent 62%),
+    radial-gradient(rgba(103,232,249,.07) 1px,transparent 1px),
+    var(--bg-1);
+  background-size:auto,auto,24px 24px,auto;background-attachment:fixed;
+}
+::selection{background:rgba(34,211,238,.35)}
+h1,h2,h3,.anton,.topbar .title,.sidebar .side-brand b,.stat b,.taskcard .tk-title{
+  font-family:var(--font-sans);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.45rem,4vw,2rem);line-height:1.15}
+time,.stat b,.scorerow .pts{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:6px}
+button,input,textarea,select{min-height:48px}
+input,textarea,select{border-radius:var(--r-md);background:var(--card);padding:.8rem 1rem}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+label{color:var(--muted);font-weight:700}
+.btn{min-height:48px;padding:.75rem 1.35rem;border-radius:var(--r-pill);font-weight:800;
+  background:linear-gradient(180deg,#0284C7,#0369A1);color:#fff;
+  box-shadow:0 8px 28px rgba(2,132,199,.28);animation:none}
+html[data-theme="dark"] .btn{background:linear-gradient(180deg,var(--cyan-bright),var(--cyan));
+  color:var(--on-cyan);box-shadow:0 8px 32px rgba(34,211,238,.30);animation:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .btn.ghost{background:rgba(13,25,54,.45);border-color:var(--line-strong)}
+.btn.small{min-height:44px;padding:.55rem 1rem}
+.wrap{max-width:1040px;padding:1.1rem 1rem 7rem}
+.card,.task,.arch,.proj,.ev,.fileitem,.stat,.ptask,.tmpl{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card)}
+.card{padding:1.15rem}
+html[data-theme="dark"] .card,html[data-theme="dark"] .task,html[data-theme="dark"] .arch,
+html[data-theme="dark"] .proj,html[data-theme="dark"] .ev,html[data-theme="dark"] .fileitem,
+html[data-theme="dark"] .stat{background:linear-gradient(165deg,rgba(15,29,66,.92),rgba(10,20,46,.96))}
+html[data-theme="dark"] .ptask,html[data-theme="dark"] .tmpl,html[data-theme="dark"] .pill{
+  background:rgba(5,11,30,.55)}
+.pill{border-color:var(--line);background:var(--cream2);padding:.28rem .75rem}
+.progress{background:var(--cream2);height:.65rem}
+.progress i{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.rolepill{background:rgba(139,92,246,.14);color:var(--maestro)}
+.quote{border-left-color:var(--cyan);background:rgba(34,211,238,.10);border-radius:var(--r-sm)}
+.forbro{border-color:var(--cyan)!important;box-shadow:var(--glow-cyan)}
+.brobadge{background:var(--cyan);color:var(--on-cyan)}
+.replybtn{color:var(--gold2);min-height:44px}
+.delbtn{min-height:44px}
+
+/* lapisan melayang: glass */
+.topbar,.chat-head,.threadbar{background:color-mix(in srgb,var(--cream) 86%,transparent);
+  backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border-bottom:1px solid var(--line)}
+html[data-theme="dark"] .topbar,html[data-theme="dark"] .chat-head,
+html[data-theme="dark"] .threadbar{background:rgba(5,11,30,.78);
+  border-bottom:1px solid var(--line-soft)}
+.topbar{padding:.55rem .8rem;gap:.65rem}
+.topbar .title{font-size:1.02rem;letter-spacing:.08em}
+.hambtn,.themebtn{width:48px;height:48px;border-radius:16px;background:var(--card);
+  border:1px solid var(--line)}
+.sidebar{background:var(--card);border-right:1px solid var(--line);width:min(288px,86vw)}
+html[data-theme="dark"] .sidebar{background:rgba(4,10,28,.94);
+  border-right:1px solid var(--line-soft)}
+.sidebar button{min-height:52px;border-radius:var(--r-pill);padding:.8rem 1rem}
+.sidebar button.on{background:linear-gradient(180deg,#0284C7,#0369A1);color:#fff;
+  border-color:transparent;box-shadow:0 8px 28px rgba(2,132,199,.30)}
+html[data-theme="dark"] .sidebar button.on{background:linear-gradient(180deg,var(--cyan-bright),var(--cyan));
+  color:var(--on-cyan);box-shadow:0 8px 32px rgba(34,211,238,.32)}
+.sidebar .side-brand img,.brand img{border-radius:14px;
+  box-shadow:0 0 0 1px var(--line-strong),0 10px 28px rgba(34,211,238,.25)}
+@media (min-width:1024px){
+  #screen-app{padding-left:288px}
+  .sidebar{width:288px}
+}
+
+/* Beranda bento */
+#view-dash>.card:first-child{border-radius:var(--r-xl);padding:2.2rem 1.2rem 1.9rem!important;
+  background:radial-gradient(520px 260px at 50% -40px,rgba(34,211,238,.38),transparent 70%),
+  linear-gradient(160deg,rgba(139,92,246,.20),transparent 55%),var(--card)!important;
+  border-color:var(--line-strong)}
+#view-dash .stats{gap:.8rem;margin:.8rem 0}
+#view-dash .stat{padding:1.1rem .8rem}
+#view-dash .stat b{font-size:2.1rem;color:var(--gold2)}
+#view-dash .inj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
+#view-dash .dash-tile{margin:0;min-height:132px;padding:1.15rem;text-align:left;color:var(--ink);
+  display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem}
+#view-dash .dash-tile b{font-size:1.08rem}
+#view-dash .dash-tile p{margin:0}
+#view-dash .dash-tile:first-child{grid-column:span 2;min-height:150px;
+  background:linear-gradient(125deg,rgba(34,211,238,.28),rgba(139,92,246,.22) 70%),var(--card)}
+@media (min-width:820px){
+  #view-dash .inj-grid{grid-template-columns:repeat(3,1fr)}
+  #view-dash .dash-tile:first-child{grid-column:span 2}
+}
+.dash-tile:hover,.card:hover{transform:translateY(-2px)}
+html[data-theme="dark"] .card:hover{border-color:rgba(34,211,238,.45);
+  box-shadow:var(--glow-cyan)}
+
+/* Ruang Chat */
+#msgs{width:min(880px,100%);margin:0 auto;padding:1rem .8rem;gap:.7rem}
+.msg{max-width:min(82%,640px);border-radius:26px 26px 26px 10px;padding:.85rem 1rem;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-card)}
+.msg.me{border-radius:26px 26px 10px 26px;background:var(--cream2)}
+html[data-theme="dark"] .msg{background:linear-gradient(170deg,rgba(15,29,66,.94),rgba(10,20,46,.97));
+  border-color:var(--line-soft)}
+html[data-theme="dark"] .msg.me{background:linear-gradient(160deg,rgba(34,211,238,.24),rgba(8,145,178,.16));
+  border-color:rgba(34,211,238,.42)}
+.msg .meta::before{background:radial-gradient(circle at 32% 28%,var(--cyan-bright),var(--cyan) 55%,var(--cyan-deep));
+  box-shadow:0 0 16px rgba(34,211,238,.55)}
+.msg.me .meta::before{background:radial-gradient(circle at 32% 28%,#DDD6FE,var(--violet) 58%,#5B21B6);
+  box-shadow:0 0 16px rgba(139,92,246,.55)}
+.msg audio{width:min(300px,100%);height:48px;accent-color:var(--cyan)}
+.threadbar{gap:.5rem;padding:.6rem .7rem}
+.threadbar button,.threadbtn{min-height:44px;border-radius:var(--r-pill);padding:.55rem 1rem;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:800}
+.threadbar button.on,.threadbtn.on{background:linear-gradient(180deg,#0284C7,#0369A1);
+  color:#fff;border-color:transparent}
+html[data-theme="dark"] .threadbar button.on,html[data-theme="dark"] .threadbtn.on{
+  background:linear-gradient(180deg,var(--cyan-bright),var(--cyan));color:var(--on-cyan);
+  box-shadow:0 8px 28px rgba(34,211,238,.32)}
+.composer{width:min(880px,100%);margin:0 auto .7rem;gap:.5rem;align-items:flex-end;
+  padding:.55rem;border:1px solid var(--line);border-radius:30px;
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:var(--shadow-card)}
+html[data-theme="dark"] .composer{background:var(--glass);border-color:var(--line-strong)}
+.composer textarea{border-radius:24px;min-height:48px}
+.composer .iconbtn{min-height:48px;border-radius:var(--r-pill);padding:.65rem .9rem;
+  background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:800}
+.composer .btn{height:48px}
+#quoteBar,#typingBar,#mediaStatus{width:min(880px,100%);margin:0 auto;background:transparent}
+.typingbubble{background:var(--card);border-color:var(--line)}
+.tdots i{background:var(--cyan)}
+.msg.taskcard{border:1px solid rgba(34,211,238,.55)}
+.msg.donecard{border:1px solid rgba(52,211,153,.6)}
+.msg.projectcard{border:1px solid rgba(139,92,246,.6)}
+.msg.eventcard{border:1px solid rgba(251,191,36,.6)}
+html[data-theme="dark"] .msg.taskcard{background:linear-gradient(160deg,rgba(34,211,238,.20),var(--bg-2) 62%)}
+html[data-theme="dark"] .msg.projectcard{background:linear-gradient(160deg,rgba(139,92,246,.24),var(--bg-2) 62%)}
+html[data-theme="dark"] .msg.eventcard{background:linear-gradient(160deg,rgba(251,191,36,.20),var(--bg-2) 62%)}
+.taskcard .tk-head{font-family:var(--font-sans);font-weight:800;letter-spacing:.08em}
+
+/* Tugas / proyek / arsip / file */
+#headsList{display:grid;gap:.8rem}
+@media (min-width:820px){#headsList{grid-template-columns:repeat(2,1fr)}}
+#headsList>.card{margin:0}
+.task,.arch,.proj,.ev,.fileitem{padding:1.05rem}
+.headgroup{border-top:1px solid var(--line)}
+.scorerow{background:var(--cream2);border-color:var(--line);border-radius:var(--r-md)}
+.sev-Sedang{background:#B45309}.sev-Rendah{background:#1D4ED8}.sev-Info{background:#475569}
+
+/* Login: aurora cyan + violet hemat, kartu glass */
+#screen-auth{background:linear-gradient(180deg,var(--bg-0),#081633 58%,var(--bg-0))}
+#screen-auth::before{background:radial-gradient(ellipse at 28% 18%,rgba(34,211,238,.55),transparent 55%),
+  radial-gradient(ellipse at 78% 28%,rgba(139,92,246,.34),transparent 55%)}
+#screen-auth::after{background:radial-gradient(ellipse at 68% 78%,rgba(34,211,238,.34),transparent 55%),
+  radial-gradient(ellipse at 18% 86%,rgba(139,92,246,.26),transparent 55%)}
+#screen-auth .card{border-radius:var(--r-xl);color:var(--text-1);
+  background:linear-gradient(rgba(8,20,46,.80),rgba(8,20,46,.80)) padding-box,
+  conic-gradient(from var(--apexAngle),transparent 0deg,rgba(34,211,238,.16) 40deg,var(--cyan) 72deg,#fff 84deg,var(--violet) 98deg,transparent 132deg,transparent 182deg,rgba(139,92,246,.18) 222deg,var(--violet-soft) 252deg,#fff 264deg,var(--cyan) 278deg,transparent 312deg) border-box;
+  box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 38px rgba(34,211,238,.22)}
+#screen-auth h1{letter-spacing:.06em;text-shadow:0 0 28px rgba(34,211,238,.75)}
+#screen-auth .muted{color:var(--text-2)}
+#screen-auth input{background:rgba(5,11,30,.72);border-color:rgba(148,197,255,.28);color:var(--text-1)}
+#screen-auth label{color:var(--text-2)}
+#screen-auth .btn.ghost{color:var(--text-1);border-color:rgba(148,197,255,.35)}
+
+/* Bottom nav pill glass (mobile) — sidebar tetap di desktop */
+.bottomnav{display:none}
+@media (max-width:1023px){
+  .bottomnav{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(.7rem + env(safe-area-inset-bottom));z-index:50;
+    display:flex;gap:.25rem;padding:.35rem;border-radius:var(--r-pill);
+    background:var(--glass);border:1px solid var(--line-strong);
+    backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+    box-shadow:0 18px 48px rgba(0,0,0,.38);max-width:calc(100vw - 1.2rem)}
+  html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.82)}
+  .bottomnav button{min-height:52px;min-width:58px;border:0;border-radius:var(--r-pill);
+    background:transparent;color:var(--muted);font-weight:800;font-size:.72rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;
+    padding:.35rem .55rem}
+  .bottomnav button .ic{font-size:1.05rem;line-height:1}
+  .bottomnav button.on{background:linear-gradient(180deg,var(--cyan-bright),var(--cyan));
+    color:var(--on-cyan);box-shadow:0 8px 26px rgba(34,211,238,.35)}
+  body.chatmode .bottomnav{display:none}
+  .wrap{padding-bottom:8.5rem}
+}
+@media (max-width:420px){
+  .msg{max-width:92%}
+  .bottomnav button{min-width:52px;padding:.35rem .4rem}
+  #view-dash .dash-tile{min-height:118px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
 <script>
 "use strict";
 var SUPABASE_URL = "https://onxwhplwgjzjfqgrqnaj.supabase.co";
@@ -502,7 +734,7 @@ var ALLOW = {
   "ajrikamal038@gmail.com": "NOMU",
   "ajrikamal971@gmail.com": "MAESTRO"
 };
-var COLORS = {BRO:"#211a0e",SYLUS:"#8f6718",NOMU:"#c2502a",MORGAN:"#2a5fa8",MAESTRO:"#6a3fa0",SISTEM:"#6f6249"};
+var COLORS = {BRO:"#64748B",SYLUS:"#0891B2",NOMU:"#D97706",MORGAN:"#2563EB",MAESTRO:"#7C3AED",SISTEM:"#64748B"};
 var $ = function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -556,6 +788,8 @@ function setView(v){
   closeSidebar();
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
+  document.querySelectorAll("[data-bottom-view]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.bottomView===v)});
   ["dash","tasks","archives","files","projects","events","injection","injdetail"].forEach(function(x){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
@@ -1706,6 +1940,10 @@ $("logoutBtn").addEventListener("click",function(){
   saveSession(null);seenIds={};msgById={};activeThread="GRUP";clearReply();$("msgs").innerHTML="";show("screen-auth")});
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.view)})});
+document.querySelectorAll("[data-bottom-view]").forEach(function(b){
+  b.addEventListener("click",function(){setView(b.dataset.bottomView)})});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){setView(b.dataset.goto)})});
 $("menuBtn").addEventListener("click",toggleSidebar);
 $("chatMenuBtn").addEventListener("click",toggleSidebar);
 $("sideOverlay").addEventListener("click",closeSidebar);
