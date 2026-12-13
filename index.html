@@ -539,7 +539,7 @@ async function api(path,opts){
   return data;
 }
 function show(id){
-  ["screen-config","screen-auth","screen-app"].forEach(function(x){
+  ["screen-auth","screen-app"].forEach(function(x){
     $(x).classList.toggle("hidden",x!==id)});
   document.body.classList.remove("chatmode");
   closeSidebar();
