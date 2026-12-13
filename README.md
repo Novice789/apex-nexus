@@ -100,3 +100,10 @@ PWA dulu, nanti dibungkus jadi aplikasi. Data di Supabase Privat project
 - Ubin-ubin modul di bawah arena dihapus atas permintaan Head master; semuanya tercakup mode otomatis di atas.
 - Masukan disederhanakan: tempel link web ATAU pilih file APK, centang izin, satu tombol. APK diperiksa lokal di HP (scanApkLocal) dan diunggah ke apex-media sebelum modul berjalan; modul Statis/Repackaging/Backdoor masuk Antri bila file ada, modul Web Antri bila link valid, Runtime/Trafik/Pertahanan Menunggu BRO menunggu perangkat uji.
 - Cache shell v63.
+
+## Desain kapal + 6 gelombang diterapkan (2026-12-14)
+- Delapan modul menjadi kapal luar angkasa SVG berbeda bentuk/warna (jarum Runtime, pemindai Statis, kubus gear Repackaging, radar Trafik, satelit laba-laba Web, benteng Pertahanan, pemburu siluman Backdoor, kapal induk Hasil Akhir), laser berwarna khas tiap kapal.
+- Satu tombol Injection menjalankan 6 gelombang serangan bertingkat (Halus sampai Paling Serius), semua kapal menyerang bersamaan, intensitas dan guncangan planet naik per level, hasil bertahan/bobol per gelombang dicatat.
+- Pengukur persen keamanan besar bergerak mengikuti gelombang; nilai akhir perkiraan awal dari pemeriksaan yang bisa jalan sekarang (skema link, temuan APK lokal, modul perangkat uji yang belum terbukti) dan diperbarui hasil mesin SYLUS di Hasil Akhir.
+- Tugas resmi per modul tetap terkirim sekali (anti-duplikat sesi), pesan bangun ke Ruang Chat, Chatbot APEX menyusun Hasil Akhir otomatis.
+- Cache shell v64; registrasi service worker memakai updateViaCache none + reg.update() + reload sekali saat controller berganti supaya versi baru memaksa masuk.

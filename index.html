@@ -500,10 +500,19 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
           <div class="ps-planet-kind" id="psPlanetKind">Tempel link atau APK untuk memulai</div>
         </div>
         <div id="psStations"></div>
-        <div class="ps-banner hidden" id="psBanner"><b>SELESAI</b><span>Semua modul sudah berjalan. Chatbot APEX menyusun yang kurang dan langkah memperbaikinya di bawah.</span></div>
+        <div class="ps-banner hidden" id="psBanner"><b>SELESAI</b><span>Enam gelombang serangan selesai. Chatbot APEX menyusun yang kurang dan langkah memperbaikinya di bawah.</span></div>
+      </div>
+      <div id="psWaves" aria-label="Gelombang serangan" style="display:flex;gap:.4rem;justify-content:center;margin-top:1rem;flex-wrap:wrap">
+        <span class="ps-wave" data-w="1">1 Halus</span><span class="ps-wave" data-w="2">2</span><span class="ps-wave" data-w="3">3</span><span class="ps-wave" data-w="4">4</span><span class="ps-wave" data-w="5">5</span><span class="ps-wave" data-w="6">6 Paling Serius</span>
+      </div>
+      <div id="psGauge" style="text-align:center;margin-top:.8rem">
+        <div class="small muted">KEAMANAN TARGET</div>
+        <div id="psGaugePct" style="font-size:2.6rem;font-weight:900;line-height:1.1;color:#67E8F9">—%</div>
+        <div style="height:16px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:.4rem 0"><i id="psGaugeBar" style="display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0891B2,#67E8F9);transition:width .8s ease"></i></div>
+        <div id="psGaugeLabel" class="small">Tekan tombol Injection untuk mengukur</div>
       </div>
       <div class="ps-controls" style="margin-top:1rem">
-        <button class="btn" id="psAuto" type="button" style="width:100%;padding:1.1rem;font-size:1.05rem;font-weight:900">▶ JALANKAN OTOMATIS SAMPAI SELESAI</button>
+        <button class="btn" id="psAuto" type="button" style="width:100%;padding:1.1rem;font-size:1.05rem;font-weight:900">💉 INJECTION OTOMATIS — 6 GELOMBANG SERANGAN</button>
       </div>
       <div class="ps-log" id="psLog" aria-live="polite"></div>
     </section>
@@ -1981,7 +1990,13 @@ $("installBtn2").addEventListener("click",doInstall);
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){})});
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){reg.update()}).catch(function(){});
+    var swReloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(swReloaded) return; swReloaded=true;
+      if(sessionStorage.getItem("apexSwReloaded")) return;
+      sessionStorage.setItem("apexSwReloaded","1"); location.reload();
+    });});
 }
 (function init(){
   
@@ -2025,6 +2040,19 @@ if("serviceWorker" in navigator){
 .ps-bar.shield i{background:linear-gradient(90deg,#0891B2,#67E8F9)}.ps-bar.hp i{background:linear-gradient(90deg,#E11D48,#FB7185)}.ps-bar.energy i{background:linear-gradient(90deg,#7C3AED,#C4B5FD)}
 .ps-controls{display:flex;gap:.6rem;flex-wrap:wrap}.ps-controls .btn{flex:1}
 .ps-log{margin-top:1rem;max-height:150px;overflow:auto;border:1px solid rgba(148,197,255,.18);border-radius:18px;padding:.8rem;background:rgba(3,7,18,.65);font-family:var(--font-mono,monospace);font-size:.78rem;line-height:1.6;color:#BAE6FD}
+
+.ps-wave{border:1px solid rgba(103,232,249,.3);border-radius:999px;padding:.3rem .65rem;font-size:.72rem;color:#A9BED6;background:rgba(34,211,238,.06)}
+.ps-wave.on{color:#03222E;background:#67E8F9;font-weight:900}
+.ps-wave.hot.on{background:#FB7185}
+.ps-wave.done{border-color:#34D399;color:#34D399}
+.ps-ship{background:none!important;border:none!important;box-shadow:none!important;width:92px;padding:0}
+.ps-ship svg{width:74px;height:58px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(34,211,238,.35))}
+.ps-ship .ps-mod-status{display:block;color:#A9BED6;font-size:.6rem}
+.ps-ship .ps-ship-name{display:block;font-size:.62rem;font-weight:900;color:#EAF6FF;text-shadow:0 2px 8px #000}
+.ps-ship.attacking svg{animation:psAttack .5s ease infinite alternate}
+@keyframes psAttack{from{transform:scale(1)}to{transform:scale(1.14) rotate(-2deg)}}
+.ps-planet.shake1{animation:psShake .4s ease 2}.ps-planet.shake2{animation:psShake .3s ease 4}.ps-planet.shake3{animation:psShake .22s ease 6}
+@keyframes psShake{25%{transform:translate(-52%,-50%) rotate(-1.5deg)}75%{transform:translate(-48%,-50%) rotate(1.5deg)}}
 @media(max-width:560px){.ps-stage{min-height:520px}.ps-planet{width:168px;height:168px}.ps-core{margin-top:44px}.ps-station{width:72px;font-size:.66rem}}
 @media(prefers-reduced-motion:reduce){.ps-planet.hit,.ps-lasers line,.ps-damage{animation:none}}
 </style>
@@ -2037,10 +2065,22 @@ if("serviceWorker" in navigator){
   if(!names.length) names=["1. Runtime","2. Statis","3. Repackaging","4. Trafik","5. Web","6. Pertahanan","7. Deteksi Backdoor","8. Hasil Akhir"];
   var box=document.getElementById("psStations"), lasers=document.getElementById("psLasers");
   var angle=-90, running=false;
+
+  var SHIPS=[
+    {c:"#FBBF24",svg:'<path d="M6 44 L46 14 L58 8 L52 20 L64 30 L40 34 L22 50 Z" fill="#F59E0B"/><rect x="46" y="4" width="20" height="6" rx="3" transform="rotate(-38 56 7)" fill="#FDE68A"/><circle cx="34" cy="30" r="6" fill="#67E8F9"/>'},
+    {c:"#22D3EE",svg:'<ellipse cx="37" cy="30" rx="30" ry="17" fill="#0E7490"/><circle cx="37" cy="28" r="14" fill="#164E63" stroke="#67E8F9" stroke-width="3"/><circle cx="37" cy="28" r="6" fill="#A5F3FC"/><path d="M10 42 L64 42 L54 52 L20 52 Z" fill="#155E75"/>'},
+    {c:"#38BDF8",svg:'<rect x="20" y="14" width="34" height="34" rx="6" fill="#0369A1" stroke="#7DD3FC" stroke-width="2"/><circle cx="37" cy="31" r="10" fill="none" stroke="#FBBF24" stroke-width="4" stroke-dasharray="5 4"/><path d="M8 20 L20 26 M66 20 L54 26 M8 44 L20 38 M66 44 L54 38" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>'},
+    {c:"#34D399",svg:'<path d="M14 40 Q37 6 60 40 Q37 30 14 40Z" fill="#065F46" stroke="#34D399" stroke-width="2"/><circle cx="37" cy="34" r="5" fill="#A7F3D0"/><path d="M37 39 L37 52 M24 52 L50 52" stroke="#34D399" stroke-width="4" stroke-linecap="round"/><path d="M18 18 Q37 2 56 18" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-dasharray="4 4"/>'},
+    {c:"#60A5FA",svg:'<rect x="4" y="20" width="22" height="14" rx="3" fill="#1D4ED8"/><rect x="48" y="20" width="22" height="14" rx="3" fill="#1D4ED8"/><circle cx="37" cy="28" r="13" fill="#172554" stroke="#93C5FD" stroke-width="2"/><path d="M24 28 H50 M37 15 V41 M28 18 Q37 28 28 38 M46 18 Q37 28 46 38" stroke="#93C5FD" fill="none"/><path d="M30 44 L24 54 M44 44 L50 54" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>'},
+    {c:"#A78BFA",svg:'<path d="M37 4 L64 14 V32 Q64 48 37 56 Q10 48 10 32 V14 Z" fill="#4C1D95" stroke="#C4B5FD" stroke-width="2"/><path d="M37 12 L56 19 V32 Q56 43 37 49 Q18 43 18 32 V19 Z" fill="#2E1065"/><circle cx="37" cy="30" r="7" fill="#DDD6FE"/>'},
+    {c:"#FB7185",svg:'<path d="M37 4 L48 24 L68 16 L54 34 L66 48 L44 42 L37 56 L30 42 L8 48 L20 34 L6 16 L26 24 Z" fill="#1F2937" stroke="#FB7185" stroke-width="2"/><circle cx="30" cy="28" r="3.5" fill="#F43F5E"/><circle cx="44" cy="28" r="3.5" fill="#F43F5E"/>'},
+    {c:"#8B5CF6",svg:'<path d="M6 34 L24 18 H50 L68 34 L56 48 H18 Z" fill="#5B21B6" stroke="#C4B5FD" stroke-width="2"/><rect x="28" y="8" width="18" height="14" rx="3" fill="#EDE9FE"/><path d="M32 13 H42 M32 17 H40" stroke="#7C3AED" stroke-width="2"/><circle cx="37" cy="36" r="6" fill="#67E8F9"/><path d="M14 48 L8 56 M60 48 L66 56" stroke="#A78BFA" stroke-width="4" stroke-linecap="round"/>'}
+  ];
   var stations=names.map(function(name,i){
-    var d=document.createElement("div"); d.className="ps-station";
-    d.innerHTML="<small>MODUL "+(i+1)+"</small>"+name.replace(/^\d+\.\s*/,"")+"<small class=\"ps-mod-status\">Siap</small>";
-    box.appendChild(d); return {btn:d,name:name};
+    var d=document.createElement("div"); d.className="ps-station ps-ship";
+    var ship=SHIPS[i%SHIPS.length];
+    d.innerHTML='<svg viewBox="0 0 74 58" aria-hidden="true">'+ship.svg+'</svg><span class="ps-ship-name">'+name.replace(/^\d+\.\s*/,"")+'</span><small class="ps-mod-status">Siap</small>';
+    box.appendChild(d); return {btn:d,name:name,color:ship.c};
   });
   function log(msg){
     var el=document.getElementById("psLog"), line=document.createElement("div");
@@ -2062,9 +2102,10 @@ if("serviceWorker" in navigator){
     requestAnimationFrame(tick);
   }
   function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-  function laser(s){
+  function laser(s,wave){
     place();
     var line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.style.stroke=s.color||"#67E8F9"; line.style.strokeWidth=String(1.5+(wave||1)*0.9);
     line.setAttribute("x1",s.x);line.setAttribute("y1",s.y);
     line.setAttribute("x2",stage.clientWidth/2);line.setAttribute("y2",stage.clientHeight/2);
     lasers.appendChild(line); setTimeout(function(){line.remove();},700);
@@ -2113,21 +2154,51 @@ if("serviceWorker" in navigator){
     }
     for(var i=0;i<stations.length;i++){
       var s=stations[i], plan=modulePlan(s.name,kind,ref,!!file);
-      btn.disabled=true; btn.textContent="⏳ Berjalan otomatis... Modul "+(i+1)+"/"+stations.length;
-      status.textContent="Modul "+(i+1)+"/"+stations.length;
-      s.btn.querySelector(".ps-mod-status").textContent="Berjalan";
-      laser(s); log(s.name+" berjalan otomatis...");
-      await wait(850);
       if(!already && i<stations.length-1){
         try{
           await api("/rest/v1/apex_tasks",{method:"POST",body:{
             title:"Injection "+s.name,assignee:"SYLUS",status:plan.status,
-            detail:"Mode otomatis Head master. Izin pemilik: ya (dicentang Head master). Target "+kind+": "+label+(ref?". Link: "+ref+".":"")+fileInfo+" Catatan mesin: "+plan.note+". Aturan: hanya APK/web kita atau klien developer yang meminta dengan izin pemilik. Hasil ke Hasil Akhir dan Gudang Arsip."}});
-        }catch(e){log(s.name+": tugas gagal terkirim ("+e.message+"), lanjut modul berikutnya.");}
+            detail:"Mode otomatis 6 gelombang Head master. Izin pemilik: ya (dicentang Head master). Target "+kind+": "+label+(ref?". Link: "+ref+".":"")+fileInfo+" Catatan mesin: "+plan.note+". Aturan: hanya APK/web kita atau klien developer yang meminta dengan izin pemilik. Hasil ke Hasil Akhir dan Gudang Arsip."}});
+        }catch(e){log(s.name+": tugas gagal terkirim ("+e.message+").");}
       }
       s.btn.querySelector(".ps-mod-status").textContent=plan.status==="Antri"?"Terkirim":"Menunggu";
-      log(s.name+" selesai: "+plan.status+" — "+plan.note+".");
     }
+    /* Skor keamanan perkiraan awal dari yang bisa diperiksa sekarang */
+    var score=100;
+    if(ref && /^http:\/\//i.test(ref)) score-=25;
+    if(!file && !/^https?:\/\//i.test(ref)) score-=15;
+    if(file && localScan && /mencurigakan/i.test(localScan)) score-=30;
+    if(file && localScan && /TIDAK ADA/.test(localScan)) score-=20;
+    score-=18; /* modul perangkat uji belum bisa membuktikan Runtime/Trafik/Pertahanan */
+    score=Math.max(8,Math.min(96,score));
+    var breach=score>=85?0:score>=70?6:score>=55?4:score>=40?3:2;
+    var waveNames=["","Halus","Lebih Dalam","Menengah","Berat","Sangat Berat","Paling Serius"];
+    var gaugePct=document.getElementById("psGaugePct"),gaugeBar=document.getElementById("psGaugeBar"),gaugeLabel=document.getElementById("psGaugeLabel");
+    for(var w=1;w<=6;w++){
+      btn.disabled=true; btn.textContent="⏳ SERANGAN "+w+" DARI 6 — "+waveNames[w];
+      status.textContent="Serangan "+w+"/6";
+      document.querySelectorAll(".ps-wave").forEach(function(el){
+        var n=+el.getAttribute("data-w");
+        el.classList.toggle("on",n===w); el.classList.toggle("hot",n>=5); el.classList.toggle("done",n<w);
+      });
+      stations.forEach(function(s){s.btn.classList.add("attacking");laser(s,w);});
+      var planet=document.getElementById("psPlanet");
+      planet.classList.remove("shake1","shake2","shake3"); void planet.offsetWidth;
+      planet.classList.add(w<=2?"shake1":w<=4?"shake2":"shake3");
+      var pct=Math.round(100-(100-score)*(w/6));
+      gaugePct.textContent=pct+"%"; gaugeBar.style.width=pct+"%";
+      gaugePct.style.color=pct>=70?"#67E8F9":pct>=45?"#FBBF24":"#FB7185";
+      gaugeBar.style.background=pct>=70?"linear-gradient(90deg,#0891B2,#67E8F9)":pct>=45?"linear-gradient(90deg,#D97706,#FBBF24)":"linear-gradient(90deg,#BE123C,#FB7185)";
+      gaugeLabel.textContent="Serangan "+w+" ("+waveNames[w]+") berjalan — semua kapal menyerang bersamaan";
+      log("Serangan "+w+" ("+waveNames[w]+"): semua kapal menyerang bersamaan.");
+      await wait(1150);
+      stations.forEach(function(s){s.btn.classList.remove("attacking");});
+      if(breach && w===breach) log("⚠ BOBOL DI SERANGAN KE-"+w+". Celah ditemukan pada level ini.");
+      else log("Serangan "+w+": target bertahan.");
+    }
+    document.querySelectorAll(".ps-wave").forEach(function(el){el.classList.remove("on");el.classList.add("done")});
+    gaugePct.textContent=score+"%"; gaugeBar.style.width=score+"%";
+    gaugeLabel.textContent=(breach?("Bobol di serangan ke-"+breach+" — "):"Bertahan sampai serangan ke-6 — ")+(score>=85?"Aman":score>=70?"Cukup Aman":score>=45?"Kurang Aman":"Bahaya")+". Perkiraan awal; hasil mesin SYLUS memperbaruinya di Hasil Akhir.";
     if(!already){
       try{
         await api("/rest/v1/apex_chat_messages",{method:"POST",body:{author:myAuthor(),recipient:null,kind:"tugas",
@@ -2139,7 +2210,7 @@ if("serviceWorker" in navigator){
     }
     document.getElementById("psBanner").classList.remove("hidden");
     status.textContent="Selesai";
-    btn.disabled=false; btn.textContent="▶ JALANKAN OTOMATIS SAMPAI SELESAI";
+    btn.disabled=false; btn.textContent="💉 INJECTION OTOMATIS — 6 GELOMBANG SERANGAN";
     running=false;
     log("Selesai. Chatbot APEX menyusun yang kurang dan langkah memperbaikinya.");
     var compile=document.getElementById("botCompile");
