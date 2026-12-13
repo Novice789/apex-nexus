@@ -322,13 +322,6 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
     <button data-view="files"><span class="ic">📁</span>Berbagi File</button>
     <div class="side-foot"><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
   </nav>
-  <nav class="bottomnav" aria-label="Navigasi utama">
-    <button type="button" data-bottom-view="dash" class="on"><span class="ic">▦</span>Beranda</button>
-    <button type="button" data-bottom-view="chat"><span class="ic">💬</span>Chat</button>
-    <button type="button" data-bottom-view="tasks"><span class="ic">📌</span>Tugas</button>
-    <button type="button" data-bottom-view="projects"><span class="ic">🏗️</span>Proyek</button>
-    <button type="button" data-bottom-view="archives"><span class="ic">🗄️</span>Arsip</button>
-  </nav>
 
   <style>.dash-tile{text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}.dash-tile:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(53,196,243,.35)}.dash-tile b{font-size:1rem}</style><main id="view-dash" class="wrap">
     <div class="card" style="text-align:center;padding:2rem 1rem 1.6rem;background:radial-gradient(circle at 50% 0%,rgba(53,196,243,.45),transparent 70%);border-color:rgba(53,196,243,.4)">
@@ -599,7 +592,7 @@ html[data-theme="dark"] .btn{background:linear-gradient(180deg,var(--cyan-bright
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 html[data-theme="dark"] .btn.ghost{background:rgba(13,25,54,.45);border-color:var(--line-strong)}
 .btn.small{min-height:44px;padding:.55rem 1rem}
-.wrap{max-width:1040px;padding:1.1rem 1rem 7rem}
+.wrap{max-width:1040px;padding:1.1rem 1rem 2rem}
 .card,.task,.arch,.proj,.ev,.fileitem,.stat,.ptask,.tmpl{
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
   box-shadow:var(--shadow-card)}
@@ -737,29 +730,8 @@ html[data-theme="dark"] .msg.eventcard{background:linear-gradient(160deg,rgba(25
 #screen-auth label{color:var(--text-2)}
 #screen-auth .btn.ghost{color:var(--text-1);border-color:rgba(148,197,255,.35)}
 
-/* Bottom nav pill glass (mobile) — sidebar tetap di desktop */
-.bottomnav{display:none}
-@media (max-width:1023px){
-  .bottomnav{position:fixed;left:50%;transform:translateX(-50%);
-    bottom:calc(.7rem + env(safe-area-inset-bottom));z-index:50;
-    display:flex;gap:.25rem;padding:.35rem;border-radius:var(--r-pill);
-    background:var(--glass);border:1px solid var(--line-strong);
-    backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
-    box-shadow:0 18px 48px rgba(0,0,0,.38);max-width:calc(100vw - 1.2rem)}
-  html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.82)}
-  .bottomnav button{min-height:52px;min-width:58px;border:0;border-radius:var(--r-pill);
-    background:transparent;color:var(--muted);font-weight:800;font-size:.72rem;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;
-    padding:.35rem .55rem}
-  .bottomnav button .ic{font-size:1.05rem;line-height:1}
-  .bottomnav button.on{background:linear-gradient(180deg,var(--cyan-bright),var(--cyan));
-    color:var(--on-cyan);box-shadow:0 8px 26px rgba(34,211,238,.35)}
-  body.chatmode .bottomnav{display:none}
-  .wrap{padding-bottom:8.5rem}
-}
 @media (max-width:420px){
   .msg{max-width:92%}
-  .bottomnav button{min-width:52px;padding:.35rem .4rem}
   #view-dash .dash-tile{min-height:118px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -831,8 +803,6 @@ function setView(v){
   closeSidebar();
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.view===v)});
-  document.querySelectorAll("[data-bottom-view]").forEach(function(b){
-    b.classList.toggle("on",b.dataset.bottomView===v)});
   ["dash","tasks","archives","files","projects","events","injection","injdetail"].forEach(function(x){
     $("view-"+x).classList.toggle("hidden",x!==v)});
   document.body.classList.toggle("chatmode",v==="chat");
@@ -1983,8 +1953,6 @@ $("logoutBtn").addEventListener("click",function(){
   saveSession(null);seenIds={};msgById={};activeThread="GRUP";clearReply();$("msgs").innerHTML="";show("screen-auth")});
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.view)})});
-document.querySelectorAll("[data-bottom-view]").forEach(function(b){
-  b.addEventListener("click",function(){setView(b.dataset.bottomView)})});
 document.querySelectorAll("[data-goto]").forEach(function(b){
   b.addEventListener("click",function(){setView(b.dataset.goto)})});
 $("menuBtn").addEventListener("click",toggleSidebar);
