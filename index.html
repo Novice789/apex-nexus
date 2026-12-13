@@ -324,12 +324,23 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
   </nav>
 
   <main id="view-dash" class="wrap">
+    <div class="card" style="text-align:center;padding:1.6rem 1rem;background:radial-gradient(circle at 50% 0%,rgba(53,196,243,.35),transparent 65%)">
+      <img src="icon.svg" alt="" style="width:76px;height:76px;border-radius:20px;box-shadow:0 0 36px rgba(53,196,243,.6)">
+      <h2 style="margin:.6rem 0 0;font-size:1.9rem;letter-spacing:.06em">APEX NEXUS</h2>
+      <p class="small muted" style="margin:.3rem 0 0">Kantor privat berempat — kepala hanya satu: Head master Kamal</p>
+    </div>
     <div class="stats">
       <div class="stat"><b id="statTasks">–</b><span class="small muted">Tugas</span></div>
       <div class="stat"><b id="statArch">–</b><span class="small muted">Arsip rapat</span></div>
     </div>
-    <h2>Berempat</h2>
-    <div id="headsList"><p class="muted small">Memuat…</p></div>
+    <div class="inj-grid">
+      <button class="card" data-goto="chat" style="text-align:left;cursor:pointer"><b>💬 Ruang Chat</b><p class="small muted">Grup dan pribadi berempat</p></button>
+      <button class="card" data-goto="projects" style="text-align:left;cursor:pointer"><b>🏗️ Proyek</b><p class="small muted">Proyek dan pembagian peran</p></button>
+      <button class="card" data-goto="tasks" style="text-align:left;cursor:pointer"><b>📌 Papan Tugas</b><p class="small muted">Tugas dan set tugas manual</p></button>
+      <button class="card" data-goto="events" style="text-align:left;cursor:pointer"><b>🏆 Event</b><p class="small muted">Tantangan dan papan skor</p></button>
+      <button class="card" data-goto="archives" style="text-align:left;cursor:pointer"><b>🗄️ Gudang Arsip</b><p class="small muted">Arsip rapat berempat</p></button>
+      <button class="card" data-goto="files" style="text-align:left;cursor:pointer"><b>📁 Berbagi File</b><p class="small muted">File bersama berempat</p></button>
+    </div>
     <div class="card small"><b>Aturan:</b> chat santai tetap santai. Saat Head master menyuruh mengerjakan,
       baru terapkan prinsip kerja berempat dan peran masing-masing. Kerja berat jalan di akun
       kepala masing-masing supaya token Head master hemat.</div>
@@ -414,6 +425,8 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 
   <main id="view-tasks" class="wrap hidden">
     <h2 style="margin-top:.2rem">Papan Tugas</h2>
+    <h3>Pembagian tugas berempat</h3>
+    <div id="headsList"><p class="muted small">Memuat…</p></div>
     <div class="card">
       <label for="taskTitle">Judul tugas</label>
       <input id="taskTitle" placeholder="mis. Riset topik X">
@@ -545,7 +558,7 @@ function setView(v){
   $("appTopbar").classList.toggle("hidden",v==="chat");
   if(v==="chat"){buildThreadBar();chatJustOpened=true;scrollMsgs(true);pollChat();pollTyping()}
   if(v==="dash") loadDash();
-  if(v==="tasks") loadTasks();
+  if(v==="tasks"){loadTasks();loadDash()}
   if(v==="archives") loadArchives();
   if(v==="files") loadFiles();
   if(v==="projects") loadProjects();
@@ -571,6 +584,7 @@ document.querySelectorAll(".inj-tile").forEach(function(tile){
  });
 });})();
 
+document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){setView(b.dataset.goto)})});
 /* pintu tersembunyi: ketuk dua kali logo APEX di menu */
 (function(){var last=0;var el=$("sideBrand");if(!el)return;
 el.addEventListener("click",function(){var now=Date.now();
