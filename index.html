@@ -271,6 +271,13 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 #screen-auth .card{background:rgba(6,20,38,.72);backdrop-filter:blur(14px);color:#eaf6ff;border-color:rgba(53,196,243,.35)}
 #screen-auth h1{color:#fff;text-shadow:0 0 24px rgba(53,196,243,.8)}
 #screen-auth .muted{color:#b9d6ea}
+</style><style>
+@property --apexAngle{syntax:"<angle>";initial-value:0deg;inherits:false}
+#screen-auth .card{position:relative;border:1px solid transparent;
+ background:linear-gradient(rgba(6,20,38,.78),rgba(6,20,38,.78)) padding-box,
+ conic-gradient(from var(--apexAngle),transparent 0deg,rgba(53,196,243,.15) 40deg,#35c4f3 70deg,#fff 82deg,#f5c542 95deg,transparent 130deg,transparent 180deg,rgba(52,255,190,.15) 220deg,#34ffbe 250deg,#fff 262deg,#35c4f3 275deg,transparent 310deg) border-box;
+ animation:apexBorderRun 6s linear infinite;box-shadow:0 0 34px rgba(53,196,243,.35)}
+@keyframes apexBorderRun{to{--apexAngle:360deg}}
 </style><section id="screen-auth" class="wrap hidden">
   <div class="brand"><img src="icon.svg" alt=""><div>
     <h1>APEX NEXUS</h1><div class="muted small">Login privat — BRO, SYLUS, NOMU, MORGAN, MAESTRO</div></div></div>
