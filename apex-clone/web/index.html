@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>APEX Clone — Web Pratinjau</title>
+<meta name="description" content="Web pratinjau APEX Clone: alias bebas, clone akun jujur batasnya. Simulasi untuk menemukan kesalahan sebelum jadi APK.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070B16'/%3E%3Ccircle cx='38' cy='50' r='24' fill='none' stroke='%2322D3EE' stroke-width='9'/%3E%3Ccircle cx='62' cy='50' r='24' fill='none' stroke='%238B5CF6' stroke-width='9'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070B16; --surface:#101828; --surface2:#16213A; --line:#22304A;
+  --cyan:#22D3EE; --violet:#8B5CF6; --green:#34D399; --yellow:#FBBF24; --red:#F87171;
+  --text:#EAF2FF; --muted:#9FB0CC; --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:Roboto,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100dvh;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font:inherit;color:var(--text)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 110px}
+/* ---------- Splash Orbit Clone ---------- */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  transition:opacity .35s ease,transform .35s ease}
+#splash.done{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash.simple{transition:none}
+#splash.simple.done{opacity:0;transform:none}
+#splash.simple .ring,#splash.simple .loadbar,#splash.simple .skip,#splash.simple .tag{display:none}
+#splash.simple h1,#splash.simple .core{animation:none}
+.orbit{position:relative;width:210px;height:210px}
+.orbit .glow{position:absolute;inset:38px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.35),rgba(139,92,246,.25) 55%,transparent 72%);
+  filter:blur(6px)}
+.orbit .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  animation:coreIn .4s ease both}
+@keyframes coreIn{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.orbit .ring{position:absolute;inset:0;animation:orbitSpin .8s cubic-bezier(.4,.1,.3,1) .4s both}
+@keyframes orbitSpin{from{transform:rotate(-70deg) scale(.82);opacity:0}
+  25%{opacity:1}to{transform:rotate(290deg) scale(1.12);opacity:0}}
+.orbit .sat{position:absolute;width:44px;height:44px;border-radius:13px;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.orbit .sat span{animation:counterSpin .8s cubic-bezier(.4,.1,.3,1) .4s both;display:block}
+@keyframes counterSpin{from{transform:rotate(70deg)}to{transform:rotate(-290deg)}}
+#splash h1{margin:0;font-size:34px;letter-spacing:.5px;animation:riseIn .5s ease .9s both}
+#splash .tag{color:var(--muted);margin:0;animation:riseIn .5s ease 1.05s both;text-align:center;padding:0 20px}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.loadbar{width:180px;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));animation:fill .4s ease 1.4s both}
+@keyframes fill{to{width:100%}}
+#splash .skip{color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){
+  .orbit .ring,.orbit .sat span,.loadbar i{animation:none!important}
+  #splash h1,#splash .tag,.orbit .core{animation:none!important}
+}
+/* ---------- Mode ringan: benar-benar mematikan animasi ---------- */
+body.ringan *,body.ringan *::before,body.ringan *::after{
+  animation:none!important;transition:none!important}
+body.ringan .orbit .ring{display:none}
+/* ---------- Umum ---------- */
+header.top{padding:22px 0 6px;display:flex;align-items:center;gap:12px}
+header.top .ttl{font-size:24px;font-weight:800;letter-spacing:.3px}
+header.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.sim-banner{margin:14px 0;padding:12px 14px;border:1px dashed var(--yellow);
+  border-radius:14px;background:rgba(251,191,36,.08);font-size:13.5px;line-height:1.5}
+.sim-banner b{color:var(--yellow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:16px}
+.card.hl{border-color:var(--cyan);background:rgba(34,211,238,.07)}
+.card.ok{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}
+.card.ok b{color:var(--green)}
+.muted{color:var(--muted)} .small{font-size:13px;line-height:1.55}
+.label-caps{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;font-weight:800;font-size:16px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));color:#06121F;text-align:center}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn-ghost{display:block;width:100%;padding:13px;border-radius:16px;font-weight:700;
+  border:1px solid var(--line);background:var(--surface2);text-align:center}
+.btn-danger{color:var(--red);border-color:rgba(248,113,113,.4)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700;
+  border:1px solid var(--line);background:var(--surface2);color:var(--cyan)}
+.chip.violet{color:#C4B5FD}.chip.green{color:var(--green)}.chip.yellow{color:var(--yellow)}
+.chip.red{color:var(--red)}.chip.grey{color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat .n{font-size:24px;font-weight:800}
+.stat .t{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.app-row{display:flex;gap:13px;align-items:center;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px;margin:9px 0}
+button.app-row:active{background:var(--surface2)}
+.app-ico{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:23px;color:#fff}
+.app-ico>svg,.app-ico>img{width:100%;height:100%;border-radius:inherit;display:block;object-fit:cover}
+.orbit .sat svg,.orbit .sat img{width:100%;height:100%;border-radius:13px;display:block;object-fit:cover}
+.app-ico .mark{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;
+  background:var(--bg);display:flex;align-items:center;justify-content:center}
+.app-ico .bdg{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;
+  border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.app-row .nm{font-weight:750;font-size:16px}
+.app-row .nt{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+.app-row .chev{margin-left:auto;color:var(--muted);font-size:20px}
+.warn{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.07)}
+.warn b{color:var(--yellow)}
+.screen{display:none;animation:screenIn .22s ease both}
+.screen.on{display:block}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--cyan);font-weight:700;
+  padding:14px 0 2px;font-size:15px}
+h2.page{margin:6px 0 4px;font-size:23px}
+.path-card{display:block;width:100%;text-align:left;background:var(--surface);
+  border:2px solid var(--line);border-radius:var(--radius);padding:18px;margin:12px 0}
+.path-card.sel-cyan{border-color:var(--cyan)}
+.path-card.sel-violet{border-color:var(--violet)}
+.path-card .pt{font-size:19px;font-weight:800;margin:6px 0 4px}
+ul.batas{margin:8px 0 0;padding-left:19px;line-height:1.65;font-size:14px;color:var(--muted)}
+ul.batas b{color:var(--text)}
+ol.langkah{margin:8px 0 0;padding-left:20px;line-height:1.65;font-size:14px;color:var(--muted)}
+ol.langkah b{color:var(--text)}
+.field{margin:14px 0}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.field input[type=text]{width:100%;padding:13px 14px;border-radius:13px;
+  border:1px solid var(--line);background:var(--surface2)}
+.field input[type=text].err{border-color:var(--red)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{padding:9px 14px;border-radius:99px;border:1px solid var(--line);
+  background:var(--surface2);font-weight:650;font-size:14px}
+.seg button.on{border-color:var(--cyan);color:var(--cyan)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:40px;height:40px;border-radius:12px;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.preview{background:linear-gradient(160deg,#0B1526,#131E38);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.preview .pname{font-weight:700;font-size:15px;text-align:center;max-width:200px;word-break:break-word}
+.preview .plabel{font-size:12px;color:var(--muted);text-align:center}
+.switch-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.switch-row:last-child{border-bottom:none}
+.switch-row .grow{flex:1}
+.switch{flex:0 0 52px;width:52px;height:30px;border-radius:99px;background:var(--line);
+  position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;
+  border-radius:50%;background:#fff;transition:left .2s}
+.switch.on{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.switch.on::after{left:25px}
+.check-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.check-row:last-child{border-bottom:none}
+.box{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:#06121F}
+.check-row.done .box{background:var(--green);border-color:var(--green)}
+.progress{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));
+  transition:width .3s ease}
+.empty{text-align:center;padding:34px 18px;color:var(--muted);line-height:1.6}
+.empty .big{font-size:40px;margin-bottom:8px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(10,16,30,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{padding:10px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.bottom button .ic{font-size:21px;line-height:1}
+nav.bottom button.on{color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);
+  background:var(--surface2);border:1px solid var(--cyan);color:var(--text);
+  padding:12px 18px;border-radius:14px;font-size:14px;font-weight:650;opacity:0;
+  pointer-events:none;transition:all .25s ease;z-index:70;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(3,6,13,.72);z-index:65;display:none;
+  align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modal .sheet{background:var(--surface);border:1px solid var(--line);border-radius:24px 24px 0 0;
+  width:100%;max-width:520px;padding:22px 18px calc(20px + env(safe-area-inset-bottom));
+  animation:sheetIn .25s ease both;max-height:88dvh;overflow-y:auto}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.modal .sheet{animation:none}}
+details.faq{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;margin:9px 0}
+details.faq summary{font-weight:750;cursor:pointer}
+details.faq p,details.faq .isi{color:var(--muted);line-height:1.6;font-size:14px;margin:10px 0 2px}
+details.faq.hl{border-color:var(--cyan)}
+textarea{width:100%;min-height:110px;padding:13px 14px;border-radius:13px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit}
+
+.uji-item{padding:14px 0;border-bottom:1px solid var(--line)}
+.uji-item:last-child{border-bottom:none}
+.uji-item .jt{font-weight:750;margin-bottom:4px}
+.uji-item .jd{color:var(--muted);font-size:14px;line-height:1.55}
+.uji-item .jd b{color:var(--text)}
+.uji-btns{display:flex;gap:8px;margin-top:10px}
+.uji-btns button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--muted);font-weight:750}
+.uji-btns button.on-lulus{background:var(--green);border-color:var(--green);color:#06121F}
+.uji-btns button.on-gagal{background:var(--red);border-color:var(--red);color:#06121F}
+.uji-note{width:100%;margin-top:8px;padding:10px 12px;border-radius:11px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:14px}
+.uji-head{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:10px 0 2px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="splash" role="button" aria-label="Ketuk untuk melewati animasi masuk">
+  <div class="orbit" aria-hidden="true">
+    <div class="glow"></div>
+    <div class="core" id="splashLogo"></div>
+    <div class="ring" id="orbitRing"></div>
+  </div>
+  <h1>APEX Clone</h1>
+  <p class="tag">Alias bebas · Clone akun jujur batasnya</p>
+  <div class="loadbar"><i></i></div>
+  <div class="skip">Ketuk layar untuk melewati</div>
+</div>
+
+<div class="wrap">
+  <!-- ================= BERANDA ================= -->
+  <section class="screen on" id="scr-beranda">
+    <header class="top">
+      <span id="headLogo"></span>
+      <div>
+        <div class="ttl">APEX Clone</div>
+        <div class="sub">Alias bebas · Clone akun jujur batasnya</div>
+      </div>
+    </header>
+    <div class="sim-banner"><b>Web pratinjau (simulasi).</b> Ini web untuk mencoba tampilan dan alurnya dulu supaya kesalahan mudah diperbaiki sebelum jadi APK. Membuat alias/clone sungguhan, Work Profile, dan menempel pintasan ke layar beranda <b>tidak bisa dijalankan browser</b> — di sini semuanya simulasi berlabel jelas.</div>
+    <p class="small muted" style="margin:4px 0 0">Halo, BRO. Ini ringkasan koleksimu di web pratinjau ini. <b>APEX Clone hanya untuk pemakaian pribadi BRO saja</b>, bukan rilis publik.</p>
+    <div id="berandaKosong"></div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stAlias">0</div><div class="t">Alias</div></div>
+      <div class="stat"><div class="n" id="stClone">0</div><div class="t">Clone akun</div></div>
+      <div class="stat"><div class="n" id="stRuang" style="font-size:16px;padding-top:5px">Belum aktif</div><div class="t">Status ruang clone (simulasi)</div></div>
+    </div>
+    <p class="small muted" id="contohNote" style="margin:0 0 10px;display:none">Angka di atas <b>termasuk data CONTOH</b> (item berlabel CONTOH di Koleksi), bukan hanya buatanmu sendiri.</p>
+    <button class="btn" onclick="go('buat')">+ Buat Alias / Clone</button>
+    <div class="card" id="deviceCardBeranda"></div>
+    <p class="label-caps" style="margin:22px 0 4px">Aplikasi target</p>
+    <div id="targetList"></div>
+    <div class="card">
+      <h3>Checklist Uji Sesi Muse</h3>
+      <p class="small">Clone Muse masih berlabel <b>belum didukung — menunggu uji sesi</b>. Checklist 24 langkah ini yang membuktikannya di HP kamu: pasang Muse kedua di ruang clone, login akun berbeda, dan uji sesinya tidak saling menendang. Hasilnya menentukan labelnya berubah atau tetap.</p>
+      <button class="btn" onclick="go('ujimuse')">Buka Checklist Uji Sesi Muse</button>
+    </div>
+    <div class="card warn">
+      <h3>⚠ Peringatan jujur</h3>
+      <p class="small" style="margin:0">Yang tanpa batas itu <b>alias</b>-nya. Clone akun dibatasi nomor, sesi login, dan aturan tiap aplikasi.</p>
+    </div>
+    <div class="card">
+      <h3>Dua mesin, bedanya terang</h3>
+      <p class="small"><span class="chip">Mesin Alias</span> Untuk semua aplikasi, termasuk bawaan HP. Bebas ganti nama, ikon, warna, dan badge pada pintasan. Akun dan data tetap sama.</p>
+      <p class="small" style="margin-bottom:0"><span class="chip violet">Mesin Clone Akun</span> Login dan data terpisah lewat clone bawaan HP / Work Profile resmi Android (umumnya asli + 1 clone per aplikasi). APEX Clone tidak pernah menyimpan kata sandi atau token pengguna.</p>
+    </div>
+  </section>
+
+  <!-- ================= KOLEKSI ================= -->
+  <section class="screen" id="scr-koleksi">
+    <header class="top"><div>
+      <div class="ttl">Koleksi</div>
+      <div class="sub">Semua alias dan clone yang sudah dibuat</div>
+    </div></header>
+    <div class="sim-banner"><b>Simulasi.</b> Daftar ini tersimpan hanya di browser HP ini. Item berlabel <b>CONTOH</b> adalah data contoh, bukan aplikasi aslimu. Checklist uji tiap item juga tersimpan lokal di browser ini — tanpa kata sandi/OTP.</div>
+    <div id="collectionList"></div>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" onclick="resetContoh()">Kembalikan data contoh</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost btn-danger" onclick="kosongkanKoleksi()">Kosongkan koleksi (lihat keadaan kosong)</button>
+  </section>
+
+  <!-- ================= BUAT ================= -->
+  <section class="screen" id="scr-buat">
+    <header class="top"><div>
+      <div class="ttl">Buat</div>
+      <div class="sub">Pilih aplikasi yang mau dibuatkan alias / clone</div>
+    </div></header>
+    <div id="buatList"></div>
+    <p class="label-caps" style="margin:18px 0 4px">Lewat Lain-lain (label risiko khusus)</p>
+    <div id="buatShopee"></div>
+    <div class="card">
+      <h3>Tidak ketemu aplikasinya?</h3>
+      <p class="small" style="margin:0">Pilih <b>Lain-lain</b>, tulis nama aplikasinya, lalu pilih kategorinya — label risikonya (A1–A4) ditentukan dari kategori itu. Di APK nanti ada pemilih bebas dari daftar aplikasi HP.</p>
+    </div>
+  </section>
+
+  <!-- ================= AMAN ================= -->
+  <section class="screen" id="scr-aman">
+    <header class="top"><div>
+      <div class="ttl">Aman</div>
+      <div class="sub">Pengaturan &amp; Keamanan</div>
+    </div></header>
+    <div class="card">
+      <h3>Kunci aplikasi</h3>
+      <div class="switch-row">
+        <div class="grow"><b>Kunci PIN / biometrik (simulasi)</b>
+          <div class="small muted">Sakelar simulasi saja — PIN/biometrik asli ditunda sampai v1 terbukti di HP BRO (desain v1.1). Tidak ada PIN asli yang disimpan di web ini.</div></div>
+        <button class="switch" id="swPin" aria-label="Kunci PIN biometrik simulasi" onclick="toggleSetting('pin',this)"></button>
+      </div>
+      <div class="switch-row">
+        <div class="grow"><b>Getaran Animasi Masuk</b>
+          <div class="small muted">Animasi masuk tanpa suara, getaran saja. Ikut pengaturan getar HP, dan hanya bergetar sesudah ada interaksi pengguna (aturan browser).</div></div>
+        <button class="switch" id="swGetar" aria-label="Getaran Animasi Masuk" onclick="toggleSetting('getar',this)"></button>
+      </div>
+      <div class="switch-row">
+        <div class="grow"><b>Mode ringan</b>
+          <div class="small muted">Mematikan animasi orbit/layar/modal dan mempersingkat splash jadi logo + nama. Hemat CPU/baterai untuk kelas Helio G99. Langsung berlaku dan bertahan sesudah reload.</div></div>
+        <button class="switch" id="swRingan" aria-label="Mode ringan" onclick="toggleSetting('ringan',this)"></button>
+      </div>
+    </div>
+    <div class="card" id="deviceCardAman"></div>
+    <p class="label-caps" style="margin:22px 0 4px">Panduan clone bawaan per merk</p>
+    <p class="small muted">Merk yang terdeteksi kasar dari browser ditonjolkan. Daftar aplikasi yang didukung clone bawaan dikunci pabrikan dan beda per model/firmware — selalu <b>cek daftar di HP kamu</b>, tidak ada klaim pasti didukung.</p>
+    <div id="panduanMerk"></div>
+    <div class="card">
+      <h3>Pernyataan keamanan &amp; pemakaian</h3>
+      <p class="small"><b>APEX Clone tidak menyimpan kata sandi, token, atau isi chat.</b> Clone asli milik clone bawaan HP / Work Profile; aplikasi ini pemandu + peluncur, bukan mesin clone virtual.</p>
+      <p class="small" style="margin-bottom:0"><b>APEX Clone hanya untuk pemakaian pribadi BRO saja</b> — bukan rilis publik/Play Store dan bukan untuk pengguna lain.</p>
+    </div>
+    <div class="card">
+      <h3>Status izin (simulasi)</h3>
+      <p class="small muted">Browser tidak bisa mencabut izin sistem HP — sakelar di bawah hanya simulasi keadaan izin di APK nanti.</p>
+      <div id="izinList"></div>
+      <div style="height:8px"></div>
+      <button class="btn-ghost btn-danger" onclick="cabutIzin()">Cabut semua izin (simulasi)</button>
+    </div>
+    <p class="label-caps" style="margin:22px 0 4px">Label jalur &amp; risiko</p>
+    <div class="card small" style="line-height:1.9">
+      <span class="chip green">A1 · Alias · risiko rendah</span> nama/ikon bebas, akun sama<br>
+      <span class="chip yellow">A2 · Clone bawaan HP · risiko sedang</span> Dual Messenger / Dual Apps, asli + 1 clone<br>
+      <span class="chip violet">A3 · Ruang terpisah · risiko sedang</span> Work Profile / Private Space, login ulang<br>
+      <span class="chip red">A4 · Tidak disarankan · risiko tinggi</span> bank, e-wallet, authenticator, aplikasi pemerintah
+    </div>
+    <p class="label-caps" style="margin:22px 0 4px">Pertanyaan sering ditanya</p>
+    <details class="faq"><summary>Apa yang tidak boleh dijanjikan APEX Clone?</summary>
+      <div class="isi">APEX Clone <b>tidak</b> menjanjikan:
+      <ul class="batas">
+        <li>clone semua aplikasi;</li>
+        <li>clone tanpa batas (umumnya asli + 1 clone per aplikasi);</li>
+        <li>notifikasi selalu real-time (bisa tertahan, apalagi ruang terkunci);</li>
+        <li>sesi login tidak akan pernah verifikasi ulang;</li>
+        <li>bank/e-wallet aman di-clone;</li>
+        <li>bypass captcha / Play Integrity / deteksi root;</li>
+        <li>WhatsApp satu nomor menjadi dua login terpisah.</li>
+      </ul></div></details>
+    <details class="faq"><summary>Apa beda alias dan clone akun?</summary>
+      <p>Alias hanya pintasan dengan nama/ikon bebas — akun dan data tetap sama, jumlahnya praktis tanpa batas. Clone akun login dan datanya terpisah, umumnya asli + 1 clone lewat clone bawaan HP (A2) atau ruang terpisah/Work Profile (A3).</p></details>
+    <details class="faq"><summary>Kenapa WhatsApp clone wajib nomor berbeda?</summary>
+      <p>Satu nomor WhatsApp hanya bisa login aktif di satu tempat utama. Clone WhatsApp adalah login kedua, jadi wajib nomor berbeda dan verifikasi ulang, backup-nya pun terpisah.</p></details>
+    <details class="faq"><summary>Apakah bank / e-wallet bisa di-clone?</summary>
+      <p>Tidak disarankan (label A4, risiko tinggi). Aplikasi keuangan dan authenticator berproteksi tinggi, bisa menolak jalan atau memicu blokir akun. APEX Clone tidak menjanjikan clone bank/e-wallet yang aman — pakai alias saja.</p></details>
+    <details class="faq"><summary>Apakah APEX Clone menyimpan kata sandiku?</summary>
+      <p>Tidak. APEX Clone tidak menyimpan kata sandi, token, atau isi chat. Login tetap kamu lakukan sendiri di aplikasi aslinya, dan checklist uji tidak pernah meminta kata sandi/OTP.</p></details>
+    <div class="card">
+      <h3>Info versi &amp; batas Android</h3>
+      <p class="small" style="margin:0">Web pratinjau APEX Clone v1 (desain MAESTRO, Addendum v1.8).<br>
+      APK kelak: minimal <b>Android 14 + Helio G99</b> (minSdk 34, HP BRO jadi patokan uji), maksimal Android stabil terbaru saat pembangunan dimulai. Fitur yang hanya ada di Android lebih baru (mis. Private Space Android 15+) wajib punya jalur cadangan di Android 14 (Work Profile / clone bawaan merk).</p>
+    </div>
+    <div class="card">
+      <h3>Laporkan kesalahan web ini</h3>
+      <p class="small">Web ini dibuat dulu supaya kesalahan mudah diperbaiki sebelum jadi APK. Tulis kesalahan yang kamu temukan, lalu salin dan kirim ke NOMU di chat.</p>
+      <textarea id="laporan" placeholder="Contoh: Di layar Koleksi, tombol hapus tidak muncul…"></textarea>
+      <div style="height:10px"></div>
+      <button class="btn" onclick="salinLaporan()">Salin laporan untuk NOMU</button>
+    </div>
+  </section>
+
+  <!-- ================= PILIH JALUR ================= -->
+  <section class="screen" id="scr-jalur">
+    <button class="back" onclick="backWeb()">‹ Kembali</button>
+    <h2 class="page">Pilih Jalur</h2>
+    <p class="small muted" id="jalurSub"></p>
+    <div id="jalurApp"></div>
+    <div id="lainForm" style="display:none">
+      <div class="field">
+        <label for="inAppName">Nama aplikasi</label>
+        <input type="text" id="inAppName" maxlength="40" placeholder="Contoh: Shopee, Telegram, aplikasi bank…"
+          oninput="lainNama=this.value;renderRisk();renderJalurApp()">
+      </div>
+      <div class="field">
+        <label>Kategori aplikasi (menentukan label risiko)</label>
+        <div class="seg" id="segKategori"></div>
+      </div>
+    </div>
+    <button class="path-card" id="pathAlias" onclick="pilihJalur('alias')">
+      <span class="chip">Mesin Alias</span>
+      <div class="pt">Alias</div>
+      <div class="small muted">Nama &amp; ikon bebas, tanpa batas. Akun dan data tetap sama.</div>
+    </button>
+    <button class="path-card" id="pathClone" onclick="pilihJalur('clone')">
+      <span class="chip violet">Mesin Clone Akun</span>
+      <div class="pt">Clone Akun</div>
+      <div class="small muted">Login &amp; data terpisah. Umumnya asli + 1 clone lewat clone bawaan HP / Work Profile.</div>
+    </button>
+    <div class="card" id="riskCard"></div>
+    <div class="card" id="ujiMuseCard" style="display:none">
+      <h3>Checklist Uji Sesi Muse</h3>
+      <p class="small">Clone Muse belum didukung karena sesi loginnya belum teruji. Jalankan checklist uji sesinya di HP kamu — hasilnya yang menentukan label ini berubah.</p>
+      <button class="btn" onclick="go('ujimuse')">Buka Checklist Uji Sesi Muse</button>
+    </div>
+    <div class="card warn" id="cloneWarn" style="display:none">
+      <h3>⚠ Peringatan sebelum clone</h3>
+      <ul class="batas">
+        <li><b>Nomor/email berbeda</b> — clone adalah login kedua; siapkan nomor/email lain bila aplikasi memintanya.</li>
+        <li><b>Data terpisah</b> — chat, file, dan pengaturan clone tidak menyatu dengan aplikasi asli.</li>
+        <li><b>Hapus clone bisa menghapus data</b> — menghapus clone/ruangnya bisa ikut menghapus data clone itu.</li>
+        <li><b>Notifikasi bisa tertahan</b> — terutama bila ruang terpisah terkunci atau hemat baterai agresif.</li>
+        <li><b>RAM/storage bertambah</b> — clone memakai penyimpanan dan memori tambahan saat berjalan.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 id="batasJudul">Batas aplikasi ini</h3>
+      <ul class="batas" id="batasList"></ul>
+    </div>
+    <button class="btn" id="btnLanjutJalur" disabled onclick="lanjutJalur()">Pilih jalur dulu</button>
+  </section>
+
+  <!-- ================= ATUR TAMPILAN ================= -->
+  <section class="screen" id="scr-atur">
+    <button class="back" onclick="backWeb()">‹ Kembali</button>
+    <h2 class="page">Atur Tampilan</h2>
+    <p class="small muted" id="aturSub"></p>
+    <div class="preview" aria-label="Pratinjau pintasan">
+      <div id="previewIco"></div>
+      <div class="pname" id="previewName">Nama pintasan</div>
+      <div class="plabel" id="previewLabel">Label akun</div>
+      <div class="plabel">Pratinjau pintasan seperti di layar beranda HP (simulasi)</div>
+    </div>
+    <div class="field">
+      <label for="inNama">Nama bebas</label>
+      <input type="text" id="inNama" maxlength="40" oninput="draft.nama=this.value;this.classList.remove('err');renderPreview()">
+      <p class="small" id="namaWarn" style="display:none;color:var(--red)">Nama pintasan belum diisi — isi dulu supaya pintasan bisa dikenali.</p>
+    </div>
+    <div class="field">
+      <label for="inAkun">Label akun (bebas, atau pilih preset)</label>
+      <input type="text" id="inAkun" maxlength="24" placeholder="Contoh: Kerja, Toko, Pribadi, Cadangan…"
+        oninput="draft.akun=this.value;syncSegLabel();renderPreview()">
+      <div style="height:8px"></div>
+      <div class="seg" id="segLabel">
+        <button onclick="setLabelAkun('Kerja')">Kerja</button>
+        <button onclick="setLabelAkun('Toko')">Toko</button>
+        <button onclick="setLabelAkun('Pribadi')">Pribadi</button>
+        <button onclick="setLabelAkun('')">Tanpa label</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Pilihan logo</label>
+      <div class="seg" id="segLogo">
+        <button onclick="setLogo('bawaan')">Logo bawaan</button>
+        <button onclick="setLogo('sendiri')">Logo sendiri</button>
+        <button onclick="setLogo('inisial')">Warna + inisial</button>
+      </div>
+      <p class="small muted" id="logoNote"></p>
+      <input type="file" id="inGaleri" accept="image/*" style="display:none" onchange="logoDariGaleri(this)">
+      <button class="btn-ghost" id="btnGaleri" style="display:none" onclick="document.getElementById('inGaleri').click()">Unggah ikon dari galeri</button>
+    </div>
+    <div class="field" id="fieldWarna" style="display:none">
+      <label>Warna ikon</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="field">
+      <label for="inBadge">Badge (angka/huruf, maks 2 karakter, atau pilih preset)</label>
+      <input type="text" id="inBadge" maxlength="2" placeholder="Contoh: 1, 2, K, 99"
+        oninput="draft.badge=this.value.slice(0,2);syncSegBadge();renderPreview()">
+      <div style="height:8px"></div>
+      <div class="seg" id="segBadge">
+        <button onclick="setBadge('')">Tidak ada</button>
+        <button onclick="setBadge('1')">Angka 1</button>
+        <button onclick="setBadge('2')">Angka 2</button>
+        <button onclick="setBadge('K')">Huruf K</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="switch-row">
+        <div class="grow"><b>Penanda Lingkaran Ganda</b>
+          <div class="small muted">Penanda kecil di pojok ikon untuk membedakan clone/alias dari aplikasi asli.</div></div>
+        <button class="switch on" id="swMark" aria-label="Penanda Lingkaran Ganda" onclick="draft.mark=!draft.mark;this.classList.toggle('on',draft.mark);renderPreview()"></button>
+      </div>
+    </div>
+    <button class="btn" id="btnTempel" onclick="tempelAtur()">Tempel ke Layar Beranda</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" id="btnBatalUbah" style="display:none" onclick="backWeb()">Batal ubah (item tetap seperti semula)</button>
+    <p class="small muted" style="text-align:center">Di web ini hasilnya disimpan ke Koleksi sebagai simulasi. Menempel pintasan asli hanya bisa dilakukan APK di HP.</p>
+  </section>
+
+  <!-- ================= BUAT CLONE AKUN ================= -->
+  <section class="screen" id="scr-clone">
+    <button class="back" onclick="backWeb()">‹ Kembali</button>
+    <h2 class="page">Buat Clone Akun</h2>
+    <p class="small muted" id="cloneSub"></p>
+    <div class="sim-banner"><b>Simulasi.</b> Browser tidak bisa membuat Work Profile atau clone sungguhan. Checklist dan progres di bawah ini pratinjau alur APK-nya; clone asli milik clone bawaan HP / Work Profile.</div>
+    <div class="card warn">
+      <h3>⚠ Peringatan sebelum clone</h3>
+      <ul class="batas">
+        <li><b>Nomor/email berbeda</b> untuk login kedua.</li>
+        <li><b>Data terpisah</b> dari aplikasi asli.</li>
+        <li><b>Hapus clone bisa menghapus data</b> clone itu.</li>
+        <li><b>Notifikasi bisa tertahan</b>, apalagi ruang terkunci.</li>
+        <li><b>RAM/storage bertambah</b> saat clone berjalan.</li>
+      </ul>
+    </div>
+    <div class="card" id="ruangCard"></div>
+    <div class="card">
+      <h3>Checklist sebelum membuat</h3>
+      <div id="checkList"></div>
+    </div>
+    <div id="cloneProgress" style="display:none">
+      <div class="card">
+        <h3 id="progTitle">Membuat clone… (simulasi)</h3>
+        <div class="progress"><i id="progBar"></i></div>
+        <p class="small muted" id="progText">Menyiapkan ruang clone…</p>
+      </div>
+    </div>
+    <button class="btn" id="btnBuatClone" disabled onclick="buatClone()">Selesaikan checklist dulu</button>
+  </section>
+
+
+  <!-- ================= CHECKLIST UJI SESI MUSE ================= -->
+  <section class="screen" id="scr-ujimuse">
+    <button class="back" onclick="backWeb()">‹ Kembali</button>
+    <h2 class="page">Checklist Uji Sesi Muse</h2>
+    <p class="small muted">Clone Muse berlabel <b>belum didukung — menunggu uji sesi</b>. Checklist ini membuktikannya di HP kamu langkah demi langkah. Label hanya berubah sesudah hasil ujimu masuk dan lulus.</p>
+    <div class="sim-banner"><b>Aturan aman:</b> jangan pernah menulis kata sandi, kode OTP, atau token di sini. Login dilakukan sendiri di aplikasi Muse. Pakai akun yang <b>bukan akun utama</b> untuk clone bila bisa. Bila akun utama terlempar keluar atau verifikasi ulang berkali-kali, berhenti, tandai langkahnya Gagal, dan laporkan.</div>
+    <div class="card">
+      <h3>Catatan awal</h3>
+      <div class="field">
+        <label for="ujiAkunUtama">Akun Muse utama (label saja, mis. NOMU)</label>
+        <input type="text" id="ujiAkunUtama" maxlength="40" placeholder="Label akun utama"
+          oninput="ujiMeta('akunUtama',this.value)">
+      </div>
+      <div class="field">
+        <label for="ujiAkunClone">Akun Muse untuk clone (label saja, mis. MAESTRO)</label>
+        <input type="text" id="ujiAkunClone" maxlength="40" placeholder="Label akun clone"
+          oninput="ujiMeta('akunClone',this.value)">
+      </div>
+      <div class="field">
+        <label>Jalur clone yang dipakai</label>
+        <div class="seg" id="segUjiJalur"></div>
+      </div>
+      <p class="small muted" id="ujiDeviceNote" style="margin:0"></p>
+    </div>
+    <div class="card">
+      <h3>Kemajuan uji</h3>
+      <div class="progress"><i id="ujiBar"></i></div>
+      <p class="small muted" id="ujiRingkas" style="margin:0"></p>
+    </div>
+    <div id="ujiMuseList"></div>
+    <div class="card">
+      <h3>Kirim hasil uji ke NOMU</h3>
+      <p class="small">Sesudah selesai (atau berhenti di tengah karena gagal), salin hasil ujinya lalu kirim ke NOMU di chat. Hasil itulah yang menentukan label Muse berubah jadi didukung atau tetap belum didukung.</p>
+      <button class="btn" onclick="salinHasilUjiMuse()">Salin hasil uji untuk NOMU</button>
+      <div style="height:10px"></div>
+      <button class="btn-ghost btn-danger" onclick="resetUjiMuse()">Kosongkan checklist (mulai uji baru)</button>
+    </div>
+  </section>
+
+  <!-- ================= BERHASIL ================= -->
+  <section class="screen" id="scr-sukses">
+    <div style="padding-top:36px;text-align:center">
+      <div style="font-size:52px">✅</div>
+      <h2 class="page" id="suksesJudul">Berhasil (simulasi)</h2>
+      <p class="small muted" id="suksesText"></p>
+    </div>
+    <div class="preview" style="margin-top:16px">
+      <div id="suksesIco"></div>
+      <div class="pname" id="suksesName"></div>
+      <div class="plabel" id="suksesLabel"></div>
+    </div>
+    <div style="height:16px"></div>
+    <button class="btn" onclick="tempelSukses()">Tempel ke Layar Beranda (simulasi)</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" onclick="go('koleksi')">Lihat di Koleksi</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" onclick="go('beranda')">Kembali ke Beranda</button>
+  </section>
+</div>
+
+<nav class="bottom" aria-label="Navigasi utama">
+  <div class="in">
+    <button data-tab="beranda" class="on" onclick="go('beranda')"><span class="ic">⌂</span>Beranda</button>
+    <button data-tab="koleksi" onclick="go('koleksi')"><span class="ic">▦</span>Koleksi</button>
+    <button data-tab="buat" onclick="go('buat')"><span class="ic">＋</span>Buat</button>
+    <button data-tab="aman" onclick="go('aman')"><span class="ic">🛡</span>Aman</button>
+  </div>
+</nav>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h3 id="modalTitle" style="margin:0 0 8px;font-size:18px"></h3>
+    <p class="small muted" id="modalBody" style="line-height:1.6"></p>
+    <div id="modalExtra"></div>
+    <div style="height:14px"></div>
+    <button class="btn" id="modalOk">Ya</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" id="modalCancel" onclick="closeModal()">Batal</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* Modul YUM dipakai: Desain UI (#3 token dulu), Animasi Halus (#5 transform/opacity + reduced-motion),
+   JS/CSS (#11 textContent anti-XSS), OWASP (#8 tanpa login palsu, tanpa menyimpan kata sandi).
+   Dilewati: Flutter/Go/Java/C#/PHP/Three.js/GSAP (web statis satu berkas), Tabler/Bento (desain MAESTRO sudah mengunci gaya). */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Data aplikasi target (desain MAESTRO v1 + addendum) ---------- */
+const APPS=[
+ {id:"wa",name:"WhatsApp",letter:"W",color:"#25D366",label:"Clone Akun · Work Profile",chip:"violet",
+  note:"wajib nomor berbeda",storage:"±350 MB",ram:"±150–300 MB",
+  batas:["<b>Nomor berbeda wajib</b> — satu nomor hanya bisa login utama di satu tempat; satu nomor tidak bisa jadi dua login terpisah.",
+         "<b>A2 Clone bawaan</b> (Dual Messenger/Dual Apps/App Cloner) bila WhatsApp ada di daftar clone HP kamu; <b>A3 Work Profile</b> bila tidak ada — cek daftar di HP kamu.",
+         "Verifikasi ulang saat login clone, backup chat terpisah.",
+         "Umumnya asli + 1 clone; alias saja tidak memisahkan akun."]},
+ {id:"ig",name:"Instagram",letter:"◎",color:"linear-gradient(45deg,#F59E0B,#EC4899,#8B5CF6)",label:"Alias + Multi-akun",chip:"",
+  note:"jalur utama paling aman",storage:"±500 MB",ram:"±200–400 MB",
+  batas:["Jalur utama paling aman: <b>alias + fitur multi-akun bawaan</b> Instagram (A1, risiko rendah).",
+         "Clone terpisah (A2/A3, risiko sedang) berisiko login dianggap mencurigakan dan verifikasi ulang.",
+         "Alias tidak memisahkan data; ganti akun tetap di dalam aplikasi."]},
+ {id:"tt",name:"TikTok",letter:"♪",color:"#111827",label:"Alias + Multi-akun",chip:"",
+  note:"clone hanya bila sesi harus terpisah",storage:"±600 MB",ram:"±250–450 MB",
+  batas:["Mulai dari <b>alias + multi-akun</b> (A1, risiko rendah); clone (A2/A3, risiko sedang) hanya bila sesi benar-benar harus terpisah.",
+         "Clone berisiko verifikasi ulang dan notifikasi bisa tertahan.",
+         "Jangan pakai clone untuk mengakali aturan platform."]},
+ {id:"claude",name:"Muse",letter:"✳",color:"#D97757",label:"Alias",chip:"green",
+  note:"clone menunggu uji sesi login",storage:"±250 MB",ram:"±150–300 MB",
+  batas:["Untuk sekarang <b>alias saja</b> (A1, risiko rendah); clone menunggu uji sesi login di HP BRO.",
+         "Belum terbukti sesi kedua tidak saling menendang login, jadi clone belum didukung.",
+         "Nama/ikon alias bebas untuk membedakan pintasan tiap akun."]},
+ {id:"lain",name:"Lain-lain",letter:"＋",color:"#334155",label:"Pilih bebas",chip:"grey",
+  note:"dilabeli setelah uji kompatibilitas",storage:"±400 MB",ram:"±150–350 MB",
+  batas:["Tulis nama aplikasi dan pilih kategorinya — label risikonya (A1–A4) mengikuti kategori.",
+         "Bank, e-wallet, authenticator, aplikasi pemerintah = <b>A4 Tidak disarankan</b> di-clone (risiko tinggi).",
+         "Belanja (mis. Shopee) dibatasi label risikonya: A2/A3, risiko akun/voucher — alias lebih disarankan.",
+         "Daftar clone bawaan HP dikunci pabrikan — cek daftar di HP kamu."]},
+];
+const KATEGORI=[
+ {id:"umum",t:"Umum / lain-lain"},
+ {id:"belanja",t:"Belanja (Shopee dll)"},
+ {id:"bank",t:"Bank"},
+ {id:"ewallet",t:"E-wallet"},
+ {id:"authenticator",t:"Authenticator"},
+ {id:"pemerintah",t:"Pemerintah"},
+];
+const A4_KAT=["bank","ewallet","authenticator","pemerintah"];
+const CONTOH=[
+ {id:"c1",app:"wa",appName:"WhatsApp",kategori:"umum",nama:"WA Toko",akun:"Toko",jalur:"clone",logo:"bawaan",warna:"#25D366",badge:"2",mark:true,img:"",contoh:true},
+ {id:"c2",app:"ig",appName:"Instagram",kategori:"umum",nama:"IG Kerja",akun:"Kerja",jalur:"alias",logo:"bawaan",warna:"#EC4899",badge:"",mark:true,img:"",contoh:true},
+ {id:"c3",app:"claude",appName:"Muse",kategori:"umum",nama:"Muse Pribadi",akun:"Pribadi",jalur:"alias",logo:"bawaan",warna:"#8B5CF6",badge:"K",mark:true,img:"",contoh:true},
+];
+const WARNA=["#22D3EE","#8B5CF6","#34D399","#FBBF24","#F87171","#EC4899","#25D366","#334155"];
+const UJI=[
+ {id:"login",t:"Login berhasil di clone/alias"},
+ {id:"notif",t:"Notifikasi masuk (catat bila tertahan)"},
+ {id:"kamera",t:"Kamera / galeri bisa dipakai"},
+ {id:"logout",t:"Logout lalu login lagi aman"},
+ {id:"update",t:"Update aplikasi tidak merusak clone"},
+ {id:"hapus",t:"Hapus clone teruji (data clone ikut hilang)"},
+];
+
+/* ---------- Label jalur A1–A4 + risiko ---------- */
+function labelA(appId,jalur,kategori){
+  if(jalur==="alias")return{code:"A1",cls:"green",teks:"A1 · Alias · risiko rendah",
+    jelas:"Alias (A1, risiko rendah): nama/ikon bebas, akun dan data tetap sama."};
+  if(appId==="claude")return{code:"—",cls:"red",teks:"Clone belum didukung · risiko tinggi",
+    jelas:"Clone Muse belum didukung: menunggu uji sesi login di HP BRO, sesi kedua bisa saling menendang login."};
+  if(appId==="lain"&&A4_KAT.includes(kategori))return{code:"A4",cls:"red",teks:"A4 · Tidak disarankan · risiko tinggi",
+    jelas:"Kategori ini A4 (risiko tinggi): bank/e-wallet/authenticator/pemerintah tidak disarankan di-clone, bisa menolak jalan atau memicu blokir akun."};
+  if(appId==="lain"&&kategori==="belanja")return{code:"A2/A3",cls:"yellow",teks:"A2/A3 · Clone dibatasi · risiko sedang–tinggi",
+    jelas:"Belanja (mis. Shopee) dibatasi label risikonya (A2/A3): risiko akun/voucher dan verifikasi ulang — alias lebih disarankan."};
+  if(appId==="wa")return{code:"A2/A3",cls:"yellow",teks:"A2/A3 · Clone · risiko sedang",
+    jelas:"WhatsApp clone risiko sedang: A2 clone bawaan HP (Dual Messenger/Dual Apps/App Cloner) bila WhatsApp ada di daftar clone HP kamu, atau A3 Work Profile/ruang terpisah bila tidak ada. Wajib nomor berbeda; umumnya asli + 1 clone."};
+  return{code:"A2/A3",cls:"yellow",teks:"A2/A3 · Clone · risiko sedang",
+    jelas:"Clone risiko sedang: A2 clone bawaan HP bila aplikasi ada di daftar clone HP kamu, atau A3 Work Profile/ruang terpisah. Risiko login dianggap mencurigakan, verifikasi ulang, dan notifikasi bisa tertahan."};
+}
+function cloneDidukung(appId,kategori){
+  if(appId==="claude")return{ok:false,alasan:"Clone Muse belum didukung — masih menunggu uji sesi login di HP BRO. Belum terbukti sesi kedua tidak saling menendang login, jadi memaksakan clone bisa membuat akunmu keluar sendiri."};
+  if(appId==="lain"&&A4_KAT.includes(kategori)){
+    const kat=(KATEGORI.find(k=>k.id===kategori)||{}).t||kategori;
+    return{ok:false,alasan:"Aplikasi kategori "+kat+" berlabel A4 (tidak disarankan, risiko tinggi). Aplikasi berproteksi tinggi bisa menolak jalan di clone/ruang terpisah atau memicu blokir akun. APEX Clone tidak menjanjikan clone bank/e-wallet/authenticator/pemerintah yang aman."};
+  }
+  return{ok:true};
+}
+
+/* ---------- Deteksi perangkat kasar dari browser ---------- */
+function deteksiPerangkat(){
+  const ua=navigator.userAgent||"";
+  const and=ua.match(/Android\s+(\d+(?:\.\d+)?)/i);
+  const android=and?and[1]:null;
+  const merkTes=[
+    ["Samsung",/samsung|SM-[A-Z0-9]/i],["Redmi",/redmi/i],["POCO",/poco/i],
+    ["Xiaomi",/xiaomi|Mi\s|M2\d{3}/i],["OPPO",/oppo|CPH\d/i],["realme",/realme|RMX\d/i],
+    ["OnePlus",/oneplus|CPH2|LE2|NE2/i],["vivo",/vivo|V2\d{3}/i],
+    ["Huawei",/huawei|HUAWEI/i],["Honor",/honor/i],["Infinix",/infinix/i],
+    ["Tecno",/tecno/i],["Google",/pixel/i],
+  ];
+  let merk="Lainnya / tidak terdeteksi";
+  for(const[nama,re]of merkTes){if(re.test(ua)){merk=nama;break;}}
+  return{merk,android};
+}
+const DEVICE=deteksiPerangkat();
+const PANDUAN={
+ "Samsung":{fitur:"Dual Messenger",langkah:["Buka <b>Pengaturan</b> → <b>Fitur lanjutan</b> → <b>Dual Messenger</b>.","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Nyalakan sakelar aplikasi yang mau di-clone, lalu login dengan nomor/email berbeda di salinannya.","Untuk ruang yang lebih terpisah ada <b>Secure Folder</b> (A3) — login ulang, notifikasi bisa diam saat terkunci."]},
+ "Xiaomi":{fitur:"Dual Apps",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>Dual Apps</b> (di sebagian model: Pengaturan → Fitur spesial → Dual Apps).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya → <b>Buat</b>, lalu login dengan nomor/email berbeda di salinannya.","Untuk ruang terpisah ada <b>Second Space</b> (A3) — login ulang, notifikasi bisa diam saat terkunci."]},
+ "Redmi":{fitur:"Dual Apps",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>Dual Apps</b> (di sebagian model: Pengaturan → Fitur spesial → Dual Apps).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya → <b>Buat</b>, lalu login dengan nomor/email berbeda di salinannya.","Untuk ruang terpisah ada <b>Second Space</b> (A3) — login ulang, notifikasi bisa diam saat terkunci."]},
+ "POCO":{fitur:"Dual Apps",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>Dual Apps</b> (di sebagian model: Pengaturan → Fitur spesial → Dual Apps).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya → <b>Buat</b>, lalu login dengan nomor/email berbeda di salinannya.","Untuk ruang terpisah ada <b>Second Space</b> (A3) — login ulang, notifikasi bisa diam saat terkunci."]},
+ "OPPO":{fitur:"App Cloner",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>App Cloner</b> (nama menu bisa beda per versi ColorOS).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya → <b>Buat clone</b>, lalu login dengan nomor/email berbeda di salinannya."]},
+ "realme":{fitur:"App Cloner",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>App Cloner</b> (nama menu bisa beda per versi realme UI).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya → <b>Buat clone</b>, lalu login dengan nomor/email berbeda di salinannya."]},
+ "OnePlus":{fitur:"App Cloner",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>App Cloner</b> (nama menu bisa beda per versi OxygenOS).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya → <b>Buat clone</b>, lalu login dengan nomor/email berbeda di salinannya."]},
+ "vivo":{fitur:"App Clone",langkah:["Buka <b>Pengaturan</b> → <b>App Clone</b> (di sebagian model di dalam Pengaturan → Aplikasi).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Nyalakan sakelar aplikasi yang mau di-clone, lalu login dengan nomor/email berbeda di salinannya."]},
+ "Huawei":{fitur:"App Twin",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → <b>App Twin</b>.","<b>Cek daftar di HP kamu</b>: App Twin biasanya hanya mendukung sedikit aplikasi chat.","Nyalakan sakelar aplikasi yang mau di-clone, lalu login dengan nomor/email berbeda di salinannya."]},
+ "Honor":{fitur:"App Twin / Parallel Space bawaan",langkah:["Buka <b>Pengaturan</b> → <b>Aplikasi</b> → cari <b>App Twin</b> atau menu clone bawaan (nama bisa beda per versi MagicOS).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Nyalakan sakelar aplikasi yang mau di-clone, lalu login dengan nomor/email berbeda di salinannya."]},
+ "Infinix":{fitur:"Clone App (XOS)",langkah:["Buka <b>Pengaturan</b> → cari <b>Clone App</b> / <b>App Twin</b> (nama menu bisa beda per versi XOS).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya, lalu login dengan nomor/email berbeda di salinannya."]},
+ "Tecno":{fitur:"Clone App (HiOS)",langkah:["Buka <b>Pengaturan</b> → cari <b>Clone App</b> / <b>App Twin</b> (nama menu bisa beda per versi HiOS).","<b>Cek daftar di HP kamu</b>: hanya aplikasi yang muncul di daftar itu yang bisa dibuatkan salinan kedua.","Pilih aplikasinya, lalu login dengan nomor/email berbeda di salinannya."]},
+ "Google":{fitur:"Work Profile",langkah:["Pixel tidak punya clone bawaan per aplikasi — jalurnya <b>Work Profile</b> (A3) atau Private Space di Android 15+.","Buka <b>Pengaturan</b> → <b>Kata sandi & akun</b> / <b>Sistem</b> dan cari pengaturan profil kerja, atau ikuti panduan Work Profile di bawah.","Pasang aplikasi yang sama di profil kerja, lalu login dengan nomor/email berbeda."]},
+ "Lainnya / tidak terdeteksi":{fitur:"Work Profile",langkah:["Merk HP tidak terdeteksi kasar dari browser — cek dulu menu clone bawaan di <b>Pengaturan</b> HP kamu (Dual Messenger, Dual Apps, App Cloner, App Clone, App Twin).","<b>Cek daftar di HP kamu</b>: bila aplikasinya ada di daftar clone bawaan, itu jalur A2 paling stabil.","Bila tidak ada, pakai <b>Work Profile</b> (A3) sebagai jalur cadangan: pasang aplikasi yang sama di profil kerja, login dengan nomor/email berbeda."]},
+};
+function panduanAndroidHTML(){
+  const v=DEVICE.android?parseFloat(DEVICE.android):null;
+  if(v!==null&&v>=15)return `<p class="small"><b>Android ${esc(DEVICE.android)} terdeteksi kasar.</b> Selain clone bawaan/Work Profile, <b>Private Space</b> (Android 15+) bisa jadi pilihan tambahan ruang terpisah (A3) — login ulang dan notifikasi bisa diam saat ruang terkunci.</p>`;
+  if(v!==null&&v>=14)return `<p class="small"><b>Android ${esc(DEVICE.android)} terdeteksi kasar.</b> Private Space belum ada di Android 14, jadi jalur cadangan ruang terpisahnya adalah <b>Work Profile</b> (A3) atau clone bawaan merk (A2). Fitur inti tetap jalan; turun fitur boleh, gagal jalan tidak boleh.</p>`;
+  if(v!==null)return `<p class="small"><b>Android ${esc(DEVICE.android)} terdeteksi kasar.</b> APEX Clone kelak minimal Android 14 (HP BRO). Di versi ini jalur yang mungkin: clone bawaan merk (A2) bila ada, atau Work Profile (A3).</p>`;
+  return `<p class="small">Versi Android tidak terdeteksi dari browser ini. Patokannya: Android 14 memakai Work Profile sebagai jalur cadangan ruang terpisah; Android 15+ punya pilihan tambahan Private Space.</p>`;
+}
+function deviceCardHTML(){
+  const p=PANDUAN[DEVICE.merk]||PANDUAN["Lainnya / tidak terdeteksi"];
+  return `<h3>Perangkat terdeteksi kasar dari browser</h3>
+  <p class="small"><b>${esc(DEVICE.merk)}${DEVICE.android?" · Android "+esc(DEVICE.android):" · versi Android tidak terdeteksi"}</b> — terdeteksi kasar dari browser, bisa tidak persis (browser menyembunyikan sebagian info HP).</p>
+  <p class="small">Clone bawaan merk ini umumnya bernama <b>${esc(p.fitur)}</b>. Daftar aplikasi yang didukung dikunci pabrikan — <b>cek daftar di HP kamu</b>, bukan klaim pasti didukung. Panduan langkahnya ada di tab Aman.</p>
+  ${panduanAndroidHTML()}`;
+}
+
+/* ---------- State lokal ---------- */
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+let state=load("apexCloneWebV1",null);
+if(!state)state={items:CONTOH.slice(),settings:{pin:false,getar:true,ringan:false},
+  izin:{notifikasi:true,kontak:false,media:true},ruangAktif:false,uji:{}};
+state.settings=Object.assign({pin:false,getar:true,ringan:false},state.settings||{});
+state.izin=Object.assign({notifikasi:true,kontak:false,media:true},state.izin||{});
+if(typeof state.ruangAktif!=="boolean")state.ruangAktif=false;
+if(!state.uji||typeof state.uji!=="object")state.uji={};
+if(!Array.isArray(state.items))state.items=CONTOH.slice();
+function save(){
+  try{localStorage.setItem("apexCloneWebV1",JSON.stringify(state));return true;}
+  catch(e){return false;}
+}
+save();
+
+let backTo="beranda", curApp=null, curJalur=null, editingId=null;
+let lainNama="", lainKategori="umum";
+let draft={nama:"",akun:"",logo:"bawaan",warna:"#22D3EE",badge:"",mark:true,img:""};
+let draftFor="";
+let logoSeq=0;
+let checks={};
+let suksesItem=null;
+const ujiTerbuka={};
+
+function logoSVG(size){return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="38" cy="50" r="27" fill="none" stroke="#22D3EE" stroke-width="9"/>
+<circle cx="62" cy="50" r="27" fill="none" stroke="#8B5CF6" stroke-width="9"/></svg>`}
+$("headLogo").innerHTML=logoSVG(42);
+$("splashLogo").innerHTML=logoSVG(96);
+$("orbitRing").innerHTML=APPS.slice(0,4).map((a,i)=>{
+  const pos=[["left:83px;top:-6px"],["right:-6px;top:83px"],["left:83px;bottom:-6px"],["left:-6px;top:83px"]][i];
+  return `<div class="sat" style="${pos}"><span>${appLogoSVG(a.id)}</span></div>`}).join("");
+
+/* ---------- Mode ringan ---------- */
+function applyRingan(){document.body.classList.toggle("ringan",!!state.settings.ringan);}
+applyRingan();
+
+/* ---------- Splash Orbit Clone ±1,8 dtk ---------- */
+let splashDone=false, userInteracted=false;
+addEventListener("pointerdown",()=>{userInteracted=true;},{once:true});
+addEventListener("keydown",()=>{userInteracted=true;},{once:true});
+function getar(p){
+  /* Jangan panggil navigator.vibrate sebelum interaksi pengguna (aturan browser,
+     menghindari error konsol). Getaran hanya bila sudah ada interaksi. */
+  if(!userInteracted)return;
+  if(state.settings.getar&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}
+}
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function endSplash(){
+  if(splashDone)return;splashDone=true;
+  const s=$("splash");if(!s)return;
+  s.classList.add("done");
+  setTimeout(()=>{if(s.parentNode)s.remove();},(reducedMotion||state.settings.ringan)?60:420);
+}
+$("splash").addEventListener("click",()=>{
+  if(userInteracted&&navigator.vibrate){try{navigator.vibrate(0)}catch(e){}}
+  endSplash();
+});
+if(reducedMotion||state.settings.ringan){
+  /* Langsung logo + nama: tanpa ikon orbit, garis muat, dan transisi keluar. */
+  $("splash").classList.add("simple");
+  setTimeout(endSplash,650);
+}else{
+  setTimeout(()=>getar(15),400);
+  setTimeout(()=>getar(15),1200);
+  setTimeout(()=>getar([25,60,25]),1800); /* getar ganda saat garis penuh (~1,8 dtk) */
+  setTimeout(endSplash,1800);
+}
+
+/* ---------- Navigasi + tombol kembali browser bertingkat ---------- */
+const TABS=["beranda","koleksi","buat","aman"];
+let curScreen="beranda";
+let navStack=["beranda"];
+try{history.replaceState({scr:"beranda",stack:["beranda"]},"");}catch(e){}
+function stackFor(name){
+  if(TABS.includes(name))return name==="beranda"?["beranda"]:["beranda",name];
+  if(name==="sukses")return["beranda","koleksi","sukses"];
+  if(name==="jalur")return backTo==="buat"?["beranda","buat","jalur"]:["beranda","jalur"];
+  if(name==="atur")return editingId?["beranda","koleksi","atur"]:stackFor("jalur").concat("atur");
+  if(name==="clone")return stackFor("jalur").concat("clone"); /* back clone -> jalur */
+  return["beranda",name];
+}
+function show(name){
+  curScreen=name;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $("scr-"+name).classList.add("on");
+  const tab=TABS.includes(name)?name:(name==="sukses"?"koleksi":"buat");
+  document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  window.scrollTo({top:0});
+  if(name==="beranda")renderBeranda();
+  if(name==="koleksi")renderKoleksi();
+  if(name==="aman")renderAman();
+  if(name==="ujimuse")renderUjiMuse();
+}
+function go(name){
+  if(name===curScreen&&TABS.includes(name)){show(name);return;}
+  navStack=stackFor(name);
+  try{history.pushState({scr:name,stack:navStack.slice()},"");}catch(e){}
+  show(name);
+}
+function backWeb(){
+  if($("modal").classList.contains("on")){closeModal();return;}
+  if(navStack.length>1){history.back();}
+  else if(curScreen!=="beranda"){go("beranda");}
+  /* Di Beranda: tidak menjebak pengguna — tombol kembali browser berikutnya keluar seperti biasa. */
+}
+addEventListener("popstate",e=>{
+  if($("modal").classList.contains("on")){
+    /* Back saat modal terbuka: tutup modal dulu, tetap di layar yang sama,
+       dan pulihkan entri riwayat layar ini supaya back berikutnya mundur satu layar. */
+    $("modal").classList.remove("on");modalCb=null;
+    try{history.pushState({scr:curScreen,stack:navStack.slice()},"");}catch(err){}
+    return;
+  }
+  if(navStack.length>1){
+    /* Mundur satu layar mengikuti tumpukan yang dirancang:
+       sukses->koleksi, atur->jalur/koleksi (bila ubah), clone->jalur,
+       jalur->asal, tab->beranda. */
+    navStack=navStack.slice(0,-1);
+    show(navStack[navStack.length-1]);
+    try{history.replaceState({scr:curScreen,stack:navStack.slice()},"");}catch(err){}
+  }else{
+    navStack=["beranda"];show("beranda");
+  }
+});
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3600);}
+
+/* ---------- Ikon & baris aplikasi ---------- */
+/* Ikon resmi aplikasi target apa adanya (berkas gambar di icons/, diambil dari
+   App Store resmi tiap aplikasi 12 Des 2026, bukan digambar ulang):
+   WhatsApp (WhatsApp Inc.), Instagram (Instagram, Inc.), TikTok (TikTok Ltd.),
+   Muse from Meta (Meta Platforms, Inc., com.facebook.hatch),
+   Shopee Indonesia (PT Shopee International Indonesia). */
+function appLogoSVG(id){
+  const src={wa:"icons/wa.png",ig:"icons/ig.png",tt:"icons/tt.png",claude:"icons/claude.png",shopee:"icons/shopee.png"}[id];
+  return src?`<img src="${src}" alt="" draggable="false">`:"";
+}
+function appOf(item){return APPS.find(a=>a.id===(item?item.app:""))||APPS[4];}
+function displayName(appId,appName){return appId==="lain"?(appName||"Lain-lain"):(APPS.find(a=>a.id===appId)||{}).name||appName||"Aplikasi";}
+function icoHTML(app,item,size){
+  size=size||52;
+  let bg=app?app.color:"#334155";
+  if(item&&(item.logo==="inisial"||item.logo==="sendiri"))bg=item.warna||bg;
+  let letter=app?app.letter:"?";
+  if(item&&item.logo==="inisial")letter=(item.nama||"?").trim().charAt(0).toUpperCase()||"?";
+  else if(app&&app.id==="lain"&&item&&item.appName)letter=item.appName.trim().charAt(0).toUpperCase()||"＋";
+  /* Logo bawaan (default) = logo asli aplikasi; inisial/sendiri tetap pilihan pengguna. */
+  const bawaan=!item||item.logo==="bawaan"||!item.logo;
+  let logoId="";
+  if(bawaan&&app&&app.id!=="lain")logoId=app.id;
+  else if(bawaan&&app&&app.id==="lain"&&item&&/shopee/i.test(item.appName||""))logoId="shopee";
+  const svg=logoId?appLogoSVG(logoId):"";
+  const img=item&&item.logo==="sendiri"&&item.img
+    ?`<img src="${item.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`
+    :svg||`<span>${esc(letter)}</span>`;
+  if(svg)bg="transparent";
+  const mark=item&&item.mark?`<span class="mark">${logoSVG(14)}</span>`:"";
+  const bdg=item&&item.badge?`<span class="bdg">${esc(item.badge)}</span>`:"";
+  return `<span class="app-ico" style="width:${size}px;height:${size}px;flex-basis:${size}px;background:${bg};font-size:${Math.round(size*.44)}px">${img}${mark}${bdg}</span>`;
+}
+function riskChipHTML(appId,jalur,kategori){
+  const l=labelA(appId,jalur,kategori);
+  return `<span class="chip ${l.cls}">${esc(l.teks)}</span>`;
+}
+function appRow(a,onclick){
+  const risk=a.id==="claude"
+    ?`<span class="chip green">A1 alias · risiko rendah</span> <span class="chip red">Clone belum didukung</span>`
+    :a.id==="wa"
+    ?`<span class="chip yellow">A2/A3 clone · risiko sedang</span> <span class="chip green">A1 alias · risiko rendah</span>`
+    :a.id==="lain"
+    ?`<span class="chip grey">A1–A4 menurut kategori</span>`
+    :`<span class="chip green">A1 alias · risiko rendah</span> <span class="chip yellow">A2/A3 clone · risiko sedang</span>`;
+  return `<button class="app-row" onclick="${onclick}">${icoHTML(a,null)}
+    <span><span class="nm">${esc(a.name)}</span><br>
+    <span class="chip ${a.chip}">${esc(a.label)}</span> ${risk}
+    <div class="nt">${esc(a.note)}</div></span>
+    <span class="chev">›</span></button>`;
+}
+function renderBeranda(){
+  $("stAlias").textContent=state.items.filter(i=>i.jalur==="alias").length;
+  $("stClone").textContent=state.items.filter(i=>i.jalur==="clone").length;
+  $("stRuang").textContent=state.ruangAktif?"Aktif (simulasi)":"Belum aktif";
+  $("contohNote").style.display=state.items.some(i=>i.contoh)?"block":"none";
+  $("berandaKosong").innerHTML=state.items.length?"":`
+    <div class="card empty"><div class="big">◎◎</div>
+      <b>Koleksi masih kosong</b><br>Belum ada alias / clone. Buat yang pertama dari tombol di bawah.
+      <div style="height:14px"></div>
+      <button class="btn" onclick="go('buat')">+ Buat Alias / Clone</button></div>`;
+  $("deviceCardBeranda").innerHTML=deviceCardHTML();
+  $("targetList").innerHTML=APPS.map(a=>appRow(a,`openApp('${a.id}','beranda')`)).join("");
+}
+$("buatList").innerHTML=APPS.map(a=>appRow(a,`openApp('${a.id}','buat')`)).join("");
+$("buatShopee").innerHTML=`
+  <button class="app-row" onclick="openShopee()">${icoHTML(APPS[4],{app:"lain",appName:"Shopee",logo:"bawaan",nama:"Shopee"})}
+    <span><span class="nm">Shopee</span><br>
+    <span class="chip grey">Lewat Lain-lain · Belanja</span>
+    <span class="chip yellow">A2/A3 clone dibatasi · risiko sedang–tinggi</span>
+    <span class="chip green">A1 alias disarankan</span>
+    <div class="nt">clone dibatasi label risikonya: risiko akun/voucher, alias lebih disarankan</div></span>
+    <span class="chev">›</span></button>`;
+
+/* ---------- Pilih Jalur ---------- */
+function openApp(id,from,preset){
+  curApp=APPS.find(a=>a.id===id);curJalur=null;backTo=from;editingId=null;
+  lainNama=preset&&preset.nama?preset.nama:"";
+  lainKategori=preset&&preset.kategori?preset.kategori:"umum";
+  $("jalurSub").textContent="Aplikasi terpilih: "+curApp.name+" — "+curApp.note+".";
+  $("lainForm").style.display=id==="lain"?"block":"none";
+  $("inAppName").value=lainNama;
+  renderKategori();
+  renderJalurApp();
+  $("batasJudul").textContent="Batas "+curApp.name;
+  $("batasList").innerHTML=curApp.batas.map(b=>`<li>${b}</li>`).join("");
+  $("pathAlias").className="path-card";$("pathClone").className="path-card";
+  $("cloneWarn").style.display="none";
+  $("ujiMuseCard").style.display=id==="claude"?"block":"none";
+  const btn=$("btnLanjutJalur");btn.disabled=true;btn.textContent="Pilih jalur dulu";
+  renderRisk();
+  go("jalur");
+}
+function openShopee(){openApp("lain","buat",{nama:"Shopee",kategori:"belanja"});}
+function renderKategori(){
+  $("segKategori").innerHTML=KATEGORI.map(k=>
+    `<button class="${k.id===lainKategori?"on":""}" onclick="setKategori('${k.id}')">${esc(k.t)}</button>`).join("");
+}
+function setKategori(k){lainKategori=k;renderKategori();renderRisk();renderJalurApp();}
+function renderJalurApp(){
+  /* Baris aplikasi terpilih: bukan tombol, tanpa chevron — tidak tampak bisa diketuk. */
+  const nama=displayName(curApp.id,lainNama);
+  const item=curApp.id==="lain"?{app:"lain",appName:lainNama,logo:"bawaan",nama}:null;
+  $("jalurApp").innerHTML=`<div class="app-row" aria-label="Aplikasi terpilih">${icoHTML(curApp,item)}
+    <span><span class="nm">${esc(nama)}</span><br>
+    <span class="chip ${curApp.chip}">${esc(curApp.label)}</span>
+    <div class="nt">${esc(curApp.note)}</div></span></div>`;
+}
+function renderRisk(){
+  const jalur=curJalur||"alias";
+  const l=labelA(curApp.id,jalur,lainKategori);
+  const lain=curJalur?labelA(curApp.id,curJalur==="alias"?"clone":"alias",lainKategori):null;
+  $("riskCard").innerHTML=`<h3>Label jalur &amp; risiko ${curJalur?"(jalur terpilih)":""}</h3>
+    <p class="small" style="margin:0"><span class="chip ${l.cls}">${esc(l.teks)}</span></p>
+    <p class="small muted" style="margin:8px 0 0">${esc(l.jelas)}</p>
+    ${lain?`<p class="small muted" style="margin:6px 0 0">Jalur satunya: <span class="chip ${lain.cls}">${esc(lain.teks)}</span></p>`
+      :`<p class="small muted" style="margin:6px 0 0">Pilih Alias atau Clone Akun di atas — label risiko berubah mengikuti jalur terpilih.</p>`}`;
+}
+function pilihJalur(j){
+  curJalur=j;
+  $("pathAlias").className="path-card"+(j==="alias"?" sel-cyan":"");
+  $("pathClone").className="path-card"+(j==="clone"?" sel-violet":"");
+  $("cloneWarn").style.display=j==="clone"?"block":"none";
+  const btn=$("btnLanjutJalur");btn.disabled=false;
+  btn.textContent=j==="alias"?"Lanjut: Atur Tampilan Alias":"Lanjut: Atur Tampilan Clone";
+  renderRisk();
+}
+function kunciCloneSama(){
+  const nama=displayName(curApp.id,lainNama).trim().toLowerCase();
+  return state.items.find(i=>i.jalur==="clone"&&i.app===curApp.id&&
+    (curApp.id!=="lain"||displayName(i.app,i.appName).trim().toLowerCase()===nama));
+}
+function tawarkanAlias(judul,alasan){
+  showModal(judul,alasan+" Jalur yang aman untuk sekarang adalah Alias (A1, risiko rendah): nama/ikon bebas, akun dan data tetap sama.",
+    "Buat Alias saja",()=>{
+      curJalur="alias";
+      $("pathAlias").className="path-card sel-cyan";
+      $("pathClone").className="path-card";
+      $("cloneWarn").style.display="none";
+      renderRisk();
+      mulaiAtur();
+    },{cancelText:"Batal, tetap di Pilih Jalur"});
+}
+function lanjutJalur(){
+  if(curApp.id==="lain"&&!lainNama.trim()){
+    toast("Isi nama aplikasinya dulu, lalu pilih kategorinya.");
+    $("inAppName").focus();return;
+  }
+  if(curJalur==="clone"){
+    const d=cloneDidukung(curApp.id,lainKategori);
+    if(!d.ok){tawarkanAlias("Clone tidak didukung",d.alasan);return;}
+    const sama=kunciCloneSama();
+    if(sama){
+      tawarkanAlias("Clone kedua ditahan",
+        "Sudah ada clone "+displayName(curApp.id,lainNama)+" di Koleksi (“"+sama.nama+"”). Clone dibatasi asli + 1 per aplikasi, jadi clone kedua aplikasi yang sama ditahan. Bila mau mengganti, hapus clone lama dulu di Koleksi (data clone lama bisa ikut hilang).");
+      return;
+    }
+  }
+  mulaiAtur();
+}
+function mulaiAtur(){
+  const key=curApp.id+"|"+curJalur+"|"+lainNama.trim().toLowerCase()+"|"+lainKategori;
+  if(draftFor!==key){
+    const nama=displayName(curApp.id,lainNama);
+    draft={nama:nama+(curJalur==="clone"?" Clone":" Alias"),akun:"",logo:"bawaan",
+      warna:"#22D3EE",badge:"",mark:true,img:""};
+    draftFor=key;
+  }
+  editingId=null;
+  openAtur();
+}
+
+/* ---------- Atur Tampilan ---------- */
+function openAtur(){
+  const namaApp=editingId?displayName(curApp.id,draft.appName):displayName(curApp.id,lainNama);
+  $("aturSub").textContent=(editingId?"Mengubah item Koleksi. Item tidak dihapus sebelum kamu menekan Simpan; batal/kembali membuat item tetap seperti semula. ":
+    (curJalur==="clone"?"Clone Akun":"Alias")+" untuk "+namaApp+". ")+
+    "Pratinjau di bawah meniru pintasan di layar beranda HP.";
+  $("inNama").value=draft.nama;
+  $("inNama").classList.remove("err");
+  $("namaWarn").style.display="none";
+  $("inAkun").value=draft.akun||"";
+  $("inBadge").value=draft.badge||"";
+  syncSegLabel();syncSegBadge();syncSegLogo();
+  $("swMark").classList.toggle("on",!!draft.mark);
+  $("swatches").innerHTML=WARNA.map(c=>
+    `<button class="sw${c===draft.warna?" on":""}" style="background:${c}" aria-label="Warna ${c}" onclick="setWarna('${c}')"></button>`).join("");
+  $("btnTempel").textContent=editingId?"Simpan perubahan"
+    :curJalur==="clone"?"Lanjut: Checklist Clone":"Tempel ke Layar Beranda";
+  $("btnBatalUbah").style.display=editingId?"block":"none";
+  renderPreview();go("atur");
+}
+function draftItem(){
+  return{app:curApp.id,appName:editingId?(draft.appName||displayName(curApp.id,"")):displayName(curApp.id,lainNama),
+    kategori:editingId?(draft.kategori||"umum"):lainKategori,
+    nama:draft.nama,akun:draft.akun,logo:draft.logo,warna:draft.warna,
+    badge:draft.badge,mark:draft.mark,img:draft.img};
+}
+function renderPreview(){
+  const it=draftItem();
+  $("previewIco").innerHTML=icoHTML(curApp,it,76);
+  $("previewName").textContent=draft.nama.trim()||"Nama pintasan";
+  const l=labelA(curApp.id,curJalur,it.kategori);
+  $("previewLabel").textContent=(draft.akun?("Label akun: "+draft.akun+" · "):"")+
+    (curJalur==="clone"?"Clone Akun":"Alias")+" · "+it.appName+" · "+l.teks;
+}
+function syncSegLabel(){
+  document.querySelectorAll("#segLabel button").forEach(b=>{
+    const v=b.textContent==="Tanpa label"?"":b.textContent;
+    b.classList.toggle("on",v===(draft.akun||""));
+  });
+}
+function setLabelAkun(v){draft.akun=v;$("inAkun").value=v;syncSegLabel();renderPreview();}
+function syncSegBadge(){
+  document.querySelectorAll("#segBadge button").forEach(b=>{
+    const map={"Tidak ada":"","Angka 1":"1","Angka 2":"2","Huruf K":"K"};
+    b.classList.toggle("on",map[b.textContent]===(draft.badge||""));
+  });
+}
+function setBadge(v){draft.badge=v;$("inBadge").value=v;syncSegBadge();renderPreview();}
+function syncSegLogo(){
+  const urut=["bawaan","sendiri","inisial"];
+  document.querySelectorAll("#segLogo button").forEach((b,i)=>b.classList.toggle("on",urut[i]===draft.logo));
+  $("btnGaleri").style.display=draft.logo==="sendiri"?"block":"none";
+  $("fieldWarna").style.display=(draft.logo==="inisial"||draft.logo==="sendiri")?"block":"none";
+  $("logoNote").textContent=draft.logo==="bawaan"
+    ?"Logo bawaan adalah pilihan default: logo asli aplikasi (WhatsApp, Instagram, TikTok, Muse, Shopee) supaya langsung dikenali, dibedakan lewat nama bebas, label akun, badge, dan penanda Lingkaran Ganda. Di APK nanti logo asli diambil langsung dari sistem HP."
+    :draft.logo==="sendiri"?"Logo sendiri dari galeri HP. Gambar diperkecil (maks 192px) sebelum disimpan lokal di browser ini. Warna ikon di bawah jadi latar di belakang gambarmu."
+    :"Warna + inisial: ubin warna pilihanmu dengan huruf pertama nama pintasan.";
+}
+function setLogo(v){draft.logo=v;syncSegLogo();renderPreview();}
+function logoDariGaleri(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const maks=192;
+      const skala=Math.min(1,maks/Math.max(img.naturalWidth,img.naturalHeight));
+      const w=Math.max(1,Math.round(img.naturalWidth*skala));
+      const h=Math.max(1,Math.round(img.naturalHeight*skala));
+      const c=document.createElement("canvas");c.width=w;c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      draft.img=c.toDataURL("image/png");
+      renderPreview();
+      toast("Ikon dari galeri diperkecil ke "+w+"×"+h+"px dan terpasang di pratinjau (simulasi).");
+    }catch(e){
+      toast("Gambar gagal diproses — coba gambar lain.");
+    }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("Gambar gagal dibaca — coba gambar lain.");};
+  img.src=url;
+  input.value="";
+}
+function setWarna(c){
+  draft.warna=c;
+  document.querySelectorAll("#swatches .sw").forEach(b=>
+    b.classList.toggle("on",b.getAttribute("aria-label")==="Warna "+c));
+  renderPreview();
+}
+function namaValid(){
+  if(draft.nama.trim())return true;
+  $("inNama").classList.add("err");
+  $("namaWarn").style.display="block";
+  $("inNama").focus();
+  toast("Nama pintasan masih kosong — isi dulu.");
+  return false;
+}
+function simpanItem(){
+  const it=draftItem();
+  const item={id:"i"+Date.now(),app:it.app,appName:it.appName,kategori:it.kategori,
+    nama:draft.nama.trim(),akun:draft.akun,jalur:curJalur,logo:draft.logo,
+    warna:draft.warna,badge:draft.badge,mark:draft.mark,
+    img:draft.logo==="sendiri"?draft.img:"",contoh:false};
+  state.items.unshift(item);
+  if(!save()){
+    /* Galat simpan diberitahukan, bukan diam-diam hilang. */
+    item.img="";
+    if(save())toast("Penyimpanan browser penuh: item tersimpan tanpa gambar galeri. Hapus item bergambar lain bila perlu.");
+    else toast("Gagal menyimpan ke browser ini (penyimpanan penuh/diblokir). Item hanya tampil selama halaman ini terbuka.");
+  }
+  return item;
+}
+function tampilSukses(item){
+  suksesItem=item;
+  $("suksesJudul").textContent=item.jalur==="clone"?"Clone tersimpan (simulasi)":"Alias tersimpan (simulasi)";
+  $("suksesText").textContent=item.jalur==="clone"
+    ?"Langkah terakhir di APK: tempel pintasan clone ke layar beranda, lalu login sendiri di aplikasi clone dengan nomor/email berbeda. Di web ini hasilnya masuk Koleksi."
+    :"Di APK nanti pintasan ini ditempel ke layar beranda HP. Di web ini hasilnya masuk Koleksi.";
+  $("suksesIco").innerHTML=icoHTML(appOf(item),item,76);
+  $("suksesName").textContent=item.nama;
+  const l=labelA(item.app,item.jalur,item.kategori);
+  $("suksesLabel").textContent=(item.akun?item.akun+" · ":"")+
+    (item.jalur==="clone"?"Clone Akun":"Alias")+" · "+displayName(item.app,item.appName)+" · "+l.teks;
+  go("sukses");
+}
+function tempelSukses(){
+  toast("Simulasi: di APK pintasan ditempel ke layar beranda HP. Di web ini itemnya tetap ada di Koleksi.");
+  go("koleksi");
+}
+function tempelAtur(){
+  if(!namaValid())return;
+  if(editingId){
+    const idx=state.items.findIndex(i=>i.id===editingId);
+    if(idx>=0){
+      const lama=state.items[idx];
+      state.items[idx]=Object.assign({},lama,{
+        nama:draft.nama.trim(),akun:draft.akun,logo:draft.logo,warna:draft.warna,
+        badge:draft.badge,mark:draft.mark,img:draft.logo==="sendiri"?draft.img:""});
+      if(!save()){
+        state.items[idx].img="";
+        if(save())toast("Penyimpanan browser penuh: perubahan tersimpan tanpa gambar galeri.");
+        else toast("Gagal menyimpan perubahan ke browser ini (penyimpanan penuh/diblokir).");
+      }else toast("Perubahan tersimpan — item yang sama diperbarui di Koleksi.");
+    }
+    editingId=null;draftFor="";
+    go("koleksi");
+    return;
+  }
+  if(curJalur==="clone"){openClone();return;}
+  tampilSukses(simpanItem());
+}
+
+/* ---------- Buat Clone Akun ---------- */
+function checksClone(){
+  const nama=displayName(curApp.id,lainNama);
+  const warn=curApp.id==="wa"?"WhatsApp clone wajib nomor berbeda dan verifikasi ulang; satu nomor tidak bisa jadi dua login."
+    :(curApp.id==="ig"||curApp.id==="tt")?"Risiko login dianggap mencurigakan dan verifikasi ulang."
+    :curApp.id==="lain"&&lainKategori==="belanja"?"Shopee/belanja dibatasi: risiko akun/voucher dan verifikasi ulang; alias lebih disarankan."
+    :"Aplikasi ini dilabeli setelah uji kompatibilitas; cek daftar clone di HP kamu.";
+  return[
+   {id:"ruang",t:"Status ruang clone",d:state.ruangAktif
+     ?"Ruang clone tercatat Aktif (simulasi) dari checklist/clone sebelumnya."
+     :"Work Profile / ruang terpisah aktif di HP (di web ini: centang sebagai simulasi sudah aktif)."},
+   {id:"storage",t:"Penyimpanan & RAM cukup",d:"Perkiraan kasar clone "+nama+": penyimpanan "+curApp.storage+", RAM tambahan "+curApp.ram+" saat berjalan. Di Helio G99 jalankan seperlunya; angka persis beda per aplikasi/HP."},
+   {id:"izinNotif",t:"Izin notifikasi",d:"Clone meminta izin notifikasi sendiri, terpisah dari aplikasi asli. Ditolak = notifikasi clone tidak muncul."},
+   {id:"izinKontak",t:"Izin kontak",d:"Hanya bila aplikasi clone membutuhkannya. Ditolak = fitur kontak/pencarian teman di clone tidak jalan."},
+   {id:"izinMedia",t:"Izin media / galeri",d:"Untuk kirim/terima foto-video di clone. Ditolak = kamera/galeri di clone tidak bisa dipakai."},
+   {id:"peringatan",t:"Peringatan aplikasi dibaca",d:warn},
+  ];
+}
+function renderRuangCard(){
+  const p=PANDUAN[DEVICE.merk]||PANDUAN["Lainnya / tidak terdeteksi"];
+  if(state.ruangAktif){
+    $("ruangCard").className="card ok";
+    $("ruangCard").innerHTML=`<h3>Ruang clone aktif (simulasi)</h3>
+      <p class="small" style="margin:0">Status ini tersimpan dari checklist ruang/clone yang selesai sebelumnya, dan tampil juga di Beranda. Di HP asli status Work Profile/ruang hanya bisa dicek kasar — APEX Clone memandu manual, tidak mengambil alih peran device policy.</p>`;
+    return;
+  }
+  $("ruangCard").className="card";
+  $("ruangCard").innerHTML=`<h3>Ruang clone belum aktif</h3>
+    <p class="small">Terdeteksi kasar dari browser: <b>${esc(DEVICE.merk)}${DEVICE.android?" · Android "+esc(DEVICE.android):""}</b> (bisa tidak persis). Panduan clone bawaan merk ini (<b>${esc(p.fitur)}</b>):</p>
+    <ol class="langkah">${p.langkah.map(s=>`<li>${s}</li>`).join("")}</ol>
+    ${panduanAndroidHTML()}
+    <div style="height:10px"></div>
+    <button class="btn-ghost" onclick="toast('Simulasi: di APK tombol ini membuka pengaturan clone bawaan HP bila jalurnya ketemu. Browser tidak bisa membukanya.')">Buka pengaturan clone bawaan (simulasi)</button>`;
+}
+function openClone(){
+  checks={};
+  if(state.ruangAktif)checks.ruang=true;
+  $("cloneSub").textContent="Clone Akun untuk "+displayName(curApp.id,lainNama)+" — login & data terpisah lewat clone bawaan HP / Work Profile. Tampilan pintasan sudah diatur di langkah sebelumnya.";
+  $("cloneProgress").style.display="none";
+  $("progBar").style.width="0";
+  renderRuangCard();
+  $("checkList").innerHTML=checksClone().map(c=>`
+    <button class="check-row${checks[c.id]?" done":""}" id="chk-${c.id}" onclick="toggleCheck('${c.id}')">
+      <span class="box">${checks[c.id]?"✓":""}</span><span><b>${esc(c.t)}</b>
+      <div class="small muted">${esc(c.d)}</div></span></button>`).join("");
+  updateCloneBtn();go("clone");
+}
+function toggleCheck(id){
+  checks[id]=!checks[id];
+  const row=$("chk-"+id);row.classList.toggle("done",!!checks[id]);
+  row.querySelector(".box").textContent=checks[id]?"✓":"";
+  if(id==="ruang"&&checks.ruang&&!state.ruangAktif){
+    state.ruangAktif=true;save();renderRuangCard();
+    toast("Status ruang clone jadi Aktif (simulasi) dan tersimpan — terlihat juga di Beranda.");
+  }
+  updateCloneBtn();
+}
+function updateCloneBtn(){
+  const ok=checksClone().every(c=>checks[c.id]);
+  const btn=$("btnBuatClone");btn.disabled=!ok;
+  btn.textContent=ok?"Buat Clone (simulasi)":"Selesaikan checklist dulu";
+}
+function buatClone(){
+  $("cloneProgress").style.display="block";
+  $("btnBuatClone").disabled=true;
+  const steps=[[25,"Menyiapkan ruang clone…"],[55,"Menyalin aplikasi ke ruang terpisah…"],
+    [82,"Menyiapkan pintasan + penanda Lingkaran Ganda…"],[100,"Selesai. Login dilakukan sendiri di aplikasi clone."]];
+  let i=0;
+  const tick=()=>{
+    if(i>=steps.length){
+      state.ruangAktif=true;save();
+      draftFor="";
+      tampilSukses(simpanItem());
+      return;
+    }
+    $("progBar").style.width=steps[i][0]+"%";$("progText").textContent=steps[i][1];i++;
+    setTimeout(tick,state.settings.ringan?120:650);
+  };
+  tick();
+}
+
+
+/* ---------- Checklist Uji Sesi Muse (perintah CASANOVA 13 Des 2026) ----------
+   Muse berlabel clone belum didukung sampai checklist ini dijalankan di HP
+   CASANOVA dan hasilnya lulus. Hasil tersimpan lokal di browser ini saja,
+   tanpa kata sandi/OTP/token. Dokumen yang sama: CHECKLIST-UJI-SESI-MUSE.md */
+const UJI_MUSE=[
+ {grup:"Tahap 1 — Persiapan",items:[
+  {id:"akun-clone",t:"1. Pilih akun clone yang bukan akun utama",
+   d:"Tentukan satu akun Muse lain dari lima akunmu untuk diuji di clone. Akun utama tetap di Muse asli, tidak diubah apa-apa.",
+   ok:"Akun clone jelas berbeda dari akun utama.",
+   gagal:"Hanya akun utama yang tersedia untuk diuji — catat itu, uji jadi lebih berisiko."},
+  {id:"catat-awal",t:"2. Catat keadaan awal Muse utama",
+   d:"Buka Muse utama, pastikan sudah login dan bisa kirim pesan. Catat nama akunnya dan bahwa notifikasinya normal.",
+   ok:"Muse utama sehat sebelum uji, jadi perubahan sesudah uji bisa dibandingkan.",
+   gagal:"Muse utama sudah bermasalah sebelum uji — bereskan dulu, jangan mulai uji."},
+  {id:"siap-ruang",t:"3. Siapkan ruang, baterai, dan penyimpanan",
+   d:"Baterai cukup, penyimpanan lega (clone Muse ±250 MB), dan kamu tahu cara membuka menu clone bawaan merk HP-mu atau Work Profile dari panduan di tab Aman.",
+   ok:"Uji bisa jalan sekali duduk tanpa berhenti di tengah.",
+   gagal:"Storage hampir penuh atau menu clone tidak ketemu — catat merk dan menu yang sudah dicoba."}]},
+ {grup:"Tahap 2 — Pasang Muse kedua di ruang clone",items:[
+  {id:"cek-daftar",t:"4. Cek Muse ada di daftar clone bawaan HP",
+   d:"Buka menu clone bawaan merk HP-mu (Dual Messenger / Dual Apps / App Cloner / App Clone / App Twin), cek Muse muncul di daftarnya. Bila tidak ada, pakai jalur Work Profile.",
+   ok:"Salah satu jalur tersedia: Muse ada di daftar clone bawaan, atau Work Profile bisa dibuat.",
+   gagal:"Muse tidak ada di daftar dan Work Profile tidak bisa dibuat — catat persisnya, ini hasil penting."},
+  {id:"pasang-clone",t:"5. Pasang Muse kedua di ruang clone",
+   d:"Buat salinan Muse lewat jalur yang tersedia, atau pasang Muse di Work Profile. Beri nama/badge pembeda bila HP mengizinkan (mis. Muse 2).",
+   ok:"Ada ikon Muse kedua yang jelas terpisah dari Muse utama.",
+   gagal:"Salinan tidak terbentuk, ikon tidak muncul, atau salinan membuka akun yang sama dengan utama."},
+  {id:"utama-utuh-awal",t:"6. Muse utama tidak berubah sesudah clone dibuat",
+   d:"Buka Muse utama lagi sesudah clone terbentuk.",
+   ok:"Muse utama tetap login akun utama, chat dan pengaturannya utuh.",
+   gagal:"Muse utama keluar sendiri, minta login ulang, atau datanya berubah."}]},
+ {grup:"Tahap 3 — Login akun berbeda",items:[
+  {id:"login-clone",t:"7. Login akun berbeda di clone",
+   d:"Buka Muse clone, login akun yang dipilih di langkah 1. Login sendiri di aplikasinya; jangan catat kata sandi/OTP di mana pun.",
+   ok:"Clone masuk ke akun kedua dan menampilkan isi akun itu.",
+   gagal:"Login ditolak, berputar di verifikasi, atau clone malah masuk akun utama."},
+  {id:"utama-tidak-terlempar",t:"8. Sesi utama tidak terlempar sesudah login clone",
+   d:"Sesudah clone berhasil login, buka Muse utama. Ini inti uji sesi.",
+   ok:"Muse utama tetap login akun utama tanpa minta masuk lagi — dua sesi tidak saling menendang.",
+   gagal:"Muse utama terlempar keluar, minta verifikasi ulang, atau berganti akun."}]},
+ {grup:"Tahap 4 — Sesi bertahan",items:[
+  {id:"tutup-buka",t:"9. Tutup-buka kedua aplikasi",
+   d:"Tutup Muse utama dan clone dari daftar aplikasi terbaru, buka lagi bergantian beberapa kali.",
+   ok:"Keduanya tetap login akun masing-masing tanpa masuk ulang.",
+   gagal:"Salah satu minta login/verifikasi lagi sesudah ditutup."},
+  {id:"restart",t:"10. Restart HP",
+   d:"Restart HP, lalu buka Muse utama dan clone.",
+   ok:"Keduanya tetap login akun masing-masing sesudah restart.",
+   gagal:"Sesudah restart salah satu keluar sendiri atau minta verifikasi ulang."},
+  {id:"diamkan",t:"11. Diamkan beberapa jam / semalam",
+   d:"Biarkan kedua aplikasi tidak dibuka beberapa jam (idealnya semalam), lalu buka lagi. Catat berapa lama didiamkan.",
+   ok:"Kedua sesi masih hidup tanpa login ulang.",
+   gagal:"Sesi clone atau utama mati sendiri sesudah didiamkan."},
+  {id:"ganti-jaringan",t:"12. Ganti jaringan Wi-Fi ↔ data seluler",
+   d:"Pindah Wi-Fi ke data seluler (atau sebaliknya), buka kedua aplikasi, kirim pesan uji.",
+   ok:"Keduanya tetap login dan bisa kirim-terima di jaringan baru.",
+   gagal:"Ganti jaringan memicu verifikasi ulang atau sesi putus di salah satu akun."}]},
+ {grup:"Tahap 5 — Fungsi sehari-hari",items:[
+  {id:"chat-clone",t:"13. Kirim-terima pesan di clone",
+   d:"Di Muse clone, kirim pesan dan terima balasan seperti pemakaian biasa.",
+   ok:"Chat clone berjalan normal di akun kedua.",
+   gagal:"Pesan tidak terkirim, balasan masuk ke akun utama, atau aplikasi error."},
+  {id:"chat-utama",t:"14. Kirim-terima pesan di utama sesudah clone aktif",
+   d:"Di Muse utama, kirim pesan dan terima balasan.",
+   ok:"Chat utama tetap normal, tidak tertukar dengan clone.",
+   gagal:"Chat utama terganggu, tertukar akun, atau error sesudah clone aktif."},
+  {id:"notif-clone",t:"15. Notifikasi clone masuk",
+   d:"Kunci layar, picu pesan/balasan untuk akun clone, tunggu notifikasinya. Catat berapa lama sampai muncul.",
+   ok:"Notifikasi clone muncul dan membuka akun yang benar.",
+   gagal:"Notifikasi clone tidak muncul, sangat tertahan, atau membuka akun utama."},
+  {id:"notif-utama",t:"16. Notifikasi utama tetap masuk",
+   d:"Kunci layar, picu pesan/balasan untuk akun utama, tunggu notifikasinya.",
+   ok:"Notifikasi utama tetap muncul seperti sebelum ada clone.",
+   gagal:"Notifikasi utama berhenti/tertahan sesudah clone dibuat."},
+  {id:"kamera-galeri",t:"17. Kamera, galeri, dan lampiran di clone",
+   d:"Di clone, lampirkan foto dari galeri dan ambil foto dari kamera bila fitur itu ada.",
+   ok:"Galeri/kamera bisa dibuka dari clone dan lampiran terkirim.",
+   gagal:"Izin ditolak terus, galeri kosong, atau aplikasi crash saat melampirkan."},
+  {id:"mikrofon",t:"18. Mikrofon / pesan suara di clone",
+   d:"Bila Muse clone punya fitur suara, rekam dan kirim pesan suara singkat.",
+   ok:"Mikrofon bekerja di clone tanpa mengganggu utama.",
+   gagal:"Mikrofon tidak bisa dipakai atau izin bentrok. Bila fiturnya tidak ada, catat itu — bukan gagal clone."}]},
+ {grup:"Tahap 6 — Keluar, update, hapus, dan performa",items:[
+  {id:"logout-clone",t:"19. Logout clone tidak mengeluarkan utama",
+   d:"Logout dari Muse clone, lalu buka Muse utama.",
+   ok:"Clone keluar, Muse utama tetap login akun utama.",
+   gagal:"Logout clone ikut mengeluarkan akun utama."},
+  {id:"login-lagi",t:"20. Login lagi di clone sesudah logout",
+   d:"Login lagi akun kedua di clone.",
+   ok:"Clone bisa masuk lagi tanpa masalah, utama tetap aman.",
+   gagal:"Login ulang ditolak/verifikasi berputar, atau utama ikut terganggu."},
+  {id:"update",t:"21. Update aplikasi tidak merusak clone",
+   d:"Bila ada update Muse di Play Store, update, lalu buka utama dan clone. Bila belum ada, catat belum ada update dan langkah ini menunggu.",
+   ok:"Sesudah update kedua sesi tetap hidup.",
+   gagal:"Update membuat clone hilang, sesi mati, atau clone berubah jadi akun utama."},
+  {id:"hapus-clone",t:"22. Hapus clone",
+   d:"Hapus salinan Muse clone lewat menu yang sama seperti saat membuatnya. Data clone bisa ikut hilang, itu wajar.",
+   ok:"Clone terhapus bersih, ikon keduanya hilang.",
+   gagal:"Clone tidak bisa dihapus atau penghapusan error."},
+  {id:"utama-utuh-akhir",t:"23. Muse utama utuh sesudah clone dihapus",
+   d:"Buka Muse utama sesudah clone dihapus, kirim pesan uji.",
+   ok:"Akun utama, chat, dan notifikasi utuh seperti sebelum uji.",
+   gagal:"Data/sesi utama ikut hilang atau berubah sesudah clone dihapus."},
+  {id:"performa",t:"24. Baterai, RAM, dan panas terasa wajar",
+   d:"Selama uji perhatikan apakah HP jauh lebih panas, boros baterai, atau lemot di Helio G99 saat kedua Muse dipakai bergantian.",
+   ok:"Pemakaian dua Muse terasa wajar untuk HP ini.",
+   gagal:"HP cepat panas/boros/lemot sampai mengganggu — catat kejadiannya."}]},
+];
+const UJI_JALUR=["Clone bawaan merk","Work Profile","Private Space","Belum tahu"];
+let ujiMuse={status:{},notes:{},meta:{akunUtama:"",akunClone:"",jalur:""}};
+try{const raw=localStorage.getItem("apexCloneUjiMuseV1");
+  if(raw){const p=JSON.parse(raw);if(p&&typeof p==="object")ujiMuse={status:p.status||{},notes:p.notes||{},meta:p.meta||ujiMuse.meta};}}catch(e){}
+function saveUjiMuse(){
+  try{localStorage.setItem("apexCloneUjiMuseV1",JSON.stringify(ujiMuse));return true;}
+  catch(e){return false;}
+}
+function ujiMeta(k,v){ujiMuse.meta[k]=v;saveUjiMuse();}
+function ujiSetJalur(v){ujiMuse.meta.jalur=v;saveUjiMuse();renderUjiMuse();}
+function ujiSetStatus(id,v){
+  if(ujiMuse.status[id]===v)delete ujiMuse.status[id];else ujiMuse.status[id]=v;
+  if(!saveUjiMuse())toast("Gagal menyimpan hasil uji ke browser ini (penyimpanan penuh/diblokir).");
+  renderUjiMuse();
+}
+function ujiSetNote(id,v){ujiMuse.notes[id]=v;saveUjiMuse();}
+function ujiHitung(){
+  let total=0,lulus=0,gagal=0;
+  for(const g of UJI_MUSE)for(const it of g.items){total++;
+    if(ujiMuse.status[it.id]==="lulus")lulus++;
+    else if(ujiMuse.status[it.id]==="gagal")gagal++;}
+  return{total,lulus,gagal,sisa:total-lulus-gagal};
+}
+function renderUjiMuse(){
+  $("ujiAkunUtama").value=ujiMuse.meta.akunUtama||"";
+  $("ujiAkunClone").value=ujiMuse.meta.akunClone||"";
+  $("segUjiJalur").innerHTML=UJI_JALUR.map(j=>
+    `<button class="${ujiMuse.meta.jalur===j?"on":""}" onclick="ujiSetJalur('${j}')">${esc(j)}</button>`).join("");
+  $("ujiDeviceNote").textContent="HP terdeteksi kasar dari browser: "+DEVICE.merk+(DEVICE.android?(", Android "+DEVICE.android):"")+". Patokan uji: Android 14 + Helio G99.";
+  const h=ujiHitung();
+  $("ujiBar").style.width=Math.round((h.lulus+h.gagal)/h.total*100)+"%";
+  $("ujiRingkas").textContent=h.lulus+" lulus · "+h.gagal+" gagal · "+h.sisa+" belum diuji dari "+h.total+" langkah. Hasil tersimpan lokal di browser ini dan bertahan sesudah reload.";
+  $("ujiMuseList").innerHTML=UJI_MUSE.map(g=>`
+    <p class="label-caps" style="margin:22px 0 4px">${esc(g.grup)}</p>
+    <div class="card">${g.items.map(it=>{
+      const st=ujiMuse.status[it.id]||"";
+      return `<div class="uji-item">
+        <div class="jt">${esc(it.t)}</div>
+        <div class="jd"><b>Langkah:</b> ${esc(it.d)}</div>
+        <div class="jd"><b>Hasil yang diharapkan:</b> ${esc(it.ok)}</div>
+        <div class="jd"><b>Tanda gagal:</b> ${esc(it.gagal)}</div>
+        <div class="uji-btns">
+          <button class="${st==="lulus"?"on-lulus":""}" onclick="ujiSetStatus('${it.id}','lulus')">✓ Lulus</button>
+          <button class="${st==="gagal"?"on-gagal":""}" onclick="ujiSetStatus('${it.id}','gagal')">✗ Gagal</button>
+        </div>
+        <input class="uji-note" type="text" maxlength="200" placeholder="Catatan (tanpa kata sandi/OTP)…"
+          value="${esc(ujiMuse.notes[it.id]||"")}" oninput="ujiSetNote('${it.id}',this.value)">
+      </div>`;}).join("")}</div>`).join("");
+}
+function salinHasilUjiMuse(){
+  const h=ujiHitung();
+  const baris=["HASIL UJI SESI MUSE — APEX Clone",
+    "Akun utama: "+(ujiMuse.meta.akunUtama||"-"),
+    "Akun clone: "+(ujiMuse.meta.akunClone||"-"),
+    "Jalur clone: "+(ujiMuse.meta.jalur||"-"),
+    "HP: "+DEVICE.merk+(DEVICE.android?(" Android "+DEVICE.android):""),
+    "Ringkasan: "+h.lulus+" lulus, "+h.gagal+" gagal, "+h.sisa+" belum diuji dari "+h.total+" langkah.",""];
+  for(const g of UJI_MUSE){baris.push(g.grup);
+    for(const it of g.items){
+      const st=ujiMuse.status[it.id]==="lulus"?"LULUS":ujiMuse.status[it.id]==="gagal"?"GAGAL":"BELUM DIUJI";
+      const note=(ujiMuse.notes[it.id]||"").trim();
+      baris.push("- ["+st+"] "+it.t+(note?(" — catatan: "+note):""));
+    }baris.push("");}
+  const teks=baris.join("\n");
+  const selesai=()=>toast("Hasil uji tersalin. Kirim ke NOMU di chat.");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(teks).then(selesai).catch(()=>salinCadangan(teks,selesai));
+  }else salinCadangan(teks,selesai);
+}
+function salinCadangan(teks,selesai){
+  const ta=document.createElement("textarea");ta.value=teks;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");selesai();}
+  catch(e){toast("Gagal menyalin otomatis — tandai dan salin manual hasil ujinya.");}
+  ta.remove();
+}
+function resetUjiMuse(){
+  showModal("Kosongkan checklist uji sesi Muse?",
+    "Semua tanda lulus/gagal dan catatan uji di browser ini dihapus supaya bisa mulai uji baru. Akun Muse dan clone aslimu tidak disentuh.",
+    "Ya, kosongkan",()=>{
+      ujiMuse={status:{},notes:{},meta:{akunUtama:"",akunClone:"",jalur:""}};
+      saveUjiMuse();renderUjiMuse();toast("Checklist uji sesi Muse dikosongkan.");
+    });
+}
+
+/* ---------- Koleksi + checklist uji per item ---------- */
+function renderKoleksi(){
+  const el=$("collectionList");
+  if(!state.items.length){
+    el.innerHTML=`<div class="card empty"><div class="big">◎◎</div>
+      <b>Belum ada alias / clone</b><br>Buat yang pertama dari tab Buat.
+      <div style="height:14px"></div>
+      <button class="btn" onclick="go('buat')">+ Buat Alias / Clone</button></div>`;
+    return;
+  }
+  el.innerHTML=state.items.map(it=>{
+    const app=appOf(it);
+    const l=labelA(it.app,it.jalur,it.kategori);
+    const uji=state.uji[it.id]||{};
+    const selesai=UJI.filter(u=>uji[u.id]).length;
+    const terbuka=!!ujiTerbuka[it.id];
+    return `<div class="card">
+      <div style="display:flex;gap:13px;align-items:center">
+      ${icoHTML(app,it)}
+      <div style="flex:1;min-width:0">
+        <b>${esc(it.nama)}</b> ${it.contoh?'<span class="chip yellow">CONTOH</span>':""}<br>
+        <span class="chip ${it.jalur==="clone"?"violet":""}">${it.jalur==="clone"?"Clone Akun":"Alias"}</span>
+        <span class="chip ${l.cls}">${esc(l.teks)}</span>
+        <span class="chip grey">${esc(displayName(it.app,it.appName))}</span>
+        ${it.akun?`<span class="chip green">${esc(it.akun)}</span>`:""}
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="chip" onclick="ubahItem('${it.id}')">Ubah nama/ikon</button>
+          <button class="chip" onclick="toast('Simulasi: di APK pintasan ditempel ulang ke layar beranda. Browser tidak bisa menempel pintasan asli.')">Tempel ulang</button>
+          <button class="chip red" onclick="hapusItem('${it.id}')">Hapus</button>
+        </div>
+      </div></div>
+      <button class="uji-head" onclick="toggleUjiBuka('${it.id}')" aria-expanded="${terbuka}">
+        <span>Checklist uji (${selesai}/${UJI.length})</span>
+        <span style="margin-left:auto;color:var(--muted)">${terbuka?"▾":"▸"}</span></button>
+      ${terbuka?`<div>
+        <p class="small muted" style="margin:2px 0 4px">Centang hasil uji di HP. Tersimpan lokal di browser ini dan bertahan sesudah reload. Jangan pernah menulis kata sandi/OTP di sini.</p>
+        ${UJI.map(u=>`
+        <button class="check-row${uji[u.id]?" done":""}" onclick="toggleUji('${it.id}','${u.id}')">
+          <span class="box">${uji[u.id]?"✓":""}</span><span><b>${esc(u.t)}</b></span></button>`).join("")}
+      </div>`:""}
+    </div>`}).join("");
+}
+function toggleUjiBuka(id){ujiTerbuka[id]=!ujiTerbuka[id];renderKoleksi();}
+function toggleUji(itemId,ujiId){
+  if(!state.uji[itemId])state.uji[itemId]={};
+  state.uji[itemId][ujiId]=!state.uji[itemId][ujiId];
+  if(!save())toast("Gagal menyimpan checklist uji ke browser ini (penyimpanan penuh/diblokir).");
+  renderKoleksi();
+}
+function ubahItem(id){
+  const it=state.items.find(i=>i.id===id);if(!it)return;
+  curApp=appOf(it);curJalur=it.jalur;editingId=id;
+  draft={nama:it.nama,akun:it.akun||"",logo:it.logo,warna:it.warna,badge:it.badge||"",
+    mark:!!it.mark,img:it.img||"",appName:it.appName||displayName(it.app,""),kategori:it.kategori||"umum"};
+  draftFor="ubah|"+id;
+  /* Item TIDAK dihapus di sini: batal/kembali membuat item tetap utuh,
+     simpan memperbarui item yang sama (id/urutan/status CONTOH dipertahankan). */
+  openAtur();
+  toast("Mengubah "+it.nama+" — item lama tetap ada sampai kamu menekan Simpan perubahan.");
+}
+function hapusItem(id){
+  const it=state.items.find(i=>i.id===id);if(!it)return;
+  const body=it.jalur==="clone"
+    ?"Menghapus clone akan ikut menghapus data clone itu (login dan data terpisahnya). Aplikasi asli tidak ikut terhapus. Di web ini hanya baris simulasinya yang dihapus."
+    :"Menghapus alias hanya menghapus pintasannya. Aplikasi asli dan datanya tidak ikut terhapus.";
+  showModal("Hapus "+it.nama+"?",body,"Ya, hapus",()=>{
+    state.items=state.items.filter(i=>i.id!==id);
+    delete state.uji[id];
+    save();renderKoleksi();
+    toast(it.nama+" dihapus dari Koleksi (simulasi).");});
+}
+function resetContoh(){
+  state.items=CONTOH.slice();save();renderKoleksi();toast("Data contoh dikembalikan.");
+}
+function kosongkanKoleksi(){showModal("Kosongkan koleksi?",
+  "Semua baris simulasi di Koleksi dihapus dari browser ini, untuk melihat keadaan kosong. Data contoh bisa dikembalikan kapan saja.",
+  "Ya, kosongkan",()=>{state.items=[];state.uji={};save();renderKoleksi();});}
+
+/* ---------- Aman ---------- */
+const IZIN_INFO={
+  notifikasi:{nama:"Notifikasi",ditolak:"Notifikasi clone/alias tidak muncul; pesan baru baru terlihat saat aplikasi dibuka manual."},
+  kontak:{nama:"Kontak",ditolak:"Fitur kontak di clone tidak jalan: pencarian teman/nomor dari kontak HP kosong."},
+  media:{nama:"Media / galeri",ditolak:"Kamera/galeri di clone tidak bisa dipakai: tidak bisa kirim atau simpan foto-video dari clone."},
+};
+function renderAman(){
+  $("swPin").classList.toggle("on",!!state.settings.pin);
+  $("swGetar").classList.toggle("on",!!state.settings.getar);
+  $("swRingan").classList.toggle("on",!!state.settings.ringan);
+  $("deviceCardAman").innerHTML=deviceCardHTML();
+  $("panduanMerk").innerHTML=Object.keys(PANDUAN).map(merk=>{
+    const p=PANDUAN[merk];
+    const hl=merk===DEVICE.merk;
+    return `<details class="faq${hl?" hl":""}" ${hl?"open":""}>
+      <summary>${esc(merk)} — ${esc(p.fitur)}${hl?' <span class="chip">terdeteksi kasar di HP ini</span>':""}</summary>
+      <div class="isi"><ol class="langkah">${p.langkah.map(s=>`<li>${s}</li>`).join("")}</ol></div>
+    </details>`;
+  }).join("");
+  $("izinList").innerHTML=Object.keys(IZIN_INFO).map(k=>{
+    const info=IZIN_INFO[k];
+    const on=!!state.izin[k];
+    return `<div class="switch-row"><div class="grow"><b>${esc(info.nama)}</b>
+      <div class="small muted">${on?"Diizinkan (simulasi).":"Ditolak (simulasi). "+esc(info.ditolak)}</div>
+      ${on?"":`<div style="margin-top:8px"><button class="chip" onclick="bukaPengaturanIzin('${k}')">Buka pengaturan (simulasi)</button></div>`}
+      </div>
+      <button class="switch ${on?"on":""}" aria-label="Izin ${esc(info.nama)}" onclick="toggleIzin('${k}')"></button></div>`;
+  }).join("");
+}
+function bukaPengaturanIzin(k){
+  toast("Simulasi: di APK tombol ini membuka Pengaturan HP → Izin "+IZIN_INFO[k].nama+". Browser tidak bisa membuka pengaturan sistem.");
+}
+function toggleSetting(k,btn){
+  state.settings[k]=!state.settings[k];save();
+  btn.classList.toggle("on",state.settings[k]);
+  if(k==="ringan"){
+    applyRingan();
+    toast(state.settings.ringan
+      ?"Mode ringan menyala: animasi dimatikan, splash berikutnya langsung logo + nama."
+      :"Mode ringan dimatikan: animasi kembali seperti semula.");
+  }
+  if(k==="pin")toast(state.settings.pin
+    ?"Simulasi: kunci PIN/biometrik dinyalakan. PIN/biometrik asli ditunda (v1.1); tidak ada PIN yang disimpan di web ini."
+    :"Kunci PIN/biometrik dimatikan (simulasi).");
+}
+function toggleIzin(k){
+  state.izin[k]=!state.izin[k];save();renderAman();
+  if(!state.izin[k])toast("Izin "+IZIN_INFO[k].nama+" ditolak (simulasi): "+IZIN_INFO[k].ditolak);
+}
+function cabutIzin(){
+  state.izin={notifikasi:false,kontak:false,media:false};save();renderAman();
+  toast("Semua izin dicabut (simulasi). Browser tidak bisa mencabut izin sistem HP — di APK itu lewat Pengaturan HP.");
+}
+function salinLaporan(){
+  const isi=$("laporan").value.trim();
+  if(!isi){
+    toast("Laporannya masih kosong — tulis kesalahannya dulu, baru salin.");
+    $("laporan").focus();
+    return;
+  }
+  const teks="Laporan kesalahan Web APEX Clone:\n"+isi+
+    "\nLayar: (Beranda/Koleksi/Buat/Aman/Pilih Jalur/Atur Tampilan/Buat Clone)";
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(teks).then(()=>toast("Laporan tersalin. Tempel dan kirim ke NOMU di chat."),
+      ()=>toast("Gagal menyalin otomatis — salin manual teksnya."));
+  }else toast("Browser ini tidak mendukung salin otomatis — salin manual teksnya.");
+}
+
+/* ---------- Modal ---------- */
+let modalCb=null;
+function showModal(title,body,okText,cb,opts){
+  $("modalTitle").textContent=title;$("modalBody").textContent=body;
+  $("modalOk").textContent=okText;
+  $("modalCancel").textContent=(opts&&opts.cancelText)||"Batal";
+  $("modalExtra").innerHTML=(opts&&opts.extraHTML)||"";
+  modalCb=cb;
+  $("modal").classList.add("on");
+}
+function closeModal(){
+  if(!$("modal").classList.contains("on"))return;
+  $("modal").classList.remove("on");modalCb=null;
+}
+$("modalOk").addEventListener("click",()=>{const cb=modalCb;closeModal();if(cb)cb();});
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
+
+renderBeranda();
+</script>
+</body>
+</html>
