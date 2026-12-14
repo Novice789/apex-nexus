@@ -241,6 +241,7 @@ html[data-theme="dark"] .btn{animation:apexGlowPulse 3s ease-in-out infinite}
 .msg .replybtn,.msg .delbtn{border:1px solid rgba(0,174,239,.35);border-radius:999px;padding:.28rem .75rem;margin:.55rem .35rem 0 0;background:rgba(0,174,239,.08);font-size:.76rem;transition:all .2s ease}
 .msg .replybtn:hover{background:rgba(0,174,239,.22);transform:translateY(-1px)}
 .msg audio{width:260px;height:42px;border-radius:999px}
+.msg .vntranscript{white-space:pre-wrap;overflow-wrap:anywhere;margin:.15rem 0 .35rem}
 .msg img.media{border-radius:18px}
 .msg.taskcard,.msg.donecard,.msg.projectcard,.msg.eventcard{border-radius:28px;padding:1rem 1.05rem}
 html[data-theme="dark"] .msg.taskcard{background:linear-gradient(160deg,rgba(0,174,239,.20),#071522 60%);border:1px solid rgba(53,196,243,.55);box-shadow:0 0 28px rgba(0,174,239,.22)}
@@ -1182,6 +1183,9 @@ function renderMsg(m){
   var div=document.createElement("div");
   div.dataset.mid=m.id; div.dataset.created=m.created_at||"";
   var task=parseTask(m); var proj=parseProject(m); var evt=parseEvent(m);
+  /* Transkrip/keterangan VN ada di body; tampilkan di bubble (bukan data-URI audio,
+     bukan label lama "VN suara" yang tidak membawa isi). */
+  var vnText=(m.kind==="vn"&&m.body&&m.body.indexOf("data:")!==0&&m.body!=="VN suara")?m.body:"";
   var forBro=m.author!=="BRO"&&(m.recipient==="BRO"||(m.reply_quote&&m.reply_quote.indexOf("BRO:")===0));
   div.className="msg"+(m.author===myAuthor()?" me":"")+(forBro?" forbro":"")+(evt?" taskcard eventcard":proj?" taskcard projectcard":task?(m.kind==="selesai"?" taskcard donecard":" taskcard"):"");
   var time=m.created_at?new Date(m.created_at).toLocaleTimeString("id-ID",
@@ -1217,7 +1221,8 @@ function renderMsg(m){
       '<div class="tk-row"><span>Status</span><b>'+esc(task.status||"Antri")+"</b></div>"+
       '<div class="tk-row"><span>Dari</span><b>'+esc(m.author)+"</b></div>"+
       (task.detail?'<div class="tk-detail">'+esc(task.detail)+"</div>":"")
-     :(m.body&&m.kind!=="vn"&&m.kind!=="foto"&&m.body.indexOf("data:")!==0?"<p>"+esc(m.body)+"</p>":""))+'<div class="mediabox"></div>'+
+     :(vnText?'<p class="vntranscript">'+esc(vnText)+"</p>"
+       :(m.body&&m.kind!=="vn"&&m.kind!=="foto"&&m.body.indexOf("data:")!==0?"<p>"+esc(m.body)+"</p>":"")))+'<div class="mediabox"></div>'+
     '<button type="button" class="replybtn" data-reply="'+esc(m.id)+'">Balas</button>'+
     (m.author===myAuthor()?'<button type="button" class="delbtn" data-del="'+esc(m.id)+'">Hapus</button>':"");
   div.querySelector("[data-reply]").addEventListener("click",function(){startReply(m)});
@@ -1374,6 +1379,101 @@ $("photoInput").addEventListener("change",async function(){
   }catch(e){mediaStatus("");alert("Gagal kirim foto: "+e.message)}
 });
 var vnRecorder=null,vnChunks=[],vnStream=null;
+/* Transkrip otomatis VN (Web Speech API, bahasa Indonesia) berjalan sejajar
+   dengan MediaRecorder selama merekam. Hasilnya disertakan di body pesan VN
+   agar perintah suara tetap terbaca sebagai teks oleh kepala yang standby
+   tanpa sesi browser. Ini bantuan, bukan jaminan: API tidak ada di semua
+   browser dan di Chrome umumnya memakai layanan jaringan. Bila tidak ada
+   transkrip, VN tetap terkirim dengan penanda jujur di body-nya. */
+var vnRecognition=null,vnTranscriptFinal="",vnTranscriptInterim="";
+var vnSttShouldRun=false,vnSttEnded=true,vnSttFatal=false,vnSttEmptyRestarts=0;
+var vnSttDoneResolve=null,vnSttRestartTimer=null;
+var VN_NO_TRANSCRIPT="(transkrip otomatis tidak tersedia di browser ini — tulis isinya sebagai teks bila perintah)";
+function vnTranscriptText(){
+  return (vnTranscriptFinal+" "+vnTranscriptInterim).replace(/\s+/g," ").trim()}
+function vnBodyText(draft){
+  var transcript=vnTranscriptText();
+  if(transcript)return (draft?draft+"\n":"")+"Transkrip VN: "+transcript;
+  return (draft?draft+"\n":"VN suara\n")+VN_NO_TRANSCRIPT;
+}
+function startVnTranscription(){
+  vnTranscriptFinal="";vnTranscriptInterim="";
+  vnSttFatal=false;vnSttEmptyRestarts=0;vnRecognition=null;vnSttEnded=true;
+  var Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Ctor)return false;
+  try{
+    var rec=new Ctor();
+    rec.lang="id-ID";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onresult=function(e){
+      vnSttEmptyRestarts=0;
+      var interim="";
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        var text=e.results[i][0]&&e.results[i][0].transcript||"";
+        if(e.results[i].isFinal)vnTranscriptFinal+=(vnTranscriptFinal?" ":"")+text.trim();
+        else interim+=text;
+      }
+      vnTranscriptInterim=interim.trim();
+      if(vnRecorder&&vnRecorder.state==="recording"){
+        var preview=vnTranscriptText();
+        mediaStatus("Merekam VN… ketuk Stop untuk kirim."+
+          (preview?" Transkrip: “"+(preview.length>120?"…"+preview.slice(-120):preview)+"”":""));
+      }
+    };
+    rec.onerror=function(e){
+      /* "aborted"/"no-speech" bukan kegagalan akhir; sisanya dicatat, tapi
+         rekaman VN tidak pernah dibatalkan gara-gara transkrip. */
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"||
+         e.error==="language-not-supported"||e.error==="audio-capture"){
+        vnSttFatal=true;
+        if(vnRecorder&&vnRecorder.state==="recording")
+          mediaStatus("Merekam VN… transkrip otomatis gagal di browser ini, ketuk Stop untuk kirim.");
+      }
+    };
+    rec.onend=function(){
+      vnSttEnded=true;
+      if(vnSttShouldRun&&!vnSttFatal&&vnRecorder&&vnRecorder.state==="recording"){
+        /* Chrome sering mengakhiri sesi saat jeda bicara: simpan hasil
+           sementara lalu mulai lagi, dengan batas agar tidak berputar. */
+        if(vnTranscriptInterim){
+          vnTranscriptFinal+=(vnTranscriptFinal?" ":"")+vnTranscriptInterim;
+          vnTranscriptInterim="";
+        }
+        if(++vnSttEmptyRestarts<=10){
+          vnSttRestartTimer=setTimeout(function(){
+            if(!vnSttShouldRun)return;
+            try{vnSttEnded=false;rec.start()}catch(err){vnSttEnded=true;vnSttFatal=true}
+          },300);
+          return;
+        }
+        vnSttFatal=true;
+      }
+      if(vnSttDoneResolve){var done=vnSttDoneResolve;vnSttDoneResolve=null;done()}
+    };
+    vnRecognition=rec;vnSttShouldRun=true;vnSttEnded=false;
+    rec.start();
+    return true;
+  }catch(e){
+    vnRecognition=null;vnSttShouldRun=false;vnSttEnded=true;vnSttFatal=true;
+    return false;
+  }
+}
+function stopVnTranscription(){
+  /* Tunggu hasil akhir transkrip sebentar setelah Stop; lewat batas waktu,
+     VN tetap dikirim memakai transkrip yang sudah terkumpul. */
+  vnSttShouldRun=false;
+  if(vnSttRestartTimer){clearTimeout(vnSttRestartTimer);vnSttRestartTimer=null}
+  if(!vnRecognition||vnSttEnded)return Promise.resolve();
+  return new Promise(function(resolve){
+    var settled=false;
+    var finish=function(){if(!settled){settled=true;vnSttDoneResolve=null;resolve()}};
+    vnSttDoneResolve=finish;
+    setTimeout(function(){
+      try{if(vnRecognition&&!vnSttEnded)vnRecognition.abort()}catch(e){}
+      finish();
+    },2500);
+    try{vnRecognition.stop()}catch(e){finish()}
+  });
+}
 $("vnBtn").addEventListener("click",async function(){
   if(vnRecorder&&vnRecorder.state==="recording"){vnRecorder.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){alert("Perangkat ini tidak mendukung rekam suara.");return}
@@ -1386,18 +1486,28 @@ $("vnBtn").addEventListener("click",async function(){
     vnRecorder.ondataavailable=function(e){if(e.data.size)vnChunks.push(e.data)};
     vnRecorder.onstop=async function(){
       $("vnBtn").classList.remove("rec");$("vnBtn").textContent="VN";
+      if(vnRecognition&&!vnSttEnded)mediaStatus("Menyiapkan transkrip VN…");
+      await stopVnTranscription();
       if(vnStream)vnStream.getTracks().forEach(function(t){t.stop()});
       var type=(vnRecorder.mimeType||mime||"audio/webm").split(";")[0];
       var blob=new Blob(vnChunks,{type:type});
+      var transcript=vnTranscriptText();
+      var body=vnBodyText($("draft").value.trim());
+      vnRecognition=null;
       if(!blob.size){mediaStatus("");return}
       mediaStatus("Mengirim VN…");
       try{await sendMedia("vn",blob,type,type.indexOf("mp4")>=0?"m4a":type.indexOf("ogg")>=0?"ogg":"webm",
-        $("draft").value.trim()||"VN suara");$("draft").value="";mediaStatus("")}
-      catch(e){mediaStatus("");alert("Gagal kirim VN: "+e.message)}
+        body);$("draft").value="";mediaStatus("")}
+      catch(e){mediaStatus("");
+        /* Jangan hilangkan isi perintah: kembalikan transkrip ke kolom teks. */
+        if(transcript&&!$("draft").value.trim())$("draft").value=transcript;
+        alert("Gagal kirim VN: "+e.message)}
     };
     vnRecorder.start();
+    var sttOn=startVnTranscription();
     $("vnBtn").classList.add("rec");$("vnBtn").textContent="Stop";
-    mediaStatus("Merekam VN… ketuk Stop untuk kirim.");
+    mediaStatus(sttOn?"Merekam VN… transkrip otomatis aktif, ketuk Stop untuk kirim."
+      :"Merekam VN… transkrip otomatis tidak tersedia di browser ini, ketuk Stop untuk kirim.");
   }catch(e){alert("Tidak bisa akses mikrofon: "+e.message)}
 });
 
