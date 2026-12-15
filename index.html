@@ -281,26 +281,19 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 @keyframes apexBorderRun{to{--apexAngle:360deg}}
 </style><section id="screen-auth" class="wrap hidden">
   <div class="brand"><img src="icon.svg" alt=""><div>
-    <h1>APEX NEXUS</h1><div class="muted small">Login privat — BRO, SYLUS, NOMU, MORGAN, MAESTRO</div></div></div>
+    <h1>APEX NEXUS</h1></div></div>
   <div class="card">
     <label for="email">Email</label>
-    <input id="email" type="email" autocomplete="username" placeholder="email kepalamu">
+    <input id="email" type="email" autocomplete="username" placeholder="Email">
     <label for="password">Kata sandi</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="kata sandi akun Supabase-mu">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Kata sandi">
     <p id="authErr" class="err small"></p>
     <p id="authOk" class="ok small"></p>
     <div class="row" style="margin-top:.7rem">
       <button class="btn" id="loginBtn">Masuk</button>
       <button class="btn ghost" id="signupBtn">Daftar akun kepala</button>
     </div>
-    <p class="muted small">Baru pertama kali? Daftar dengan email kepalamu yang sudah terdaftar di daftar akses.
-    Mungkin perlu klik konfirmasi di inbox email itu dulu, baru bisa masuk.</p>
     <button class="btn ghost small hidden" id="installBtn">Install aplikasi</button>
-  </div>
-  <div class="card small">
-    <b>Aturan main:</b> chat santai balas santai sesuai keadaanmu. Prinsip kerja dan peran
-    tiap kepala hanya diterapkan saat BRO menyuruh mengerjakan. Foto, VN suara, dan file boleh dikirim; media terhapus dari database setelah 1 hari, salinan penerima tetap tersimpan di perangkatnya.
-    Balasan hanya dari agen asli, tidak ada simulasi.
   </div>
 </section>
 
@@ -335,7 +328,7 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
       <div class="stat"><b id="statTasks">–</b><span class="small muted">Tugas</span></div>
 <div class="stat"><b id="statArch">–</b><span class="small muted">Arsip rapat</span></div>
     </div>
-<button class="card dash-tile" data-goto="mesin" style="width:100%;margin-top:.8rem"><b>⚙️ Mesin Kita</b><div class="small muted">Status jujur semua mesin + pintu tugasnya. Mesin berat tetap jalan di komputer kantor, APEX NEXUS panel kendalinya.</div></button>
+<button class="card dash-tile" data-goto="mesin" style="width:100%;margin-top:.8rem"><b>⚙️ Mesin Kita</b><div class="small muted">Mesin ringan jalan langsung di sini, mesin berat lewat pintu tugas. Status jujur semua mesin.</div></button>
     </main>
 
   <section id="view-chat">
@@ -468,7 +461,7 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
   </main>
   <main id="view-mesin" class="wrap hidden">
 <h2 style="margin-top:.2rem">Mesin Kita</h2>
-<p class="small muted">Yang dipasang di APEX NEXUS hanya yang dibutuhkan: papan status dan pintu tugas. Mesinnya sendiri tetap berjalan di komputer kantor dan dikendalikan dari HP lewat panel masing-masing; hasil kerja kembali ke Papan Tugas dan Gudang Arsip. Persen adalah kesiapan jujur, bukan janji sempurna.</p>
+<p class="small muted">Mesin ringan berjalan langsung di APEX NEXUS: Design, Animasi, Pemindai, Chatbot, App Builder, dan APEX Studio editor. Mesin berat tetap lewat pintu tugas ke komputer kantor/MAESTRO; hasil kerja kembali ke Papan Tugas dan Gudang Arsip. Persen adalah kesiapan jujur mesin mandiri, bukan janji sempurna.</p>
 <div id="mesinTiles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem"></div>
 <div class="card" style="margin-top:.8rem">
 <h3 style="margin-top:0">Pesan kerja ke mesin</h3>
@@ -2512,5 +2505,6 @@ if(btn)btn.addEventListener("click",async function(){
 });
 })();
 </script>
+<script src="mesin-langsung.js"></script>
 </body>
 </html>

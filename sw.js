@@ -1,7 +1,8 @@
 "use strict";
 /* APEX NEXUS PWA — cache shell saja. Data Supabase/API tidak pernah di-cache. */
-var CACHE = "apex-nexus-shell-v68";
-var SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+var CACHE = "apex-nexus-shell-v69";
+var SHELL = ["./", "index.html", "mesin-langsung.js", "manifest.webmanifest",
+  "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -23,7 +24,7 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(event.request.url);
   /* API / data: selalu jaringan, jangan cache. */
   if (url.hostname.endsWith(".supabase.co") || event.request.method !== "GET") return;
-  /* Shell: cache dulu, jaringan sebagai cadangan, lalu perbarui cache. */
+  /* Shell: jaringan dulu agar update cepat sampai, cache sebagai cadangan. */
   event.respondWith(
     caches.match(event.request).then(function (cached) {
       var network = fetch(event.request).then(function (res) {
@@ -33,7 +34,9 @@ self.addEventListener("fetch", function (event) {
         }
         return res;
       }).catch(function () { return cached; });
-      return network.then(function(res){return res&&res.ok?res:cached}).catch(function(){return cached});
+      return network.then(function (res) {
+        return res && res.ok ? res : cached;
+      }).catch(function () { return cached; });
     })
   );
 });
