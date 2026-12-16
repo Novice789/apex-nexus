@@ -158,6 +158,7 @@ function buildShell() {
 }
 function openPanel(name) {
   var panel = $("mlPanel"); if (!panel) return;
+  if (window.__mlCleanup) { try { window.__mlCleanup(); } catch (e) {} window.__mlCleanup = null; }
   panel.innerHTML = "";
   if (PANELS[name]) PANELS[name](panel);
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -214,8 +215,13 @@ PANELS.design = function (panel) {
     ctx.fillText(sub, 540, 720 + Math.min(lines.length, 3) * 100 + 30);
     ctx.globalAlpha = 1;
   }
+  var drawQueued = false;
+  function drawThrottled() {
+    if (drawQueued) return; drawQueued = true;
+    requestAnimationFrame(function () { drawQueued = false; if (document.body.contains(cv)) draw(); });
+  }
   ["dsTpl", "dsTitle", "dsSub", "dsBg", "dsFg", "dsAc"].forEach(function (id) {
-    $(id).addEventListener("input", draw);
+    $(id).addEventListener("input", drawThrottled);
   });
   $("dsDraw").addEventListener("click", draw);
   $("dsPng").addEventListener("click", function () {
@@ -255,8 +261,11 @@ PANELS.animasi = function (panel) {
     r: 2 + Math.random() * 5, s: .4 + Math.random() * 1.4
   });
   function frame(ts) {
+    if (!document.body.contains(cv)) { raf = null; return; }
     if (!t0) t0 = ts;
-    var t = (ts - t0) / 1000, tpl = $("anTpl").value, text = $("anText").value || "APEX";
+    var tplEl = $("anTpl"), textEl = $("anText");
+    if (!tplEl || !textEl) { raf = null; return; }
+    var t = (ts - t0) / 1000, tpl = tplEl.value, text = textEl.value || "APEX";
     ctx.fillStyle = "#050b1e"; ctx.fillRect(0, 0, 720, 720);
     if (tpl === "Orbit Lingkaran") {
       ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 8;
@@ -307,17 +316,27 @@ PANELS.animasi = function (panel) {
     if (!cv.captureStream || !window.MediaRecorder) {
       say("Browser ini tidak mendukung rekam kanvas.", true); return;
     }
+    if (this.disabled) return;
+    this.disabled = true;
+    var btnRec = this;
     if (!raf) play();
-    var chunks = [], rec = new MediaRecorder(cv.captureStream(30),
-      { mimeType: MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "" });
+    var chunks = [], rec;
+    try {
+      rec = new MediaRecorder(cv.captureStream(30),
+        MediaRecorder.isTypeSupported("video/webm") ? { mimeType: "video/webm" } : undefined);
+    } catch (e) { btnRec.disabled = false; say("Rekam gagal: " + e.message, true); return; }
     rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     rec.onstop = function () {
-      download(new Blob(chunks, { type: "video/webm" }), "animasi-apex.webm");
+      btnRec.disabled = false;
+      download(new Blob(chunks, { type: rec.mimeType || "video/webm" }), "animasi-apex.webm");
       say("WebM 3 detik terunduh.");
     };
     rec.start(); say("Merekam 3 detik…");
     setTimeout(function () { rec.stop(); }, 3000);
   });
+  window.__mlCleanup = function () {
+    if (raf) { cancelAnimationFrame(raf); raf = null; t0 = 0; }
+  };
   $("anCss").addEventListener("click", function () {
     downloadText("/* Preset " + $("anTpl").value + " — APEX NEXUS */\n" +
       ".apex-anim{animation:apexAnim 2.4s ease-in-out infinite alternate}\n" +
@@ -334,7 +353,7 @@ PANELS.pemindai = function (panel) {
     '<p class="small muted">Foto dokumen dari kamera/galeri, lalu OCR Indonesia, Inggris, ' +
     'atau Arab langsung di browser. Mesin OCR diunduh sekali saat tombol OCR pertama ditekan ' +
     '(unduhan pertama bisa besar, terutama Arab). Tulisan tangan bebas tidak andal.</p>' +
-    field("Foto dokumen", '<input id="scFile" type="file" accept="image/*" capture="environment">') +
+    field("Foto dokumen", '<input id="scFile" type="file" accept="image/*">') +
     field("Bahasa OCR", '<select id="scLang"><option value="ind">Indonesia</option>' +
       '<option value="eng">Inggris</option><option value="ara">Arab</option>' +
       '<option value="ind+eng">Indonesia + Inggris</option></select>') +
@@ -496,8 +515,9 @@ function appHtml(name, tpl, color) {
     "<main><input id=\"t\" placeholder=\"Tambah " + label + "…\"> " +
     "<button id=\"add\">Tambah</button><div id=\"list\"></div></main><script>" +
     "var KEY='app-" + label + "';var data=JSON.parse(localStorage.getItem(KEY)||'[]');" +
+    "function esc(s){return String(s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]})}"+
     "function render(){list.innerHTML=data.map(function(x,i){return '<div class=item><span>'+" +
-    "x+'</span><button data-i='+i+'>Hapus</button></div>'}).join('')||'<p>Belum ada " + label + ".</p>';" +
+    "esc(x)+'</span><button data-i='+i+'>Hapus</button></div>'}).join('')||'<p>Belum ada " + label + ".</p>';" +
     "document.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){" +
     "data.splice(+b.dataset.i,1);save()}})}function save(){localStorage.setItem(KEY," +
     "JSON.stringify(data));render()}add.onclick=function(){if(!t.value.trim())return;" +
@@ -524,9 +544,13 @@ PANELS.appbuilder = function (panel) {
     return appHtml($("abName").value.trim() || "Aplikasi Saya",
       $("abTpl").value, $("abColor").value);
   }
-  function preview() { $("abFrame").srcdoc = current(); }
+  function preview() { var f = $("abFrame"); if (f) f.srcdoc = current(); }
+  var prevTimer = null;
+  function previewDebounced() {
+    clearTimeout(prevTimer); prevTimer = setTimeout(preview, 350);
+  }
   ["abTpl", "abName", "abColor"].forEach(function (id) {
-    $(id).addEventListener("input", preview);
+    $(id).addEventListener("input", previewDebounced);
   });
   $("abPrev").addEventListener("click", preview);
   $("abHtml").addEventListener("click", function () {

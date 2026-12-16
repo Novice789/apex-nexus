@@ -260,16 +260,16 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 <body>
 <!-- ===== Animasi masuk varian 02 Gelombang (pilihan BRO 2026-12-16) ===== -->
 <style>
-#apexSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:radial-gradient(560px 380px at 50% 42%,rgba(34,211,238,.16),transparent 65%),radial-gradient(480px 340px at 50% 62%,rgba(139,92,246,.14),transparent 65%),#050B1E;cursor:pointer;transition:opacity .35s ease}
+#apexSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:radial-gradient(420px 300px at 50% 42%,rgba(34,211,238,.14),transparent 65%),#050B1E;cursor:pointer;transition:opacity .3s ease;contain:strict}
 #apexSplash.apexSplashOut{opacity:0;pointer-events:none}
 #apexSplash .apexSplashStage{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
-#apexSplash .apexRing{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(34,211,238,.75);box-shadow:0 0 24px rgba(34,211,238,.35),inset 0 0 24px rgba(34,211,238,.18);opacity:0;animation:apexRingWave 1.8s cubic-bezier(.2,.6,.3,1) both}
-#apexSplash .apexRing.r2{border-color:rgba(139,92,246,.7);box-shadow:0 0 24px rgba(139,92,246,.35),inset 0 0 24px rgba(139,92,246,.16);animation-delay:.28s}
-#apexSplash .apexRing.r3{border-color:rgba(34,211,238,.45);animation-delay:.56s}
-@keyframes apexRingWave{0%{transform:scale(.22);opacity:0}18%{opacity:1}100%{transform:scale(1.55);opacity:0}}
-#apexSplash .apexSplashLogo{width:104px;height:104px;filter:blur(18px);opacity:0;transform:scale(.82);animation:apexLogoIn 1.8s cubic-bezier(.2,.7,.3,1) both}
-@keyframes apexLogoIn{0%{filter:blur(18px);opacity:0;transform:scale(.82)}45%{filter:blur(6px);opacity:.85}72%,100%{filter:blur(0);opacity:1;transform:scale(1)}}
-#apexSplash .apexSplashTitle{color:#fff;font-weight:800;letter-spacing:.32em;text-indent:.32em;font-size:1.05rem;text-shadow:0 0 22px rgba(34,211,238,.75);opacity:0;transform:translateY(8px);animation:apexTitleIn 1.8s ease both}
+#apexSplash .apexRing{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(34,211,238,.7);opacity:0;will-change:transform,opacity;animation:apexRingWave 1.45s cubic-bezier(.2,.6,.3,1) both}
+#apexSplash .apexRing.r2{border-color:rgba(139,92,246,.65);animation-delay:.18s}
+#apexSplash .apexRing.r3{border-color:rgba(34,211,238,.4);animation-delay:.36s}
+@keyframes apexRingWave{0%{transform:scale(.22);opacity:0}18%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+#apexSplash .apexSplashLogo{width:104px;height:104px;opacity:0;transform:scale(.82);will-change:transform,opacity;animation:apexLogoIn 1.45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes apexLogoIn{0%{opacity:0;transform:scale(.82)}45%{opacity:.85}72%,100%{opacity:1;transform:scale(1)}}
+#apexSplash .apexSplashTitle{color:#fff;font-weight:800;letter-spacing:.32em;text-indent:.32em;font-size:1.05rem;opacity:0;transform:translateY(8px);will-change:transform,opacity;animation:apexTitleIn 1.45s ease both}
 @keyframes apexTitleIn{0%,48%{opacity:0;transform:translateY(8px)}78%,100%{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){#apexSplash{display:none!important}}
 </style>
@@ -283,14 +283,19 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
   if(!el) return;
   var reduce=false;
   try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
-  if(reduce){el.remove();return;}
+  /* Sekali per sesi tab: reload karena update service worker atau navigasi
+     internal tidak memutar splash lagi. */
+  var seen=false;
+  try{seen=!!sessionStorage.getItem("apexSplashSeen");
+    sessionStorage.setItem("apexSplashSeen","1");}catch(e){}
+  if(reduce||seen){el.remove();return;}
   var done=false;
   function finish(){
     if(done) return; done=true;
     el.classList.add("apexSplashOut");
-    setTimeout(function(){el.remove();},380);
+    setTimeout(function(){el.remove();},320);
   }
-  var timer=setTimeout(finish,1800);
+  var timer=setTimeout(finish,1600);
   function skip(){clearTimeout(timer);finish();}
   el.addEventListener("pointerdown",skip);
   window.addEventListener("keydown",skip,{once:true});
@@ -1434,7 +1439,7 @@ $("photoInput").addEventListener("change",async function(){
     $("draft").value="";mediaStatus("");
   }catch(e){mediaStatus("");alert("Gagal kirim foto: "+e.message)}
 });
-var vnRecorder=null,vnChunks=[],vnStream=null;
+var vnRecorder=null,vnChunks=[],vnStream=null,vnBusy=false;
 /* Transkrip otomatis VN (Web Speech API, bahasa Indonesia) berjalan sejajar
    dengan MediaRecorder selama merekam. Hasilnya disertakan di body pesan VN
    agar perintah suara tetap terbaca sebagai teks oleh kepala yang standby
@@ -1532,7 +1537,9 @@ function stopVnTranscription(){
 }
 $("vnBtn").addEventListener("click",async function(){
   if(vnRecorder&&vnRecorder.state==="recording"){vnRecorder.stop();return}
+  if(vnBusy) return; /* sedang menyiapkan mic / mengirim: abaikan ketukan ekstra */
   if(!navigator.mediaDevices||!window.MediaRecorder){alert("Perangkat ini tidak mendukung rekam suara.");return}
+  vnBusy=true;
   try{
     vnStream=await navigator.mediaDevices.getUserMedia({audio:true});
     var mime=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].filter(function(m){
@@ -1549,8 +1556,8 @@ $("vnBtn").addEventListener("click",async function(){
       var blob=new Blob(vnChunks,{type:type});
       var transcript=vnTranscriptText();
       var body=vnBodyText($("draft").value.trim());
-      vnRecognition=null;
-      if(!blob.size){mediaStatus("");return}
+      vnRecognition=null;vnRecorder=null;
+      if(!blob.size){mediaStatus("");vnBusy=false;return}
       mediaStatus("Mengirim VN…");
       try{await sendMedia("vn",blob,type,type.indexOf("mp4")>=0?"m4a":type.indexOf("ogg")>=0?"ogg":"webm",
         body);$("draft").value="";mediaStatus("")}
@@ -1558,13 +1565,14 @@ $("vnBtn").addEventListener("click",async function(){
         /* Jangan hilangkan isi perintah: kembalikan transkrip ke kolom teks. */
         if(transcript&&!$("draft").value.trim())$("draft").value=transcript;
         alert("Gagal kirim VN: "+e.message)}
+      vnBusy=false;
     };
     vnRecorder.start();
     var sttOn=startVnTranscription();
     $("vnBtn").classList.add("rec");$("vnBtn").textContent="Stop";
     mediaStatus(sttOn?"Merekam VN… transkrip otomatis aktif, ketuk Stop untuk kirim."
       :"Merekam VN… transkrip otomatis tidak tersedia di browser ini, ketuk Stop untuk kirim.");
-  }catch(e){alert("Tidak bisa akses mikrofon: "+e.message)}
+  }catch(e){vnBusy=false;alert("Tidak bisa akses mikrofon: "+e.message)}
 });
 
 
@@ -2156,7 +2164,9 @@ if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){reg.update()}).catch(function(){});
     var swReloaded=false;
+    var hadController=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(!hadController) return; /* instalasi pertama: tidak perlu reload */
       if(swReloaded) return; swReloaded=true;
       if(sessionStorage.getItem("apexSwReloaded")) return;
       sessionStorage.setItem("apexSwReloaded","1"); location.reload();
@@ -2545,6 +2555,6 @@ if(btn)btn.addEventListener("click",async function(){
 });
 })();
 </script>
-<script src="mesin-langsung.js"></script>
+<script src="mesin-langsung.js" defer></script>
 </body>
 </html>
