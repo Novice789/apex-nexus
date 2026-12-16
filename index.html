@@ -258,6 +258,44 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 </style>
 </head>
 <body>
+<!-- ===== Animasi masuk varian 02 Gelombang (pilihan BRO 2026-12-16) ===== -->
+<style>
+#apexSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:radial-gradient(560px 380px at 50% 42%,rgba(34,211,238,.16),transparent 65%),radial-gradient(480px 340px at 50% 62%,rgba(139,92,246,.14),transparent 65%),#050B1E;cursor:pointer;transition:opacity .35s ease}
+#apexSplash.apexSplashOut{opacity:0;pointer-events:none}
+#apexSplash .apexSplashStage{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
+#apexSplash .apexRing{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(34,211,238,.75);box-shadow:0 0 24px rgba(34,211,238,.35),inset 0 0 24px rgba(34,211,238,.18);opacity:0;animation:apexRingWave 1.8s cubic-bezier(.2,.6,.3,1) both}
+#apexSplash .apexRing.r2{border-color:rgba(139,92,246,.7);box-shadow:0 0 24px rgba(139,92,246,.35),inset 0 0 24px rgba(139,92,246,.16);animation-delay:.28s}
+#apexSplash .apexRing.r3{border-color:rgba(34,211,238,.45);animation-delay:.56s}
+@keyframes apexRingWave{0%{transform:scale(.22);opacity:0}18%{opacity:1}100%{transform:scale(1.55);opacity:0}}
+#apexSplash .apexSplashLogo{width:104px;height:104px;filter:blur(18px);opacity:0;transform:scale(.82);animation:apexLogoIn 1.8s cubic-bezier(.2,.7,.3,1) both}
+@keyframes apexLogoIn{0%{filter:blur(18px);opacity:0;transform:scale(.82)}45%{filter:blur(6px);opacity:.85}72%,100%{filter:blur(0);opacity:1;transform:scale(1)}}
+#apexSplash .apexSplashTitle{color:#fff;font-weight:800;letter-spacing:.32em;text-indent:.32em;font-size:1.05rem;text-shadow:0 0 22px rgba(34,211,238,.75);opacity:0;transform:translateY(8px);animation:apexTitleIn 1.8s ease both}
+@keyframes apexTitleIn{0%,48%{opacity:0;transform:translateY(8px)}78%,100%{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){#apexSplash{display:none!important}}
+</style>
+<div id="apexSplash" role="presentation" aria-hidden="true">
+  <div class="apexSplashStage"><span class="apexRing"></span><span class="apexRing r2"></span><span class="apexRing r3"></span><img class="apexSplashLogo" src="icon.svg" alt=""></div>
+  <div class="apexSplashTitle">APEX NEXUS</div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById("apexSplash");
+  if(!el) return;
+  var reduce=false;
+  try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+  if(reduce){el.remove();return;}
+  var done=false;
+  function finish(){
+    if(done) return; done=true;
+    el.classList.add("apexSplashOut");
+    setTimeout(function(){el.remove();},380);
+  }
+  var timer=setTimeout(finish,1800);
+  function skip(){clearTimeout(timer);finish();}
+  el.addEventListener("pointerdown",skip);
+  window.addEventListener("keydown",skip,{once:true});
+})();
+</script>
 
 
 <!-- ===== Login / daftar ===== -->
