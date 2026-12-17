@@ -1,9 +1,9 @@
 "use strict";
 /* APEX NEXUS PWA — cache shell saja. Data Supabase/API tidak pernah di-cache.
-   v80: semua modul masuk SHELL berpenanda ?v=80 agar modul lama tidak
+   v81: semua modul masuk SHELL berpenanda ?v=81 agar modul lama tidak
    tersaji dari cache HTTP/SW; fetch shell selalu revalidasi jaringan. */
-var CACHE = "apex-nexus-shell-v80";
-var V = "?v=80";
+var CACHE = "apex-nexus-shell-v81";
+var V = "?v=81";
 var SHELL = ["./", "index.html", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png",
   "mesin-langsung.js" + V,

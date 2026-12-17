@@ -9,6 +9,28 @@
 var uidC = 1;
 function uid(p) { return (p || 'e') + Date.now().toString(36) + (uidC++).toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function uuid() { try { if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }); }
+function isUuid(v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '')); }
+/* Warna terbaca di kanvas gelap: warna terlalu gelap diangkat terang, hue dipertahankan. */
+function contrastColor(hex) { var rgb = hexRgb(hex || '#e8ecf4');
+  var lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+  if (lum >= 0.42) return hex;
+  var f = lum < 0.02 ? 0 : 0.42 / Math.max(lum, 0.02);
+  var out = rgb.map(function (v) { return Math.min(1, lum < 0.02 ? 0.85 : v * f + 0.12); });
+  return '#' + out.map(function (v) { return Math.round(v * 255).toString(16).padStart(2, '0'); }).join(''); }
+function zoomFactor(deltaY) { var d = Math.max(-120, Math.min(120, deltaY || 0));
+  return Math.exp(-d * 0.0012); } /* roda: langkah kecil, tidak melompat masuk model */
+/* Pas 3D: jarak kamera dari bola pembatas model + aspek layar (potret sempit ikut dihitung). */
+function fit3d(entities, aspect, pitch) { var bb = bboxOf(entities || []);
+  var solids = (entities || []).filter(function (e) { return e.type === 'solid'; });
+  var maxZ = 0; solids.forEach(function (e) { maxZ = Math.max(maxZ, (e.z || 0) + (e.h || 0)); });
+  var cx = (bb.minx + bb.maxx) / 2, cy = (bb.miny + bb.maxy) / 2, cz = maxZ / 2;
+  var rad = Math.max(1.5, Math.hypot(bb.maxx - bb.minx, bb.maxy - bb.miny, maxZ) / 2);
+  var vfov = 0.84, hfov = 2 * Math.atan(Math.tan(vfov / 2) * Math.max(0.3, aspect || 1));
+  var dist = rad / Math.sin(Math.min(vfov, hfov) / 2) * 1.08;
+  return { tx: cx, ty: cy, tz: cz, dist: Math.max(6, Math.min(220, dist)), radius: rad, bbox: bb }; }
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function lerp(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
 function ang(a, b) { return Math.atan2(b.y - a.y, b.x - a.x); }
@@ -131,6 +153,8 @@ function trimEntity(target, cutters, click) { /* potong bagian target di sisi kl
   var bestI = 0, bestD = 1e18, bestT = 0;
   segs.forEach(function (s, i) { var r = ptSeg(click, s[0], s[1]); if (r.d < bestD) { bestD = r.d; bestI = i; bestT = r.t; } });
   var seg = segs[bestI], cuts = [];
+  /* klik tepat di perpotongan (snap): geser titik acuan sedikit ke sisi klik mentah agar ada ruas yang dibuang */
+  if (click.raw && dist(click, click.raw) > 1e-9) { var rr0 = ptSeg(click.raw, seg[0], seg[1]); bestT = rr0.t; }
   (cutters || []).forEach(function (c) { if (c.id === target.id) return;
     entitySegments(c).forEach(function (s) { var r = lineIntersect(seg[0], seg[1], s[0], s[1]);
       if (r && r.t > 1e-9 && r.t < 1 - 1e-9 && r.u >= -1e-9 && r.u <= 1 + 1e-9) cuts.push(r.t); });
@@ -152,7 +176,7 @@ function trimEntity(target, cutters, click) { /* potong bagian target di sisi kl
   [before, after].forEach(function (pp) { if (pp.length >= 2) { var e = clone(target); e.id = uid();
     if (target.type === 'line' && pp.length === 2) { e.x1 = pp[0][0]; e.y1 = pp[0][1]; e.x2 = pp[1][0]; e.y2 = pp[1][1]; }
     else { e.type = 'polyline'; e.pts = pp; e.closed = false; } out.push(e); } });
-  return out; }
+  return out.length ? out : null; }
 function extendEntity(target, boundaries, click) { if (target.type !== 'line' && target.type !== 'polyline') return null;
   var pts = entityPoints(target); if (pts.length < 2) return null;
   var atStart = dist(click, pts[0]) < dist(click, pts[pts.length - 1]);
@@ -350,7 +374,15 @@ function booleanSubtractBox(a, b) { var A = boxOf(a), B = boxOf(b);
   add(ix1, A.y, A.z, ix2, iy1, A.z2); add(ix1, iy2, A.z, ix2, A.y2, A.z2);
   add(ix1, iy1, A.z, ix2, iy2, iz1); add(ix1, iy1, iz2, ix2, iy2, A.z2);
   return pieces; }
-function booleanUnionBox(a, b) { var g = uid('grp'); var ca = clone(a), cb = clone(b);
+function boxVolume(e) { var b = boxOf(e); return Math.max(0, b.x2 - b.x) * Math.max(0, b.y2 - b.y) * Math.max(0, b.z2 - b.z); }
+function booleanUnionBox(a, b) { var A = boxOf(a), B = boxOf(b);
+  var overlap = A.x <= B.x2 + 1e-9 && B.x <= A.x2 + 1e-9 && A.y <= B.y2 + 1e-9 && B.y <= A.y2 + 1e-9 &&
+    A.z <= B.z2 + 1e-9 && B.z <= A.z2 + 1e-9;
+  if (overlap) { var m = clone(a); m.id = uid(); m.boolOp = 'gabung'; m.name = 'Gabungan';
+    m.x = Math.min(A.x, B.x); m.y = Math.min(A.y, B.y); m.z = Math.min(A.z, B.z);
+    m.w = Math.max(A.x2, B.x2) - m.x; m.d = Math.max(A.y2, B.y2) - m.y; m.h = Math.max(A.z2, B.z2) - m.z;
+    return [m]; }
+  var g = uid('grp'); var ca = clone(a), cb = clone(b);
   ca.group = g; cb.group = g; ca.boolOp = 'gabung'; cb.boolOp = 'gabung'; return [ca, cb]; }
 /* --- Wizard rumah 1 lantai parametrik --- */
 function wizardHouse(p) { p = p || {}; var W = p.width || 8, D = p.depth || 10, H = p.wallH || 3.2, t = 0.15;
@@ -386,10 +418,10 @@ function wizardHouse(p) { p = p || {}; var W = p.width || 8, D = p.depth || 10, 
       x: cx, y: -terD + 0.25, z: 0.12, r: 0.09, h: H - 0.35 }); });
     add({ type: 'solid', shape: 'slab', layer: 'Teras', color: p.roofColor || '#b5533c', x: W * 0.12, y: -terD - 0.2, z: H - 0.25, w: W * 0.76, d: terD + 0.35, h: 0.1 }); }
   /* denah 2D yang bisa dilanjutkan manual */
-  add({ type: 'polyline', layer: 'Denah', color: '#222222', closed: true, pts: [[0, 0], [W, 0], [W, D], [0, D]] });
-  add({ type: 'dim', layer: 'Dimensi', color: '#c0392b', x1: 0, y1: -1.2, x2: W, y2: -1.2 });
-  add({ type: 'dim', layer: 'Dimensi', color: '#c0392b', x1: W + 1.2, y1: 0, x2: W + 1.2, y2: D });
-  add({ type: 'text', layer: 'Teks', color: '#222222', x: W / 2 - 1.6, y: D / 2, text: 'RUMAH 1 LANTAI ' + W + 'x' + D + ' m', size: 0.35 });
+  add({ type: 'polyline', layer: 'Denah', color: '#22d3ee', closed: true, pts: [[0, 0], [W, 0], [W, D], [0, D]] });
+  add({ type: 'dim', layer: 'Dimensi', color: '#ff7a6b', x1: 0, y1: -1.2, x2: W, y2: -1.2 });
+  add({ type: 'dim', layer: 'Dimensi', color: '#ff7a6b', x1: W + 1.2, y1: 0, x2: W + 1.2, y2: D });
+  add({ type: 'text', layer: 'Teks', color: '#f5f7fa', x: W / 2 - 1.6, y: D / 2, text: 'RUMAH 1 LANTAI ' + W + 'x' + D + ' m', size: 0.35 });
   return E; }
 /* --- Foto 4 sisi: deteksi bukaan dari kontras (murni, terima {width,height,data}) --- */
 function detectOpenings(img, opt) { opt = opt || {}; var w = img.width, h = img.height, data = img.data;
@@ -439,8 +471,8 @@ function fotoToModel(p) { p = p || {}; var W = p.width || 8, H = p.wallH || 3.2;
   wall('Dinding kanan (foto)', W, 0, W, D, D, 'kanan');
   add({ type: 'solid', shape: 'roof', layer: 'Atap', color: p.roofColor || '#b5533c', gableColor: col,
     x: 0, y: 0, w: W, d: D, z: H, h: p.roofH || 1.8, roofType: p.roofType || 'pelana', overhang: 0.5 });
-  add({ type: 'polyline', layer: 'Denah', color: '#222222', closed: true, pts: [[0, 0], [W, 0], [W, D], [0, D]] });
-  add({ type: 'text', layer: 'Teks', color: '#222222', x: 0.3, y: D + 0.6, text: 'HASIL FOTO 4 SISI ' + W + 'x' + D.toFixed(1) + ' m', size: 0.35 });
+  add({ type: 'polyline', layer: 'Denah', color: '#22d3ee', closed: true, pts: [[0, 0], [W, 0], [W, D], [0, D]] });
+  add({ type: 'text', layer: 'Teks', color: '#f5f7fa', x: 0.3, y: D + 0.6, text: 'HASIL FOTO 4 SISI ' + W + 'x' + D.toFixed(1) + ' m', size: 0.35 });
   return E; }
 /* --- ekspor / impor --- */
 function fnum(n) { return (Math.round(n * 10000) / 10000).toString(); }
@@ -486,7 +518,7 @@ function importDXF(text) { var lines = String(text).split(/\r?\n/), pairs = [], 
       size: +g[40] || 0.3, text: g[1] || '' };
     else if (cur.type === 'LWPOLYLINE') e = { type: 'polyline', pts: cur.pts, closed: (parseInt(g[70], 10) & 1) === 1 };
     else if (cur.type === 'INSERT') e = { type: 'block', name: g[2] || 'block', x: +g[10] || 0, y: +g[20] || 0, scale: +g[41] || 1, rot: +g[50] || 0 };
-    if (e) { e.id = uid(); e.layer = g[8] || '0'; e.color = '#222222'; entities.push(e); }
+    if (e) { e.id = uid(); e.layer = g[8] || '0'; e.color = '#e8ecf4'; entities.push(e); }
     cur = null; }
   pairs.forEach(function (pr) { var code = pr[0], val = pr[1];
     if (code === '0') { flush();
@@ -576,6 +608,52 @@ function exportIFC(project) { var id = 1, L = [];
   if (contained.length) E('IFCRELCONTAINEDINSPATIALSTRUCTURE($,$,$,$,(' +
     contained.map(function (c) { return '#' + c; }).join(',') + '),#' + storey + ')');
   L.push('ENDSEC;', 'END-ISO-10303-21;'); return L.join('\n') + '\n'; }
+function exportSTL(project) { var faces = meshFromEntities(project.entities || []), L = ['solid apex-cad'];
+  faces.forEach(function (f) { for (var i = 1; i + 1 < f.pts.length; i++) {
+    var a = f.pts[0], b = f.pts[i], c = f.pts[i + 1];
+    var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    var ln = Math.hypot(n[0], n[1], n[2]) || 1;
+    L.push(' facet normal ' + n.map(function (x) { return (x / ln).toFixed(6); }).join(' '), '  outer loop');
+    [a, b, c].forEach(function (p) { L.push('   vertex ' + p.map(function (x) { return (+x).toFixed(6); }).join(' ')); });
+    L.push('  endloop', ' endfacet'); } });
+  L.push('endsolid apex-cad'); return L.join('\n') + '\n'; }
+function exportGLB(project) { var faces = meshFromEntities(project.entities || []);
+  var pos = [], col = [], idx = [], vi = 0, mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  faces.forEach(function (f) { var rgb = hexRgb(f.color);
+    for (var i = 1; i + 1 < f.pts.length; i++) [f.pts[0], f.pts[i], f.pts[i + 1]].forEach(function (p) {
+      pos.push(p[0], p[2], -p[1]); col.push(rgb[0], rgb[1], rgb[2]);
+      for (var k = 0; k < 3; k++) { var vv = [p[0], p[2], -p[1]][k];
+        mn[k] = Math.min(mn[k], vv); mx[k] = Math.max(mx[k], vv); }
+      idx.push(vi++); }); });
+  if (!vi) { pos = [0, 0, 0, 1, 0, 0, 0, 1, 0]; col = [1, 1, 1, 1, 1, 1, 1, 1, 1]; idx = [0, 1, 2]; vi = 3; mn = [0, 0, 0]; mx = [1, 1, 0]; }
+  var binLen = pos.length * 4 + col.length * 4 + idx.length * 4;
+  var bin = new ArrayBuffer(binLen), dv = new DataView(bin), off = 0;
+  pos.forEach(function (v) { dv.setFloat32(off, v, true); off += 4; });
+  var colOff = off; col.forEach(function (v) { dv.setFloat32(off, v, true); off += 4; });
+  var idxOff = off; idx.forEach(function (v) { dv.setUint32(off, v, true); off += 4; });
+  var gltf = { asset: { version: '2.0', generator: 'APEX CAD' }, scene: 0, scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0, name: project.name || 'APEX CAD' }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0, COLOR_0: 1 }, indices: 2, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9 },
+      doubleSided: true }],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: vi, type: 'VEC3', min: mn, max: mx },
+      { bufferView: 1, componentType: 5126, count: vi, type: 'VEC3' },
+      { bufferView: 2, componentType: 5125, count: idx.length, type: 'SCALAR' }],
+    bufferViews: [
+      { buffer: 0, byteOffset: 0, byteLength: pos.length * 4 },
+      { buffer: 0, byteOffset: colOff, byteLength: col.length * 4 },
+      { buffer: 0, byteOffset: idxOff, byteLength: idx.length * 4 }],
+    buffers: [{ byteLength: binLen }] };
+  var json = JSON.stringify(gltf); while (json.length % 4) json += ' ';
+  var total = 12 + 8 + json.length + 8 + binLen;
+  var out = new ArrayBuffer(total), od = new DataView(out), u8 = new Uint8Array(out);
+  od.setUint32(0, 0x46546C67, true); od.setUint32(4, 2, true); od.setUint32(8, total, true);
+  od.setUint32(12, json.length, true); od.setUint32(16, 0x4E4F534A, true);
+  for (var i = 0; i < json.length; i++) u8[20 + i] = json.charCodeAt(i);
+  var bo = 20 + json.length; od.setUint32(bo, binLen, true); od.setUint32(bo + 4, 0x004E4942, true);
+  u8.set(new Uint8Array(bin), bo + 8); return out; }
 function exportPDF(project) { /* PDF 1 halaman berisi gambar vektor denah */
   var E = (project.entities || []).filter(function (e) { return e.type !== 'solid'; });
   var bb = bboxOf(E.length ? E : project.entities), pad = 1;
@@ -634,13 +712,13 @@ function expandBlock(e, blocks) { var def = (blocks && blocks[e.name]) || BUILTI
     .map(function (c, i) { if (c.type === 'arc') { c.r *= sc; c.a1 += rot; c.a2 += rot; }
       if (c.type === 'circle') c.r *= sc; if (c.type === 'text') c.size = (c.size || 0.3) * sc; void i; return c; }); }
 function defaultLayers() { return [
-  { name: '0', color: '#222222', visible: true, locked: false },
-  { name: 'Denah', color: '#222222', visible: true, locked: false },
-  { name: 'Dinding', color: '#8a5a33', visible: true, locked: false },
+  { name: '0', color: '#e8ecf4', visible: true, locked: false },
+  { name: 'Denah', color: '#22d3ee', visible: true, locked: false },
+  { name: 'Dinding', color: '#e0a458', visible: true, locked: false },
   { name: 'Atap', color: '#b5533c', visible: true, locked: false },
-  { name: 'Dimensi', color: '#c0392b', visible: true, locked: false },
-  { name: 'Teks', color: '#222222', visible: true, locked: false }]; }
-function newProject(name) { return { id: uid('prj'), name: name || 'Proyek baru', version: 1, baseVersion: 0,
+  { name: 'Dimensi', color: '#ff7a6b', visible: true, locked: false },
+  { name: 'Teks', color: '#f5f7fa', visible: true, locked: false }]; }
+function newProject(name) { return { id: uuid(), name: name || 'Proyek baru', version: 1, baseVersion: 0,
   updatedAt: new Date().toISOString(), deletedAt: null, layers: defaultLayers(), entities: [], blocks: {} }; }
 var ALIASES = { L: 'line', LINE: 'line', GARIS: 'line', PL: 'polyline', POLYLINE: 'polyline', C: 'circle', CIRCLE: 'circle',
   LINGKARAN: 'circle', A: 'arc', ARC: 'arc', BUSUR: 'arc', SPL: 'spline', SPLINE: 'spline', REC: 'rect', RECT: 'rect',
@@ -660,6 +738,8 @@ var Core = { uid: uid, clone: clone, dist: dist, lineIntersect: lineIntersect, s
   booleanSubtractBox: booleanSubtractBox, booleanUnionBox: booleanUnionBox, wizardHouse: wizardHouse,
   detectOpenings: detectOpenings, openingsToWall: openingsToWall, fotoToModel: fotoToModel,
   exportDXF: exportDXF, importDXF: importDXF, exportSVG: exportSVG, exportIFC: exportIFC, exportPDF: exportPDF,
+  exportSTL: exportSTL, exportGLB: exportGLB, contrastColor: contrastColor, fit3d: fit3d, zoomFactor: zoomFactor,
+  uuid: uuid, isUuid: isUuid, boxVolume: boxVolume,
   BUILTIN_BLOCKS: BUILTIN_BLOCKS, expandBlock: expandBlock, defaultLayers: defaultLayers, newProject: newProject,
   ALIASES: ALIASES };
 if (typeof module !== 'undefined' && module.exports) module.exports = Core;
@@ -681,6 +761,8 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad .row{display:flex;gap:4px;align-items:center;margin:3px 0}.acad .row>*{flex:1}.acad .row>button{flex:0 0 auto}' +
 '.acad .lyr{display:flex;gap:3px;align-items:center;padding:2px 0}.acad .lyr b{flex:1;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
 '.acad .lyr.act b{color:#22d3ee}.acad .cmd{display:flex;gap:6px;padding:6px 8px;background:#141a26;border-top:1px solid #2b3446;align-items:center}' +
+'.acad .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:12;background:rgba(10,16,26,.94);border:1px solid #22d3ee;color:#e8f6fb;border-radius:10px;padding:7px 12px;font-size:12px;max-width:92%;text-align:center;pointer-events:none;opacity:0;transition:opacity .18s}' +
+'.acad .toast.show{opacity:1}' +
 '.acad .cmd input{flex:1}.acad .st{font-size:11px;color:#9fb2cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}' +
 '.acad .ovl{position:absolute;inset:0;background:rgba(8,11,17,.92);z-index:5;overflow:auto;padding:14px}.acad .card{max-width:760px;margin:0 auto;background:#161e2d;border:1px solid #2b3446;border-radius:14px;padding:16px}' +
 '.acad .card h3{margin:0 0 10px}.acad .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
@@ -691,7 +773,8 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad.full .tabs{display:flex;gap:4px}.acad.full .tabs button{flex:1;padding:5px 2px}' +
 '.acad.full .grp{display:none;border-right:0;padding-right:0}.acad.full .grp.act{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}' +
 '.acad.full .grp>span{display:none}.acad.full .grp.tog{display:flex;overflow-x:auto;scrollbar-width:none}' +
-'.acad.full .grp.tog button{white-space:nowrap}' +
+'.acad.full .grp.tog button{white-space:nowrap;flex:0 0 auto}' +
+'.acad .grp.tog{overflow-x:auto;scrollbar-width:none}.acad .grp.tog button{flex:0 0 auto;white-space:nowrap}' +
 '.acad.full .main{position:absolute;inset:0}' +
 '.acad.full .bar{position:absolute;top:0;left:0;right:0;z-index:8;background:rgba(20,26,38,.88);backdrop-filter:blur(6px)}' +
 '.acad.full .cmd{position:absolute;left:0;right:0;bottom:0;z-index:8;background:rgba(20,26,38,.88);backdrop-filter:blur(6px)}' +
@@ -709,7 +792,7 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad .grp.act::-webkit-scrollbar{display:none}.acad .grp>span{display:none}' +
 '.acad .tool{min-width:42px;flex:0 0 auto;padding:3px 2px}.acad .tool svg{width:18px;height:18px}.acad .tool i{font-size:8px}' +
 '.acad .grp.tog{display:flex;overflow-x:auto;scrollbar-width:none}.acad .grp.tog button{flex:1;padding:4px 6px;font-size:11px;white-space:nowrap}' +
-'.acad .ttl{display:none}.acad .st{display:none}' +
+'.acad .ttl{display:none}.acad .st{display:none}.acad .toast{bottom:50px}' +
 '.acad .cmd{padding:5px 6px}.acad .cmd input{font-size:12px;padding:6px}' +
 '.acad .side{display:none}.acad .side.open{display:block;position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;max-height:55%;z-index:6;border-left:0;border-top:1px solid #2b3446;border-radius:16px 16px 0 0}' +
 '.acad .ovl{top:auto;max-height:64%;padding:8px;border-radius:16px 16px 0 0;background:rgba(8,11,17,.96)}' +
@@ -775,9 +858,13 @@ function mount(el, opts) { opts = opts || {};
   var statusEl = h('div', 'st', '');
   cmdBar.appendChild(cmdIn); cmdBar.appendChild(statusEl);
   root.appendChild(bar); root.appendChild(main); root.appendChild(cmdBar);
-  function status(msg) { statusEl.textContent = msg; statusEl.title = msg; }
+  var toast = h('div', 'toast', ''); toast.setAttribute('role', 'status'); root.appendChild(toast);
+  var toastTimer = null;
+  function status(msg) { statusEl.textContent = msg; statusEl.title = msg;
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3400); }
   function P() { return S.project; }
-  function layerOf(name) { return P().layers.find(function (l) { return l.name === name; }) || { visible: true, locked: false, color: '#222' }; }
+  function layerOf(name) { return P().layers.find(function (l) { return l.name === name; }) || { visible: true, locked: false, color: '#e8ecf4' }; }
   function visibleEntities() { return P().entities.filter(function (e) { return layerOf(e.layer).visible !== false; }); }
   function selected() { return P().entities.filter(function (e) { return S.sel[e.id]; }); }
   function snapshot() { S.undoStack.push(JSON.stringify({ e: P().entities, l: P().layers, b: P().blocks }));
@@ -789,7 +876,7 @@ function mount(el, opts) { opts = opts || {};
   function redo() { if (!S.redoStack.length) return status('Tidak ada yang bisa diulang.');
     S.undoStack.push(JSON.stringify({ e: P().entities, l: P().layers, b: P().blocks })); restore(S.redoStack.pop()); status('Ulangi.'); }
   function addEntity(e) { e.id = e.id || uid(); e.layer = e.layer || S.activeLayer;
-    if (!e.color) e.color = layerOf(e.layer).color || '#222222'; P().entities.push(e); return e; }
+    if (!e.color) e.color = layerOf(e.layer).color || '#e8ecf4'; P().entities.push(e); return e; }
   function commit(msg) { P().updatedAt = new Date().toISOString(); draw(); renderSide(); if (msg) status(msg); autosave(); }
   /* ---------- pita alat ---------- */
   var toolBtns = {};
@@ -915,14 +1002,14 @@ function mount(el, opts) { opts = opts || {};
     S.view.cx = (bb.minx + bb.maxx) / 2; S.view.cy = (bb.miny + bb.maxy) / 2;
     var r = stage.getBoundingClientRect();
     S.view.scale = Math.max(4, Math.min(r.width / Math.max(2, bb.maxx - bb.minx + 2), r.height / Math.max(2, bb.maxy - bb.miny + 2)));
-    S.cam.tx = S.view.cx; S.cam.ty = S.view.cy;
-    S.cam.dist = Math.max(10, Math.max(bb.maxx - bb.minx, bb.maxy - bb.miny) * 1.6); draw(); }
+    var fit = fit3d(P().entities, r.width / Math.max(1, r.height), S.cam.pitch);
+    S.cam.tx = fit.tx; S.cam.ty = fit.ty; S.cam.tz = fit.tz; S.cam.dist = fit.dist; draw(); }
   /* ---------- gambar 2D ---------- */
   function w2s(p) { var r = cv.getBoundingClientRect();
     return { x: r.width / 2 + (p.x - S.view.cx) * S.view.scale, y: r.height / 2 - (p.y - S.view.cy) * S.view.scale }; }
   function s2w(px, py) { var r = cv.getBoundingClientRect();
     return { x: S.view.cx + (px - r.width / 2) / S.view.scale, y: S.view.cy - (py - r.height / 2) / S.view.scale }; }
-  function drawEntity(ctx, e, ghost) { var col = ghost ? '#22d3ee' : (S.sel[e.id] ? '#ffb020' : (e.color || '#e8ecf4'));
+  function drawEntity(ctx, e, ghost) { var col = ghost ? '#22d3ee' : (S.sel[e.id] ? '#ffb020' : contrastColor(e.color || layerOf(e.layer).color || '#e8ecf4'));
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = S.sel[e.id] ? 2.4 : 1.6;
     function line(a, b) { var A = w2s(a), B = w2s(b); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); }
     function path(pts, closed) { if (!pts.length) return; ctx.beginPath();
@@ -960,7 +1047,7 @@ function mount(el, opts) { opts = opts || {};
       else { var bb = bboxOf([e]); path([[bb.minx, bb.miny], [bb.maxx, bb.miny], [bb.maxx, bb.maxy], [bb.minx, bb.maxy]], true); }
       ctx.restore(); } }
   function draw() { if (S.destroyed) return; if (S.mode === '3d') return draw3d();
-    var ctx = cv.getContext('2d'), r = cv.getBoundingClientRect(); if (!r.width) return;
+    var ctx = cv.getContext('2d'), r = cv.getBoundingClientRect(); if (!ctx || !r.width) return;
     ctx.fillStyle = '#0d1119'; ctx.fillRect(0, 0, r.width, r.height);
     if (S.grid) { var step = S.view.scale > 90 ? 0.5 : 1, tl = s2w(0, 0), br = s2w(r.width, r.height);
       ctx.strokeStyle = '#1b2334'; ctx.lineWidth = 1; ctx.beginPath();
@@ -1060,7 +1147,7 @@ function mount(el, opts) { opts = opts || {};
       if (k) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, getTex(k));
         gl.uniform1i(gl.getUniformLocation(glProg, 't'), 0); }
       gl.drawArrays(gl.TRIANGLES, 0, pos.length / 3); }); }
-  function draw3dCanvas(all, r) { var ctx = cv3.getContext('2d');
+  function draw3dCanvas(all, r) { var ctx = cv3.getContext('2d'); if (!ctx) return;
     ctx.fillStyle = '#7aa3c4'; ctx.fillRect(0, 0, r.width, r.height);
     var cam = mvp(), f = (r.height / 2) / Math.tan(0.42);
     function proj(p) { var v = [p[0] - cam.eye[0], p[1] - cam.eye[1], p[2] - cam.eye[2]];
@@ -1083,9 +1170,18 @@ function mount(el, opts) { opts = opts || {};
     if (useSnap && S.snap) { var sn = snapPoint(w, visibleEntities(), { tol: 14 / S.view.scale, grid: S.grid, gridSize: 0.5 });
       S.snapMark = sn.kind ? sn : null; return { x: sn.x, y: sn.y }; }
     S.snapMark = null; return w; }
-  function pick(w) { var tol = 12 / S.view.scale, list = visibleEntities();
-    for (var i = list.length - 1; i >= 0; i--) { var e = list[i];
-      if (layerOf(e.layer).locked) continue; if (hitEntity(e, w, tol)) return e; } return null; }
+  function pickDist(e, w) { if (e.type === 'circle') return Math.abs(dist(w, { x: e.cx, y: e.cy }) - e.r);
+    var segs = entitySegments(e), best = 1e18;
+    segs.forEach(function (s) { best = Math.min(best, ptSeg(w, s[0], s[1]).d); });
+    if (best < 1e17) return best;
+    if (e.type === 'solid' && !e.pts) { var bb = bboxOf([e]);
+      return (w.x >= bb.minx && w.x <= bb.maxx && w.y >= bb.miny && w.y <= bb.maxy) ? 0 : 1e18; }
+    return dist(w, entityPoints(e)[0] || w); }
+  function pick(w, types) { var tol = 18 / S.view.scale, list = visibleEntities(), best = null, bestD = 1e18;
+    list.forEach(function (e) { if (layerOf(e.layer).locked) return;
+      if (types && types.indexOf(e.type) < 0) return;
+      var d = pickDist(e, w); if (d <= tol && d < bestD) { bestD = d; best = e; } });
+    return best; }
   function needSelection() { if (!selected().length) { status('Pilih objek dulu (alat Pilih), lalu ulangi perintah.'); return false; } return true; }
   function finishPoints() { var t = S.tool, pts = S.pts; if (!pts.length) return;
     snapshot();
@@ -1133,14 +1229,14 @@ function mount(el, opts) { opts = opts || {};
     if (t === 'insert') { if (!S.insertName) return status('Pilih block di panel kanan dulu.');
       snapshot(); addEntity({ type: 'block', name: S.insertName, x: w.x, y: w.y, scale: 1, rot: 0 });
       commit('Block ' + S.insertName + ' disisipkan.'); return; }
-    if (t === 'trim') { var th = pick(w); if (!th) return status('Klik tepat pada garis yang mau dipotong.');
+    if (t === 'trim') { var th = pick(w, ['line', 'polyline', 'arc', 'spline']); if (!th) return status('Klik tepat pada garis yang mau dipotong.');
       var res = trimEntity(th, visibleEntities(), w);
-      if (!res) return status('Tidak ada perpotongan pemotong di situ. Gambar garis pemotong dulu.');
+      if (!res) return status('Trim: tidak ada perpotongan pemotong pada ruas itu. Klik ruas di antara dua perpotongan.');
       snapshot(); P().entities = P().entities.filter(function (x) { return x.id !== th.id; }).concat(res);
       commit('Trim selesai (' + res.length + ' sisa).'); return; }
-    if (t === 'extend') { var eh = pick(w); if (!eh) return status('Klik ujung garis yang mau dipanjangkan.');
+    if (t === 'extend') { var eh = pick(w, ['line', 'polyline']); if (!eh) return status('Klik ujung garis yang mau dipanjangkan.');
       var ex = extendEntity(eh, visibleEntities(), w);
-      if (!ex) return status('Tidak ada batas di arah ujung itu.');
+      if (!ex) return status('Extend: tidak ada batas di arah ujung itu. Klik ujung yang menghadap garis batas.');
       snapshot(); P().entities = P().entities.map(function (x) { return x.id === eh.id ? ex : x; });
       commit('Extend selesai.'); return; }
     if (t === 'offset') { if (S.pending && S.pending.kind === 'offset') {
@@ -1186,18 +1282,20 @@ function mount(el, opts) { opts = opts || {};
     var px = evPos(e);
     if (S.mode === '3d') { drag = { kind: 'orbit', x: px.x, y: px.y, yaw: S.cam.yaw, pitch: S.cam.pitch }; return; }
     if (e.button === 1 || e.button === 2 || S.tool === 'pan') { drag = { kind: 'pan', x: px.x, y: px.y, cx: S.view.cx, cy: S.view.cy }; return; }
-    var w = worldAt(e, true);
+    var editTools = ['trim', 'extend', 'offset', 'fillet', 'chamfer', 'erase'];
+    var w = editTools.indexOf(S.tool) >= 0 ? worldAt(e, false) : worldAt(e, true);
+    w.raw = s2w(evPos(e).x, evPos(e).y);
     /* grip seret */
     var tol = 12 / S.view.scale, gripHit = null;
     selected().forEach(function (en) { gripsOf(en).forEach(function (g) { if (dist(w, g) <= tol) gripHit = { e: en, g: g }; }); });
-    if (gripHit && S.tool === 'select') { snapshot(); drag = { kind: 'grip', id: gripHit.e.id, g: gripHit.g }; return; }
+    if (gripHit && S.tool === 'select') { drag = { kind: 'grip', id: gripHit.e.id, g: gripHit.g, snapped: false }; return; }
     if (S.tool === 'select') { drag = { kind: 'maybeBox', x0: px.x, y0: px.y, w: w, shift: e.shiftKey }; return; }
     toolClick(w, e); }
   function onMove(e) { if (pointers[e.pointerId]) pointers[e.pointerId] = evPos(e);
     var px = evPos(e);
     if (drag && drag.kind === 'pinch' && Object.keys(pointers).length >= 2) { var ps = Object.values(pointers);
       var d = dist(ps[0], ps[1]) || 1;
-      if (S.mode === '3d') S.cam.dist = Math.max(3, Math.min(200, drag.dist0 * drag.d0 / d));
+      if (S.mode === '3d') S.cam.dist = Math.max(6, Math.min(220, drag.dist0 * drag.d0 / d));
       else S.view.scale = Math.max(2, Math.min(600, drag.scale0 * d / drag.d0));
       draw(); return; }
     if (S.mode === '3d') { if (drag && drag.kind === 'orbit') {
@@ -1207,7 +1305,8 @@ function mount(el, opts) { opts = opts || {};
     if (drag && drag.kind === 'pan') { S.view.cx = drag.cx - (px.x - drag.x) / S.view.scale;
       S.view.cy = drag.cy + (px.y - drag.y) / S.view.scale; }
     else if (drag && drag.kind === 'grip') { var en = P().entities.find(function (x) { return x.id === drag.id; });
-      if (en) Object.assign(en, setGrip(en, drag.g, S.hover)); }
+      if (en && dist(S.hover, drag.g) > 1e-9) { if (!drag.snapped) { snapshot(); drag.snapped = true; }
+        Object.assign(en, setGrip(en, drag.g, S.hover)); } }
     else if (drag && drag.kind === 'maybeBox') { S.boxSel = { x0: drag.x0, y0: drag.y0, x1: px.x, y1: px.y }; }
     draw(); }
   function onUp(e) { delete pointers[e.pointerId];
@@ -1223,16 +1322,16 @@ function mount(el, opts) { opts = opts || {};
         status(selected().length + ' objek terpilih.'); renderSide();
       } else toolClick(drag.w, e);
       S.boxSel = null; }
-    if (drag && drag.kind === 'grip') commit('Grip digeser.');
+    if (drag && drag.kind === 'grip' && drag.snapped) commit('Grip digeser.');
     drag = null; draw(); }
   [cv, cv3].forEach(function (c) { c.addEventListener('pointerdown', onDown);
     c.addEventListener('pointermove', onMove); c.addEventListener('pointerup', onUp);
     c.addEventListener('pointercancel', onUp);
     c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     c.addEventListener('wheel', function (e) { e.preventDefault();
-      if (S.mode === '3d') S.cam.dist = Math.max(3, Math.min(200, S.cam.dist * (e.deltaY > 0 ? 1.12 : 0.89)));
+      if (S.mode === '3d') S.cam.dist = Math.max(6, Math.min(220, S.cam.dist / zoomFactor(e.deltaY)));
       else { var before = s2w(evPos(e).x, evPos(e).y);
-        S.view.scale = Math.max(2, Math.min(600, S.view.scale * (e.deltaY > 0 ? 0.89 : 1.12)));
+        S.view.scale = Math.max(2, Math.min(600, S.view.scale * zoomFactor(e.deltaY)));
         var after = s2w(evPos(e).x, evPos(e).y);
         S.view.cx += before.x - after.x; S.view.cy += before.y - after.y; }
       draw(); }, { passive: false });
@@ -1249,10 +1348,12 @@ function mount(el, opts) { opts = opts || {};
     snapshot();
     if (kind === 'gabung') { var g = booleanUnionBox(sel[0], sel[1]);
       P().entities = P().entities.filter(function (x) { return x.id !== sel[0].id && x.id !== sel[1].id; }).concat(g);
-      commit('Boolean gabung selesai (kelompok balok).'); }
+      commit(g.length === 1 ? 'Gabung: 2 solid jadi 1 (volume ' + boxVolume(g[0]).toFixed(2) + ' m³).'
+        : 'Gabung: 2 solid tidak bersentuhan, jadi 1 kelompok (2 solid).'); }
     else { var pieces = booleanSubtractBox(sel[0], sel[1]);
       P().entities = P().entities.filter(function (x) { return x.id !== sel[0].id && x.id !== sel[1].id; }).concat(pieces);
-      commit('Boolean kurang selesai: sisa ' + pieces.length + ' balok.'); }
+      commit('Kurang: sisa ' + pieces.length + ' balok (volume ' +
+        pieces.reduce(function (s2, x) { return s2 + boxVolume(x); }, 0).toFixed(2) + ' m³).'); }
     S.sel = {}; draw(); renderSide(); }
   /* ---------- panel kanan: properti, layer, block, array, tugas kantor ---------- */
   function renderSide() { if (S.destroyed) return; side.innerHTML = '';
@@ -1344,11 +1445,24 @@ function mount(el, opts) { opts = opts || {};
           status('Tugas kantor terkirim: ' + j); }
         else status('Pintu tugas kantor belum tersambung. ' + j + ' tidak diklaim jalan di browser.'); };
       side.appendChild(b); }); }
+  function openHelp() { overlay(function (card, close) {
+    card.appendChild(h('h3', '', 'Bantuan perintah APEX CAD'));
+    var rows = [['L', 'Garis'], ['PL', 'Polyline (Enter selesai, C tutup)'], ['C', 'Lingkaran'], ['A', 'Busur'],
+      ['SPL', 'Spline'], ['REC', 'Persegi'], ['H', 'Hatch'], ['T', 'Teks'], ['DI', 'Dimensi'],
+      ['M', 'Pindah'], ['CO', 'Salin'], ['RO', 'Putar (ketik sudut)'], ['MI', 'Cermin'], ['O', 'Offset (ketik jarak)'],
+      ['TR', 'Trim: klik ruas yang dibuang'], ['EX', 'Extend: klik ujung yang dipanjangkan'],
+      ['F', 'Fillet'], ['CHA', 'Chamfer'], ['AR', 'Array'], ['E', 'Hapus'], ['B', 'Block'], ['I', 'Sisip block'],
+      ['U / Ctrl+Z', 'Urungkan'], ['REDO / Ctrl+Y', 'Ulangi'], ['Z', 'Pas tampilan'], ['3D / 2D', 'Ganti tampilan'],
+      ['x,y', 'Koordinat titik'], ['angka', 'Jarak / sudut / offset saat alat aktif'], ['Esc', 'Berhenti / Pilih']];
+    var grid = h('div', 'grid');
+    rows.forEach(function (r) { grid.appendChild(h('div', '', '<b>' + r[0] + '</b> — ' + r[1])); });
+    card.appendChild(grid);
+    var ok = h('button', 'big', 'Tutup bantuan'); ok.style.marginTop = '12px'; ok.onclick = close;
+    card.appendChild(ok); }); }
   /* ---------- baris perintah ---------- */
   function runCommand(raw) { var s = String(raw || '').trim(); if (!s) { finishPoints(); return; }
     var up = s.toUpperCase();
-    if (up === 'BANTUAN' || up === 'HELP' || up === '?') {
-      status('Alias: L garis · PL polyline · C lingkaran · REC persegi · M pindah · CO salin · RO putar · MI cermin · O offset · TR trim · EX extend · F fillet · CHA chamfer · AR array · DI dimensi · E hapus · Z pas · 3D/2D tampilan. Ketik koordinat x,y atau angka jarak/sudut saat alat aktif. Enter = selesai polyline.'); return; }
+    if (up === 'BANTUAN' || up === 'HELP' || up === '?') { openHelp(); return; }
     var coord = s.match(/^(-?[\d.]+)\s*,\s*(-?[\d.]+)$/);
     if (coord) { toolClick({ x: parseFloat(coord[1]), y: parseFloat(coord[2]) }, {}); return; }
     var num = parseFloat(s.replace(',', '.'));
@@ -1387,7 +1501,9 @@ function mount(el, opts) { opts = opts || {};
   function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveProject(false); }, 900); }
   function projectRecord() { return { id: P().id, name: P().name, version: P().version, baseVersion: P().baseVersion,
     updatedAt: P().updatedAt, deletedAt: P().deletedAt, data: clone(P()) }; }
-  function saveProject(announce) { P().updatedAt = new Date().toISOString();
+  function ensureUuid() { if (!isUuid(P().id)) P().id = uuid(); }
+  function saveProject(announce) { ensureUuid(); P().updatedAt = new Date().toISOString();
+    try { localStorage.setItem('apex-cad-last-id', P().id); } catch (e) {}
     return DB.put('projects', projectRecord()).then(function () {
       queueSync({ table: 'apex_cad_projects', projectId: P().id });
       if (announce) status('Tersimpan lokal: ' + P().name + ' · ' + S.syncStatus);
@@ -1395,13 +1511,21 @@ function mount(el, opts) { opts = opts || {};
   function queueSync(item) { item.id = uid('q'); item.at = new Date().toISOString();
     return DB.put('queue', item); }
   function setSync(s) { S.syncStatus = s; renderSide(); }
-  function flushSync() { if (!opts.sb) return Promise.resolve(false);
+  function flushSync() { if (!opts.sb || !opts.userId) {
+      setSync('Sinkron: belum masuk — tersimpan lokal, antrean jalan sesudah masuk + online.');
+      return Promise.resolve(false); }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSync('Sinkron: offline — antrean lokal aman, jalan otomatis saat online.'); return Promise.resolve(false); }
     return DB.all('queue').then(function (q) { if (!q.length) { setSync('Sinkron: tersinkron ✓'); return true; }
       var chain = Promise.resolve(true);
       q.forEach(function (item) { chain = chain.then(function () { return syncItem(item); }); });
       return chain.then(function () { return DB.all('queue'); }).then(function (left) {
         if (!left.length) setSync('Sinkron: tersinkron ✓'); return !left.length; }); })
-      .catch(function () { setSync('Sinkron: gagal jaringan — antrean lokal aman, dicoba lagi nanti.'); return false; }); }
+      .catch(function (err) { var m = String((err && err.message) || err || '');
+        setSync(/jwt|auth|401|403|permission|rls/i.test(m)
+          ? 'Sinkron: sesi masuk bermasalah — tersimpan lokal, masuk lagi lalu sinkron jalan.'
+          : 'Sinkron: gagal jaringan (' + (m || 'tidak diketahui') + ') — antrean lokal aman, dicoba lagi saat online.');
+        return false; }); }
   function syncItem(item) { var sb = opts.sb;
     function tableMissing(err) { return err && /does not exist|not find|schema cache|42P01|PGRST205/i.test(err.message || ''); }
     if (item.table === 'apex_user_assets') {
@@ -1430,7 +1554,8 @@ function mount(el, opts) { opts = opts || {};
             rec.version = nextVersion; rec.baseVersion = nextVersion; rec.data.version = nextVersion; rec.data.baseVersion = nextVersion;
             if (P().id === rec.id) { P().version = nextVersion; P().baseVersion = nextVersion; }
             return DB.put('projects', rec).then(function () { return DB.del('queue', item.id); }); }); }); }); }
-  function checkSync() { if (!opts.sb) return;
+  function checkSync() { if (!opts.sb || !opts.userId) {
+      setSync('Sinkron: belum masuk — tersimpan lokal, antrean jalan sesudah masuk + online.'); return; }
     opts.sb.from('apex_cad_projects').select('id').limit(1).then(function (r) {
       if (r.error) setSync(/does not exist|not find|schema cache|42P01|PGRST205/i.test(r.error.message || '')
         ? 'Sinkron: tabel apex_cad_projects belum ada — lokal tetap jalan penuh.'
@@ -1458,25 +1583,32 @@ function mount(el, opts) { opts = opts || {};
     var nameIn = h('input'); nameIn.type = 'text'; nameIn.value = P().name;
     var nr = h('div', 'row'); nr.appendChild(nameIn);
     var ren = h('button', '', 'Ganti nama'); ren.onclick = function () { P().name = nameIn.value || P().name;
-      saveProject(true); }; nr.appendChild(ren);
-    var baru = h('button', '', 'Proyek baru'); baru.onclick = function () { snapshot();
-      S.project = newProject('Proyek CAD'); S.sel = {}; S.activeLayer = 'Denah'; close(); zoomFit(); commit('Proyek baru.'); };
+      saveProject(true).then(renderList); }; nr.appendChild(ren);
+    var baru = h('button', '', 'Proyek baru'); baru.onclick = function () {
+      S.project = newProject('Proyek CAD'); S.sel = {}; S.pts = []; S.pending = null;
+      S.undoStack = []; S.redoStack = []; S.activeLayer = 'Denah'; close(); setMode('2d'); zoomFit();
+      commit('Proyek baru kosong (2D).'); };
     nr.appendChild(baru); card.appendChild(nr);
     var list = h('div', '', 'Memuat…'); card.appendChild(list);
-    DB.all('projects').then(function (rows) { list.innerHTML = '';
+    function renderList() { return DB.all('projects').then(function (rows) { list.innerHTML = '';
       rows.filter(function (r) { return !r.deletedAt; })
         .sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); })
         .forEach(function (r) { var row = h('div', 'row');
           row.appendChild(h('span', '', '<b>' + esc(r.name) + '</b> · v' + (r.version || 1) + ' · ' +
             String(r.updatedAt || '').slice(0, 16).replace('T', ' ')));
           var open = h('button', '', 'Buka'); open.onclick = function () { S.project = clone(r.data);
-            S.sel = {}; close(); zoomFit(); commit('Dibuka: ' + r.name); };
+            if (!isUuid(S.project.id)) S.project.id = r.id;
+            try { localStorage.setItem('apex-cad-last-id', S.project.id); } catch (e) {}
+            S.sel = {}; S.undoStack = []; S.redoStack = []; close();
+            setMode(S.project.entities.some(function (x) { return x.type === 'solid'; }) ? S.mode : '2d');
+            zoomFit(); commit('Dibuka: ' + r.name); };
           var del = h('button', '', 'Hapus'); del.title = 'Hapus lunak (soft delete, bisa dipulihkan dari data)';
           del.onclick = function () { r.deletedAt = new Date().toISOString(); r.data.deletedAt = r.deletedAt;
             DB.put('projects', r).then(function () { queueSync({ table: 'apex_cad_projects', projectId: r.id }); flushSync(); });
             row.remove(); status('Dihapus lunak: ' + r.name); };
           row.appendChild(open); row.appendChild(del); list.appendChild(row); });
-      if (!list.children.length) list.textContent = 'Belum ada proyek tersimpan.'; });
+      if (!list.children.length) list.textContent = 'Belum ada proyek tersimpan.'; }); }
+    renderList();
     card.appendChild(h('h4', '', 'Ekspor'));
     var er = h('div', 'row');
     [['DXF', function () { download(P().name + '.dxf', exportDXF(P())); }],
@@ -1485,6 +1617,8 @@ function mount(el, opts) { opts = opts || {};
         cv.toBlob(function (b) { download(P().name + '.png', b); if (wasMode === '3d') setMode('3d'); }); }],
      ['PDF', function () { download(P().name + '.pdf', exportPDF(P()), 'application/pdf'); }],
      ['IFC', function () { download(P().name + '.ifc', exportIFC(P())); }],
+     ['STL', function () { download(P().name + '.stl', exportSTL(P())); }],
+     ['GLB', function () { download(P().name + '.glb', new Blob([exportGLB(P())], { type: 'model/gltf-binary' })); }],
      ['.apex JSON', function () { download(P().name + '.apex', JSON.stringify(P(), null, 1), 'application/json'); }]]
     .forEach(function (x) { var b = h('button', '', x[0]); b.onclick = x[1]; er.appendChild(b); });
     card.appendChild(er);
@@ -1628,6 +1762,18 @@ function mount(el, opts) { opts = opts || {};
   DB.all('assets').then(function (rows) { rows.forEach(function (r) { if (r.kind === 'block') S.userBlocks[r.name] = r.data; });
     renderSide(); });
   renderSide(); setTool('select'); resize(); checkSync();
+  (function loadLast() { var lastId = null;
+    try { lastId = localStorage.getItem('apex-cad-last-id'); } catch (e) {}
+    DB.all('projects').then(function (rows) { if (S.destroyed) return;
+      var alive = rows.filter(function (r) { return !r.deletedAt && r.data; })
+        .sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+      var rec = alive.find(function (r) { return r.id === lastId; }) || alive[0];
+      if (!rec) return;
+      S.project = clone(rec.data); if (!isUuid(S.project.id)) S.project.id = rec.id;
+      S.sel = {}; S.undoStack = []; S.redoStack = [];
+      setMode(S.project.entities.some(function (x) { return x.type === 'solid'; }) ? '3d' : '2d');
+      zoomFit(); renderSide();
+      status('Proyek terakhir dimuat: ' + S.project.name); }).catch(function () {}); })();
   /* Langsung layar penuh sampai penuh di SEMUA lebar (HP/tablet/komputer,
      termasuk HP yang terbaca lebar/desktop-site); ← Keluar untuk kembali. */
   setFull(true, false);
