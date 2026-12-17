@@ -80,7 +80,7 @@
   function openCad() {
     ensureView("view-cad", "APEX CAD"); showOnly("cad");
     if (mounted.cad) return;
-    (window.ApexCAD?Promise.resolve():loadScript("modul/apex-cad.js")).then(function () {
+    (window.ApexCAD?Promise.resolve():loadScript("modul/apex-cad.js?v=80")).then(function () {
       mounted.cad = true;
       window.ApexCAD.mount($("view-cad-host"), opts());
     }).catch(function (e) {

@@ -5,7 +5,7 @@
    bertoken (hash saja ke server), riwayat versi + pulihkan, cadangan satu
    tombol JSON/ZIP + impor. Aplikasi terpisah tidak disentuh. */
 (function () {
-  var VERSI = "v79";
+  var VERSI = "v80";
   var MESIN = ["design", "animasi", "pemindai", "chatbot", "appbuilder",
     "studio", "backsound", "injection", "induk"];
   var BATAS_BESAR = 200 * 1024; /* JSON di atas ini naik ke bucket apex-files */

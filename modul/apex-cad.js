@@ -686,7 +686,12 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad .card h3{margin:0 0 10px}.acad .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
 '.acad label{font-size:12px;color:#aebbd2;display:block}.acad .big{background:#0e6e8c;border-color:#22d3ee;padding:9px 16px;font-size:14px}' +
 /* Layar penuh: kanvas memenuhi layar, alat melayang di atasnya. */
-'.acad.full{position:fixed;inset:0;height:100dvh;min-height:0;z-index:120;border-radius:0}' +
+'.acad.full{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;z-index:120;border-radius:0}' +
+'.acad.full .bar{flex-direction:column;flex-wrap:nowrap;gap:4px}' +
+'.acad.full .tabs{display:flex;gap:4px}.acad.full .tabs button{flex:1;padding:5px 2px}' +
+'.acad.full .grp{display:none;border-right:0;padding-right:0}.acad.full .grp.act{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}' +
+'.acad.full .grp>span{display:none}.acad.full .grp.tog{display:flex;overflow-x:auto;scrollbar-width:none}' +
+'.acad.full .grp.tog button{white-space:nowrap}' +
 '.acad.full .main{position:absolute;inset:0}' +
 '.acad.full .bar{position:absolute;top:0;left:0;right:0;z-index:8;background:rgba(20,26,38,.88);backdrop-filter:blur(6px)}' +
 '.acad.full .cmd{position:absolute;left:0;right:0;bottom:0;z-index:8;background:rgba(20,26,38,.88);backdrop-filter:blur(6px)}' +
@@ -1623,8 +1628,9 @@ function mount(el, opts) { opts = opts || {};
   DB.all('assets').then(function (rows) { rows.forEach(function (r) { if (r.kind === 'block') S.userBlocks[r.name] = r.data; });
     renderSide(); });
   renderSide(); setTool('select'); resize(); checkSync();
-  /* Di HP langsung layar penuh sampai penuh; tablet/komputer tata letak biasa. */
-  if (window.matchMedia && window.matchMedia('(max-width:720px)').matches) setFull(true, false);
+  /* Langsung layar penuh sampai penuh di SEMUA lebar (HP/tablet/komputer,
+     termasuk HP yang terbaca lebar/desktop-site); ← Keluar untuk kembali. */
+  setFull(true, false);
   status('APEX CAD siap. Wizard / Foto 4 Sisi / gambar manual. Ketik BANTUAN untuk alias.');
   var api = { unmount: function () { S.destroyed = true; if (ro) ro.disconnect();
       setFull(false); document.removeEventListener('fullscreenchange', onFsChange);

@@ -250,7 +250,7 @@
     });
     panel.innerHTML = '<p class="muted small">Memuat modul…</p>';
     var siap = window.ApexMesin2[key] ? Promise.resolve()
-      : loadScript("modul/mesin-" + key + ".js");
+      : loadScript("modul/mesin-" + key + ".js?v=80");
     return siap.then(function () {
       var mod = window.ApexMesin2[key];
       if (!mod || typeof mod.mount !== "function")
