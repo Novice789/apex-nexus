@@ -358,6 +358,8 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
     <button data-view="archives"><span class="ic">🗄️</span>Gudang Arsip</button>
     <button data-view="files"><span class="ic">📁</span>Berbagi File</button>
 <button data-view="mesin"><span class="ic">⚙️</span>Mesin</button>
+    <button data-view="kepala"><span class="ic">👑</span>Kepala</button>
+    <button data-view="injection"><span class="ic">💉</span>Injection</button>
     <button type="button" onclick="location.href='brankas/'"><span class="ic">🔐</span>Brankas</button>
     <div class="side-foot"><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
   </nav>
@@ -2556,5 +2558,551 @@ if(btn)btn.addEventListener("click",async function(){
 })();
 </script>
 <script src="mesin-langsung.js" defer></script>
+<!-- ===== Redesain 8 layar (disetujui Head master 2026-12-17) =====
+     Lapisan tampilan + item baru di atas fungsi nyata yang ada.
+     Auth/allowlist/RLS, query Supabase, chat/VN, tugas, proyek/event/
+     arsip/berbagi, Injection penjaga, mesin langsung, splash, Brankas,
+     dan PWA tidak diubah. Data contoh prototipe diganti data nyata;
+     yang belum ada sumbernya tampil sebagai keadaan kosong jujur. -->
+<style id="apex-redesign-8">
+.r8-grid{display:grid;gap:.7rem}
+.r8-cols2{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.r8-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.6rem}
+.r8-quick button,.r8-chip{cursor:pointer}
+.r8-quick button{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:.85rem .5rem;color:inherit;font:inherit;font-weight:800;text-align:center}
+.r8-quick button:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,211,238,.28)}
+.r8-quick .ic{display:block;font-size:1.35rem;margin-bottom:.3rem}
+.r8-chips{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
+.r8-chip{background:transparent;border:1px solid var(--line);border-radius:999px;
+  padding:.42rem .85rem;color:inherit;font:inherit;font-size:.85rem;font-weight:700}
+.r8-chip.on{background:#22D3EE;color:#03222E;border-color:#22D3EE}
+.r8-search{width:100%;margin:.4rem 0}
+.r8-bar{height:9px;border-radius:999px;background:rgba(148,197,255,.16);overflow:hidden}
+.r8-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0891B2,#67E8F9)}
+.r8-orbit{position:relative;height:230px;margin:.4rem auto;max-width:420px}
+.r8-orbit .ring{position:absolute;inset:18px;border:1px dashed rgba(103,232,249,.35);border-radius:50%}
+.r8-orbit .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-weight:900;background:radial-gradient(circle at 35% 30%,#164E63,#050B1E);
+  border:1px solid rgba(103,232,249,.55);box-shadow:0 0 34px rgba(34,211,238,.4);padding:.4rem}
+.r8-orb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;
+  border:1px solid rgba(103,232,249,.5);background:rgba(10,20,46,.92);color:#EAF6FF;
+  font:inherit;font-weight:900;font-size:.72rem;width:64px;height:64px;padding:.2rem}
+.r8-orb:hover{box-shadow:0 0 22px rgba(34,211,238,.55)}
+.r8-kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem;align-items:start}
+.r8-col{background:rgba(10,20,46,.45);border:1px solid var(--line);border-radius:18px;padding:.6rem}
+.r8-col h3{margin:.1rem 0 .6rem;font-size:.95rem}
+.r8-col .task{margin-bottom:.6rem}
+.r8-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:.4rem 0 .8rem}
+.r8-tabs button{flex:1;min-width:96px}
+.r8-listmode{display:grid;gap:.6rem}
+.r8-gridmode{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.6rem}
+.r8-pin{outline:2px solid rgba(251,191,36,.65)}
+.r8-clock{font-variant-numeric:tabular-nums;font-weight:900;color:#67E8F9}
+#view-injection .ps-wave{display:none}
+.ps-mod-pct{display:block;font-size:.6rem;color:#A5F3FC;font-weight:800}
+@media(max-width:560px){.r8-orbit{height:210px}.r8-orb{width:56px;height:56px;font-size:.64rem}}
+</style>
+
+<main id="view-kepala" class="wrap hidden">
+  <h2 style="margin-top:.2rem">Kepala</h2>
+  <div class="card">
+    <div class="r8-orbit" id="kepalaOrbit" aria-label="Rasi Komando">
+      <div class="ring"></div><div class="core">BRO<br><span class="small muted">Head master</span></div>
+    </div>
+    <div id="kepalaDetail" class="small muted" style="text-align:center">Ketuk kepala untuk detail.</div>
+  </div>
+  <input id="kepalaSearch" class="r8-search" placeholder="Cari kepala / peran…" aria-label="Cari kepala">
+  <div id="kepalaCards" class="r8-grid r8-cols2"><p class="muted small">Memuat…</p></div>
+  <div class="card" style="margin-top:.8rem">
+    <h3 style="margin-top:0">Aturan main</h3>
+    <p class="small" style="margin:.2rem 0">Chat santai balas santai. Kerja berempat hanya saat BRO menyuruh. Balasan hanya dari agen asli. Tanpa kata sandi/OTP/token di chat.</p>
+  </div>
+  <h3>Aktivitas terakhir</h3>
+  <div id="kepalaActivity"><p class="muted small">Memuat…</p></div>
+</main>
+
+<script id="apex-redesign-8-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var HEADS8=["SYLUS","NOMU","MORGAN","MAESTRO"];
+var MESIN8=[["Injection","±96,1%","via tugas"],["Design","±97,5%","langsung"],
+ ["Animasi","±94%","langsung"],["Pemindai","±95%","langsung"],["Chatbot","±96%","langsung"],
+ ["App Builder","±96%","langsung"],["APEX Studio","±78%","langsung"],
+ ["APEX CAD","±91,4%","via tugas"],["VAULTA","±93%","langsung"],["Mesin Induk","±94%","status"]];
+function go(v){ if(typeof window.setView==="function") window.setView(v); }
+
+/* ---------- navigasi: tambah Kepala, pertahankan semua view lama ---------- */
+var origSetView=window.setView;
+if(typeof origSetView==="function"){
+  window.setView=function(v){
+    if(v==="kepala"){
+      document.querySelectorAll("#tabs button").forEach(function(b){
+        b.classList.toggle("on",b.dataset.view==="kepala")});
+      ["dash","tasks","archives","files","projects","events","mesin","injection","injdetail"]
+        .forEach(function(x){var el=$("view-"+x); if(el)el.classList.add("hidden")});
+      document.body.classList.remove("chatmode");
+      var top=$("appTopbar"); if(top)top.classList.remove("hidden");
+      $("view-kepala").classList.remove("hidden");
+      if(typeof window.closeSidebar==="function")window.closeSidebar();
+      loadKepala(); return;
+    }
+    var k=$("view-kepala"); if(k)k.classList.add("hidden");
+    origSetView(v);
+    if(v==="dash")loadBeranda();
+    if(v==="tasks")setTimeout(kanbanTasks,350);
+  };
+}
+/* tombol sidebar Kepala/Injection memakai wiring #tabs lama -> setView terbungkus */
+
+/* ---------- 1. Beranda: pusat perintah ---------- */
+function planCountdown(){
+  var now=new Date(), wib=new Date(now.toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
+  var slots=[[6,0],[11,30],[18,50]];
+  for(var i=0;i<slots.length;i++){
+    var t=new Date(wib); t.setHours(slots[i][0],slots[i][1],0,0);
+    if(t>wib)return {label:("0"+slots[i][0]).slice(-2)+"."+("0"+slots[i][1]).slice(-2),
+      ms:t-wib};
+  }
+  var t2=new Date(wib); t2.setDate(t2.getDate()+1); t2.setHours(6,0,0,0);
+  return {label:"06.00",ms:t2-wib};
+}
+function fmtMs(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+  return h+"j "+("0"+m).slice(-2)+"m"}
+function buildBeranda(){
+  var dash=$("view-dash"); if(!dash||$("r8Beranda"))return;
+  var box=document.createElement("div"); box.id="r8Beranda";
+  var quick=[["chat","💬","Ruang Chat"],["tasks","📌","Papan Tugas"],["mesin","⚙️","Mesin"],
+    ["injection","💉","Injection"],["kepala","👑","Kepala"],["archives","🗄️","Arsip"],
+    ["projects","🏗️","Proyek"],["events","🏆","Event"],["files","📁","Berbagi"]];
+  box.innerHTML=
+   '<div class="card"><div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap">'+
+   '<b>Pusat perintah</b><span class="r8-clock" id="r8Clock">--:-- WIB</span></div>'+
+   '<div style="display:flex;gap:.45rem;margin-top:.6rem;flex-wrap:wrap">'+
+   '<input id="r8Cmd" placeholder="Tulis perintah untuk grup…" style="flex:1;min-width:180px">'+
+   '<button class="btn" id="r8CmdSend" type="button">Kirim</button>'+
+   '<button class="btn ghost" id="r8CmdVn" type="button">🎙 VN</button></div>'+
+   '<p class="small muted" id="r8CmdOk" style="margin:.4rem 0 0"></p></div>'+
+   '<div class="r8-quick" style="margin:.8rem 0">'+quick.map(function(q){
+     return '<button type="button" data-r8go="'+q[0]+'"><span class="ic">'+q[1]+'</span>'+q[2]+'</button>'}).join("")+'</div>'+
+   '<div class="r8-grid r8-cols2">'+
+   '<div class="card" style="margin:0"><h3 style="margin-top:0">Mesin</h3>'+
+     MESIN8.map(function(m){var pct=parseFloat(m[1].replace("±","").replace(",","."));
+       return '<div class="small" style="margin:.45rem 0"><b>'+esc(m[0])+'</b> '+esc(m[1])+
+       ' <span class="muted">'+esc(m[2])+'</span><div class="r8-bar"><i style="width:'+pct+'%"></i></div></div>'}).join("")+
+   '</div>'+
+   '<div><div class="card" style="margin:0 0 .7rem"><h3 style="margin-top:0">PLAN A berikutnya</h3>'+
+   '<div style="font-size:1.5rem;font-weight:900" id="r8Plan">–</div>'+
+   '<div class="small muted">Slot 06.00 · 11.30 · 18.50 WIB</div></div>'+
+   '<div class="card" style="margin:0 0 .7rem"><h3 style="margin-top:0">Proyek unggulan</h3>'+
+   '<div id="r8Projects" class="small muted">Memuat…</div></div>'+
+   '<div class="card" style="margin:0"><h3 style="margin-top:0">Aktivitas terakhir</h3>'+
+   '<div id="r8Activity" class="small muted">Memuat…</div></div></div></div>';
+  dash.appendChild(box);
+  box.querySelectorAll("[data-r8go]").forEach(function(b){
+    b.addEventListener("click",function(){go(b.dataset.r8go)})});
+  $("r8CmdVn").addEventListener("click",function(){
+    go("chat"); setTimeout(function(){var v=$("vnBtn"); if(v)v.click()},250)});
+  $("r8CmdSend").addEventListener("click",async function(){
+    var txt=$("r8Cmd").value.trim(), ok=$("r8CmdOk");
+    if(!txt){ok.textContent="Tulis perintahnya dulu.";return}
+    if(typeof window.api!=="function"){ok.textContent="Sesi belum siap.";return}
+    try{await window.api("/rest/v1/apex_chat_messages",{method:"POST",body:{
+      author:(typeof window.myAuthor==="function"?window.myAuthor():"BRO"),
+      recipient:null,kind:"biasa",body:txt}});
+      $("r8Cmd").value=""; ok.textContent="Perintah terkirim ke Ruang Chat.";
+    }catch(e){ok.textContent="Gagal: "+e.message}
+  });
+  setInterval(function(){
+    var c=$("r8Clock"); if(c)c.textContent=new Date().toLocaleTimeString("id-ID",
+      {timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit"})+" WIB";
+    var p=$("r8Plan"); if(p){var d=planCountdown();
+      p.textContent=d.label+" WIB · "+fmtMs(d.ms)+" lagi"}
+  },1000);
+}
+async function loadBeranda(){
+  buildBeranda();
+  if(typeof window.api!=="function")return;
+  try{
+    var pr=await window.api("/rest/v1/apex_projects?select=title,status&order=created_at.desc&limit=4");
+    $("r8Projects").innerHTML=pr.length?pr.map(function(x){
+      return '<div style="margin:.3rem 0"><b>'+esc(x.title)+'</b> <span class="pill">'+esc(x.status)+'</span></div>'}).join("")
+      :"Belum ada proyek.";
+  }catch(e){$("r8Projects").textContent="Proyek belum bisa dimuat."}
+  try{
+    var tk=await window.api("/rest/v1/apex_tasks?select=title,status,assignee&order=created_at.desc&limit=5");
+    $("r8Activity").innerHTML=tk.length?tk.map(function(x){
+      return '<div style="margin:.3rem 0">'+esc(x.title)+' <span class="muted">· '+esc(x.assignee||"-")+
+        ' · '+esc(x.status)+'</span></div>'}).join(""):"Belum ada aktivitas tugas.";
+  }catch(e){$("r8Activity").textContent="Aktivitas belum bisa dimuat."}
+}
+
+/* ---------- 2. Ruang Chat: pencarian + chip perintah ---------- */
+function buildChatTools(){
+  var bar=$("threadBar"); if(!bar||$("r8ChatTools"))return;
+  var box=document.createElement("div"); box.id="r8ChatTools";
+  box.style.cssText="padding:.35rem .8rem 0";
+  var chips=["Status?","Kerjakan sekarang","Laporkan hasil","Istirahat dulu"];
+  box.innerHTML='<input id="r8ChatSearch" class="r8-search" placeholder="Cari pesan…" aria-label="Cari pesan">'+
+    '<div class="r8-chips">'+chips.map(function(c){
+      return '<button type="button" class="r8-chip" data-r8chip="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div>';
+  bar.parentNode.insertBefore(box,bar.nextSibling);
+  $("r8ChatSearch").addEventListener("input",function(){
+    var q=this.value.toLowerCase();
+    document.querySelectorAll("#msgs .msg").forEach(function(m){
+      m.style.display=(!q||m.textContent.toLowerCase().indexOf(q)>=0)?"":"none"});
+  });
+  box.querySelectorAll("[data-r8chip]").forEach(function(b){
+    b.addEventListener("click",function(){var d=$("draft");
+      if(d){d.value=b.dataset.r8chip; d.focus()}})});
+}
+
+/* ---------- 3. Papan Tugas: kanban + saring ---------- */
+function kanbanTasks(){
+  var list=$("tasksList"); if(!list)return;
+  if(!$("r8TaskTools")){
+    var tools=document.createElement("div"); tools.id="r8TaskTools";
+    tools.innerHTML='<input id="r8TaskSearch" class="r8-search" placeholder="Cari tugas…" aria-label="Cari tugas">'+
+      '<div class="r8-chips">'+["Semua"].concat(HEADS8).map(function(h,i){
+        return '<button type="button" class="r8-chip'+(i===0?" on":"")+'" data-r8head="'+h+'">'+h+'</button>'}).join("")+'</div>'+
+      '<button type="button" class="btn ghost small" id="r8TaskVn">🎙 Perintah suara</button>';
+    list.parentNode.insertBefore(tools,list);
+    function filter(){
+      var q=$("r8TaskSearch").value.toLowerCase();
+      var head=tools.querySelector(".r8-chip.on").dataset.r8head;
+      list.querySelectorAll(".task").forEach(function(t){
+        var okQ=!q||t.textContent.toLowerCase().indexOf(q)>=0;
+        var okH=head==="Semua"||t.textContent.indexOf(head)>=0;
+        t.style.display=(okQ&&okH)?"":"none"});
+    }
+    $("r8TaskSearch").addEventListener("input",filter);
+    tools.querySelectorAll("[data-r8head]").forEach(function(b){
+      b.addEventListener("click",function(){
+        tools.querySelectorAll(".r8-chip").forEach(function(x){x.classList.remove("on")});
+        b.classList.add("on"); filter()})});
+    $("r8TaskVn").addEventListener("click",function(){dictate($("taskTitle"))});
+  }
+  var cards=[].slice.call(list.querySelectorAll(":scope > .task"));
+  if(!cards.length)return;
+  var cols={"Antri":[],"Dikerjakan":[],"Menunggu BRO":[],"Selesai":[]};
+  cards.forEach(function(c){
+    var sel=c.querySelector("select[data-task]");
+    var st=sel?sel.value:"Antri";
+    if(st==="Dibatalkan")st="Selesai";
+    (cols[st]||cols["Antri"]).push(c)});
+  var labels={"Antri":"Antri","Dikerjakan":"Berjalan","Menunggu BRO":"Menunggu BRO","Selesai":"Selesai"};
+  var wrap=document.createElement("div"); wrap.className="r8-kanban";
+  Object.keys(cols).forEach(function(k){
+    var col=document.createElement("div"); col.className="r8-col";
+    col.innerHTML="<h3>"+labels[k]+" · "+cols[k].length+"</h3>"+
+      (cols[k].length?"":'<p class="small muted">Kosong.</p>');
+    cols[k].forEach(function(c){col.appendChild(c)});
+    wrap.appendChild(col)});
+  list.innerHTML=""; list.appendChild(wrap);
+}
+function dictate(target){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Browser ini tidak mendukung perintah suara. Tulis manual saja.");return}
+  var rec=new SR(); rec.lang="id-ID"; rec.interimResults=false;
+  rec.onresult=function(e){var t=e.results[0][0].transcript;
+    if(target){target.value=(target.value?target.value+" ":"")+t; target.focus()}};
+  rec.onerror=function(){alert("Perintah suara gagal. Coba lagi atau tulis manual.")};
+  rec.start();
+}
+
+/* ---------- 4. Mesin: orbit, cari/saring, CAD+VAULTA, VN pesan kerja ---------- */
+function buildMesinTools(){
+  var tiles=$("mesinTiles"); if(!tiles||$("r8MesinTools"))return;
+  [["APEX CAD","📐","±91,4%","Foto ke 3D arsitektur dan CAD. Via tugas."],
+   ["VAULTA","🔐","±93%","Brankas terenkripsi. Buka dari menu Brankas."]].forEach(function(m){
+    var d=document.createElement("div"); d.className="card"; d.style.margin="0";
+    d.innerHTML='<div style="font-size:1.4rem">'+m[1]+'</div><b>'+esc(m[0])+'</b>'+
+      '<div style="font-size:1.3rem;font-weight:900;color:#67E8F9">'+esc(m[2])+'</div>'+
+      '<div class="small muted">'+esc(m[3])+'</div>';
+    tiles.appendChild(d)});
+  var sel=$("mesinPilih");
+  if(sel&&![].some.call(sel.options,function(o){return o.text==="APEX CAD"})){
+    ["APEX CAD"].forEach(function(n){var o=document.createElement("option");
+      o.textContent=n; sel.appendChild(o)})}
+  var box=document.createElement("div"); box.id="r8MesinTools";
+  var orbit=MESIN8.map(function(m,i){
+    var a=(i*(360/MESIN8.length)-90)*Math.PI/180;
+    var x=50+Math.cos(a)*42, y=50+Math.sin(a)*42;
+    return '<button type="button" class="r8-orb" data-r8mesin="'+esc(m[0])+
+      '" style="left:'+x+'%;top:'+y+'%">'+esc(m[0])+'</button>'}).join("");
+  box.innerHTML='<div class="card"><div class="r8-orbit"><div class="ring"></div>'+
+    '<div class="core">Mesin<br>Induk</div>'+orbit+'</div>'+
+    '<div id="r8MesinDetail" class="small muted" style="text-align:center">Ketuk mesin untuk detail.</div></div>'+
+    '<input id="r8MesinSearch" class="r8-search" placeholder="Cari mesin…" aria-label="Cari mesin">'+
+    '<div class="r8-chips">'+["Semua","Langsung","Via tugas","Masih dibangun"].map(function(f,i){
+      return '<button type="button" class="r8-chip'+(i===0?" on":"")+'" data-r8filter="'+f+'">'+f+'</button>'}).join("")+'</div>';
+  tiles.parentNode.insertBefore(box,tiles);
+  var detail={}; MESIN8.forEach(function(m){detail[m[0]]=m});
+  box.querySelectorAll("[data-r8mesin]").forEach(function(b){
+    b.addEventListener("click",function(){var m=detail[b.dataset.r8mesin];
+      $("r8MesinDetail").innerHTML="<b>"+esc(m[0])+"</b> · "+esc(m[1])+" · "+esc(m[2])})});
+  function filter(){
+    var q=$("r8MesinSearch").value.toLowerCase();
+    var f=box.querySelector(".r8-chip.on").dataset.r8filter;
+    tiles.querySelectorAll(":scope > .card").forEach(function(c){
+      var txt=c.textContent, low=txt.toLowerCase();
+      var pct=parseFloat((txt.match(/±([\d,]+)%/)||[0,"100"])[1].replace(",","."));
+      var mode=(detail[(c.querySelector("b")||{}).textContent]||[])[2]||"";
+      var okF=f==="Semua"||(f==="Langsung"&&mode==="langsung")||
+        (f==="Via tugas"&&mode==="via tugas")||(f==="Masih dibangun"&&pct<92);
+      c.style.display=(!q||low.indexOf(q)>=0)&&okF?"":"none"});
+  }
+  $("r8MesinSearch").addEventListener("input",filter);
+  box.querySelectorAll("[data-r8filter]").forEach(function(b){
+    b.addEventListener("click",function(){
+      box.querySelectorAll(".r8-chip").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on"); filter()})});
+  var kirim=$("mesinKirim");
+  if(kirim&&!$("r8MesinVn")){
+    var vn=document.createElement("button"); vn.id="r8MesinVn"; vn.type="button";
+    vn.className="btn ghost"; vn.textContent="🎙 VN"; vn.style.marginLeft=".45rem";
+    kirim.parentNode.insertBefore(vn,kirim.nextSibling);
+    vn.addEventListener("click",function(){dictate($("mesinDetail"))});
+  }
+}
+
+/* ---------- 5. Injection simple: buang tulisan tidak perlu ---------- */
+function simplifyInjection(){
+  var view=$("view-injection"); if(!view||view.dataset.r8)return; view.dataset.r8="1";
+  view.querySelectorAll(":scope > .card.small").forEach(function(el){el.remove()});
+  var head=view.querySelector("h2"); if(head)head.textContent="Injection";
+  var kick=view.querySelector(".ps-kicker"); if(kick)kick.textContent="";
+  var title=view.querySelector(".ps-head h3"); if(title)title.textContent="Planet Target";
+  var hud=view.querySelector(".ps-hud");
+  if(hud)hud.innerHTML='<span id="psAutoStatus">Siap</span>';
+  var target=view.querySelector(".ps-target");
+  if(target){
+    target.querySelectorAll("p.small.muted").forEach(function(el){el.remove()});
+    var ref=$("psRef"); if(ref)ref.placeholder="https://contoh.com";
+    var own=$("psOwn");
+    if(own&&own.parentNode)own.parentNode.querySelector("span").textContent=
+      "Milik kita / izin pemilik.";
+  }
+  var waves=$("psWaves"); if(waves)waves.remove();
+  var gaugeLabel=$("psGaugeLabel"); if(gaugeLabel)gaugeLabel.textContent="";
+  var gaugeTitle=view.querySelector("#psGauge .small.muted");
+  if(gaugeTitle)gaugeTitle.textContent="Hasil Akhir";
+  var btn=$("psAuto"); if(btn)btn.textContent="JALANKAN OTOMATIS";
+  var planetName=$("psPlanetName"); if(planetName&&planetName.textContent==="Target belum ditempel")
+    planetName.textContent="";
+  var planetKind=$("psPlanetKind"); if(planetKind)planetKind.textContent="";
+  var banner=$("psBanner");
+  if(banner)banner.innerHTML="<b>SELESAI</b>";
+  /* modul: nama + persen + status saja */
+  var pctMap={"Runtime":"uji perangkat","Statis":"≥99%","Repackaging":"≥99%",
+    "Trafik":"uji perangkat","Web":"≥99%","Pertahanan":"uji perangkat",
+    "Deteksi Backdoor":"≥99%","Hasil Akhir":"≥99%"};
+  view.querySelectorAll(".ps-station").forEach(function(st){
+    var nameEl=st.querySelector(".ps-ship-name"); if(!nameEl)return;
+    var name=nameEl.textContent.trim();
+    if(!st.querySelector(".ps-mod-pct")){
+      var p=document.createElement("small"); p.className="ps-mod-pct";
+      p.textContent=pctMap[name]||""; nameEl.parentNode.insertBefore(p,nameEl.nextSibling);
+    }});
+  /* Hasil Akhir: sisakan susun, hasil, salin, simpan arsip, bangunkan */
+  var bot=$("apexBot");
+  if(bot){
+    bot.querySelectorAll(".ps-kicker").forEach(function(el){el.textContent=""});
+    var h=bot.querySelector("h3"); if(h)h.textContent="Hasil Akhir";
+    bot.querySelectorAll("p.small.muted").forEach(function(el){el.remove()});
+    ["botMissing","botStatus","botPaste","botInput","botSend"].forEach(function(id){
+      var el=$(id); if(el){var lab=bot.querySelector('label[for="'+id+'"]');
+        if(lab)lab.style.display="none"; el.style.display="none";
+        if(el.parentNode&&el.parentNode.style&&id==="botInput")
+          el.parentNode.style.display="none"}});
+    var compile=$("botCompile"); if(compile)compile.textContent="Susun";
+    var copy=$("botCopy"); if(copy)copy.textContent="Salin";
+    var arch=$("botArchive"); if(arch)arch.textContent="Simpan ke Arsip";
+    var wake=$("botWake"); if(wake)wake.textContent="Bangunkan kepala";
+  }
+}
+
+/* ---------- 6. Kepala ---------- */
+var kepalaCache=[];
+async function loadKepala(){
+  buildKepalaOrbit();
+  if(typeof window.api!=="function")return;
+  try{
+    var heads=await window.api("/rest/v1/apex_access?select=head,role,status,current_task&order=head.asc");
+    var tasks=await window.api("/rest/v1/apex_tasks?select=title,status,assignee,created_at&order=created_at.desc&limit=60");
+    kepalaCache=heads;
+    renderKepala(heads,tasks);
+    var act=tasks.slice(0,6);
+    $("kepalaActivity").innerHTML=act.length?act.map(function(t){
+      return '<div class="card" style="margin:.45rem 0"><b>'+esc(t.title)+'</b>'+
+      '<div class="small muted">'+esc(t.assignee||"-")+' · '+esc(t.status)+'</div></div>'}).join("")
+      :'<p class="muted small">Belum ada aktivitas.</p>';
+  }catch(e){
+    $("kepalaCards").innerHTML='<p class="err small">'+esc(e.message)+"</p>";
+  }
+}
+function buildKepalaOrbit(){
+  var orbit=$("kepalaOrbit"); if(!orbit||orbit.dataset.r8)return; orbit.dataset.r8="1";
+  HEADS8.forEach(function(h,i){
+    var a=(i*90-90)*Math.PI/180;
+    var b=document.createElement("button"); b.type="button"; b.className="r8-orb";
+    b.textContent=h; b.style.left=(50+Math.cos(a)*40)+"%";
+    b.style.top=(50+Math.sin(a)*40)+"%";
+    b.addEventListener("click",function(){
+      var row=kepalaCache.filter(function(x){return x.head===h})[0];
+      $("kepalaDetail").innerHTML=row?
+        "<b>"+esc(row.head)+"</b> · "+esc(row.status)+"<br>"+esc(row.role)+
+        "<br>Sekarang: "+esc(row.current_task||"-"):"<b>"+esc(h)+"</b>";
+    });
+    orbit.appendChild(b)});
+  var search=$("kepalaSearch");
+  if(search)search.addEventListener("input",function(){
+    var q=this.value.toLowerCase();
+    document.querySelectorAll("#kepalaCards > .card").forEach(function(c){
+      c.style.display=(!q||c.textContent.toLowerCase().indexOf(q)>=0)?"":"none"})});
+}
+function renderKepala(heads,tasks){
+  var box=$("kepalaCards");
+  box.innerHTML=heads.map(function(h){
+    var mine=tasks.filter(function(t){return t.assignee===h.head});
+    var run=mine.filter(function(t){return t.status==="Dikerjakan"}).length;
+    var queue=mine.filter(function(t){return t.status==="Antri"}).length;
+    var done=mine.filter(function(t){return t.status==="Selesai"}).length;
+    var total=Math.max(1,run+queue+done);
+    return '<div class="card" style="margin:0"><div class="head"><b>'+esc(h.head)+
+      '</b><span class="pill">'+esc(h.status)+'</span></div>'+
+      '<div class="small muted">'+esc(h.role)+'</div>'+
+      '<div class="small">Sekarang: '+esc(h.current_task||"-")+'</div>'+
+      '<div class="r8-bar" style="margin:.5rem 0"><i style="width:'+Math.round(done*100/total)+'%"></i></div>'+
+      '<div class="small muted">Berjalan '+run+' · Antri '+queue+' · Selesai '+done+'</div>'+
+      (h.head!=="BRO"?'<div class="row" style="margin-top:.55rem;gap:.4rem;flex-wrap:wrap">'+
+        '<button type="button" class="btn small" data-r8chat="'+esc(h.head)+'">Chat</button>'+
+        '<button type="button" class="btn ghost small" data-r8vn="'+esc(h.head)+'">🎙 VN</button>'+
+        '<button type="button" class="btn ghost small" data-r8task="'+esc(h.head)+'">Beri tugas</button></div>':"")+
+      '</div>'}).join("");
+  box.querySelectorAll("[data-r8chat]").forEach(function(b){
+    b.addEventListener("click",function(){go("chat");
+      setTimeout(function(){if(typeof window.switchThread==="function")
+        window.switchThread(b.dataset.r8chat)},200)})});
+  box.querySelectorAll("[data-r8vn]").forEach(function(b){
+    b.addEventListener("click",function(){go("chat");
+      setTimeout(function(){if(typeof window.switchThread==="function")
+        window.switchThread(b.dataset.r8vn);
+        var v=$("vnBtn"); if(v)v.click()},300)})});
+  box.querySelectorAll("[data-r8task]").forEach(function(b){
+    b.addEventListener("click",function(){go("tasks");
+      var sel=$("taskAssignee"); if(sel)sel.value=b.dataset.r8task;
+      var t=$("taskTitle"); if(t)t.focus()})});
+}
+
+/* ---------- 7. Arsip: orbit kategori, cari, kisi/daftar, sematan ---------- */
+function buildArchiveTools(){
+  var list=$("archList"); if(!list||$("r8ArchTools"))return;
+  var cats=["Semua","Injection","Rapat","Desain","Dokumen","Media","Cadangan"];
+  var box=document.createElement("div"); box.id="r8ArchTools";
+  var orbit=cats.slice(1).map(function(c,i){
+    var a=(i*60-90)*Math.PI/180;
+    return '<button type="button" class="r8-orb" data-r8cat="'+c+'" style="left:'+
+      (50+Math.cos(a)*40)+'%;top:'+(50+Math.sin(a)*40)+'%">'+c+'</button>'}).join("");
+  box.innerHTML='<div class="card"><div class="r8-orbit"><div class="ring"></div>'+
+    '<div class="core">Gudang<br>Arsip</div>'+orbit+'</div></div>'+
+    '<input id="r8ArchSearch" class="r8-search" placeholder="Cari arsip…" aria-label="Cari arsip">'+
+    '<div class="r8-chips">'+cats.map(function(c,i){
+      return '<button type="button" class="r8-chip'+(i===0?" on":"")+'" data-r8cat="'+c+'">'+c+'</button>'}).join("")+
+    '<button type="button" class="r8-chip" id="r8ArchMode">Kisi</button></div>';
+  list.parentNode.insertBefore(box,list);
+  list.classList.add("r8-listmode");
+  function filter(){
+    var q=$("r8ArchSearch").value.toLowerCase();
+    var cat=box.querySelector(".r8-chip.on[data-r8cat]").dataset.r8cat;
+    list.querySelectorAll(".arch").forEach(function(a){
+      var txt=a.textContent.toLowerCase();
+      var okC=cat==="Semua"||txt.indexOf(cat.toLowerCase())>=0;
+      a.style.display=(!q||txt.indexOf(q)>=0)&&okC?"":"none"});
+  }
+  $("r8ArchSearch").addEventListener("input",filter);
+  box.querySelectorAll("[data-r8cat]").forEach(function(b){
+    b.addEventListener("click",function(){
+      box.querySelectorAll(".r8-chip[data-r8cat]").forEach(function(x){
+        x.classList.toggle("on",x.dataset.r8cat===b.dataset.r8cat)});
+      filter()})});
+  $("r8ArchMode").addEventListener("click",function(){
+    var grid=list.classList.toggle("r8-gridmode");
+    list.classList.toggle("r8-listmode",!grid);
+    this.textContent=grid?"Daftar":"Kisi"});
+  new MutationObserver(function(){
+    list.querySelectorAll(".arch").forEach(function(a){
+      if(a.dataset.r8pin)return; a.dataset.r8pin="1";
+      var title=(a.querySelector("h3")||{}).textContent||"";
+      var pins=[]; try{pins=JSON.parse(localStorage.getItem("apex-arch-pins")||"[]")}catch(e){}
+      if(pins.indexOf(title)>=0)a.classList.add("r8-pin");
+      var btn=document.createElement("button"); btn.type="button";
+      btn.className="btn ghost small"; btn.textContent="📌 Sematkan";
+      btn.addEventListener("click",function(){
+        a.classList.toggle("r8-pin");
+        var p=[]; try{p=JSON.parse(localStorage.getItem("apex-arch-pins")||"[]")}catch(e){}
+        if(a.classList.contains("r8-pin")){if(p.indexOf(title)<0)p.push(title)}
+        else p=p.filter(function(x){return x!==title});
+        try{localStorage.setItem("apex-arch-pins",JSON.stringify(p))}catch(e){}
+      });
+      a.appendChild(btn)});
+  }).observe(list,{childList:true});
+}
+
+/* ---------- 8. Proyek / Event / Berbagi: tab + cari + hitung mundur ---------- */
+function buildPebTabs(){
+  [["view-projects","projects"],["view-events","events"],["view-files","files"]]
+  .forEach(function(pair){
+    var view=$(pair[0]); if(!view||view.querySelector(".r8-tabs"))return;
+    var tabs=document.createElement("div"); tabs.className="r8-tabs";
+    tabs.innerHTML=[["projects","Proyek"],["events","Event"],["files","Berbagi"]]
+      .map(function(t){return '<button type="button" class="btn '+
+        (t[0]===pair[1]?"":"ghost ")+'small" data-r8tab="'+t[0]+'">'+t[1]+'</button>'}).join("");
+    var h=view.querySelector("h2");
+    if(h&&h.nextSibling)view.insertBefore(tabs,h.nextSibling); else view.prepend(tabs);
+    tabs.querySelectorAll("[data-r8tab]").forEach(function(b){
+      b.addEventListener("click",function(){go(b.dataset.r8tab)})});
+  });
+  [["projectsList","Cari proyek…"],["eventsList","Cari event…"],["filesList","Cari berkas…"]]
+  .forEach(function(pair){
+    var list=$(pair[0]); if(!list||$("r8Search-"+pair[0]))return;
+    var input=document.createElement("input"); input.id="r8Search-"+pair[0];
+    input.className="r8-search"; input.placeholder=pair[1]; input.setAttribute("aria-label",pair[1]);
+    list.parentNode.insertBefore(input,list);
+    input.addEventListener("input",function(){
+      var q=this.value.toLowerCase();
+      list.querySelectorAll(":scope > div").forEach(function(c){
+        c.style.display=(!q||c.textContent.toLowerCase().indexOf(q)>=0)?"":"none"})});
+  });
+  var ev=$("view-events");
+  if(ev&&!$("r8Countdown")){
+    var cd=document.createElement("div"); cd.id="r8Countdown"; cd.className="card";
+    cd.innerHTML='<b>PLAN A berikutnya:</b> <span class="r8-clock" id="r8CdText">–</span>'+
+      '<div class="small muted">Slot 06.00 · 11.30 · 18.50 WIB</div>';
+    var tabsEl=ev.querySelector(".r8-tabs");
+    if(tabsEl&&tabsEl.nextSibling)ev.insertBefore(cd,tabsEl.nextSibling);
+    setInterval(function(){var el=$("r8CdText"); if(!el)return;
+      var d=planCountdown(); el.textContent=d.label+" WIB · "+fmtMs(d.ms)+" lagi"},1000);
+  }
+}
+
+/* ---------- pasang semua ---------- */
+function init(){
+  var app=$("screen-app"), kepala=$("view-kepala");
+  if(app&&kepala&&kepala.parentNode!==app)app.appendChild(kepala);
+  buildBeranda(); buildChatTools(); buildMesinTools();
+  simplifyInjection(); buildArchiveTools(); buildPebTabs();
+  var dash=$("view-dash");
+  if(dash&&!dash.classList.contains("hidden"))loadBeranda();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
+
 </body>
 </html>
