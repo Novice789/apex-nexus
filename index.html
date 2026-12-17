@@ -258,50 +258,115 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 </style>
 </head>
 <body>
-<!-- ===== Animasi masuk varian 02 Gelombang (pilihan BRO 2026-12-16) ===== -->
+<!-- ===== Logo opening Orbit Kepala + backsound (pilihan pengguna 2026-12-17) ===== -->
 <style>
-#apexSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:radial-gradient(420px 300px at 50% 42%,rgba(34,211,238,.14),transparent 65%),#050B1E;cursor:pointer;transition:opacity .3s ease;contain:strict}
+#apexSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:radial-gradient(420px 300px at 50% 42%,rgba(34,211,238,.16),transparent 65%),radial-gradient(360px 260px at 62% 58%,rgba(139,92,246,.16),transparent 65%),#050B1E;cursor:pointer;transition:opacity .3s ease;contain:strict}
 #apexSplash.apexSplashOut{opacity:0;pointer-events:none}
-#apexSplash .apexSplashStage{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
-#apexSplash .apexRing{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(34,211,238,.7);opacity:0;will-change:transform,opacity;animation:apexRingWave 1.45s cubic-bezier(.2,.6,.3,1) both}
-#apexSplash .apexRing.r2{border-color:rgba(139,92,246,.65);animation-delay:.18s}
-#apexSplash .apexRing.r3{border-color:rgba(34,211,238,.4);animation-delay:.36s}
-@keyframes apexRingWave{0%{transform:scale(.22);opacity:0}18%{opacity:1}100%{transform:scale(1.5);opacity:0}}
-#apexSplash .apexSplashLogo{width:104px;height:104px;opacity:0;transform:scale(.82);will-change:transform,opacity;animation:apexLogoIn 1.45s cubic-bezier(.2,.7,.3,1) both}
-@keyframes apexLogoIn{0%{opacity:0;transform:scale(.82)}45%{opacity:.85}72%,100%{opacity:1;transform:scale(1)}}
-#apexSplash .apexSplashTitle{color:#fff;font-weight:800;letter-spacing:.32em;text-indent:.32em;font-size:1.05rem;opacity:0;transform:translateY(8px);will-change:transform,opacity;animation:apexTitleIn 1.45s ease both}
+#apexSplash .apexSplashStage{position:relative;width:210px;height:210px;display:flex;align-items:center;justify-content:center}
+#apexSplash .apexOrbit{position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(34,211,238,.45);border-top-color:rgba(245,197,66,.9);border-right-color:rgba(139,92,246,.8);animation:apexOrbitSpin 1.7s cubic-bezier(.25,.7,.3,1) both;will-change:transform,opacity}
+#apexSplash .apexOrbit.o2{inset:26px;border-color:rgba(139,92,246,.35);border-bottom-color:rgba(34,211,238,.85);animation-direction:reverse;animation-delay:.08s}
+@keyframes apexOrbitSpin{0%{transform:rotate(-140deg) scale(.55);opacity:0}30%{opacity:1}100%{transform:rotate(20deg) scale(1);opacity:.95}}
+#apexSplash .apexHead{position:absolute;width:17px;height:17px;border-radius:50%;box-shadow:0 0 14px currentColor;opacity:0;will-change:transform,opacity;animation:apexHeadIn 1.7s cubic-bezier(.25,.7,.3,1) both}
+#apexSplash .apexHead.h1{top:2px;left:calc(50% - 8px);background:#22d3ee;color:#22d3ee}
+#apexSplash .apexHead.h2{right:2px;top:calc(50% - 8px);background:#8b5cf6;color:#8b5cf6;animation-delay:.1s}
+#apexSplash .apexHead.h3{bottom:2px;left:calc(50% - 8px);background:#f5c542;color:#f5c542;animation-delay:.2s}
+#apexSplash .apexHead.h4{left:2px;top:calc(50% - 8px);background:#34ffbe;color:#34ffbe;animation-delay:.3s}
+@keyframes apexHeadIn{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.35)}70%,100%{opacity:1;transform:scale(1)}}
+#apexSplash .apexSplashLogo{width:118px;height:118px;opacity:0;transform:scale(.78);filter:drop-shadow(0 0 18px rgba(34,211,238,.55));will-change:transform,opacity;animation:apexLogoIn 1.7s cubic-bezier(.2,.7,.3,1) both}
+@keyframes apexLogoIn{0%{opacity:0;transform:scale(.78) rotate(-4deg)}45%{opacity:.9}72%,100%{opacity:1;transform:scale(1) rotate(0)}}
+#apexSplash .apexSplashTitle{color:#fff;font-weight:800;letter-spacing:.34em;text-indent:.34em;font-size:1.05rem;opacity:0;transform:translateY(8px);animation:apexTitleIn 1.7s ease both}
 @keyframes apexTitleIn{0%,48%{opacity:0;transform:translateY(8px)}78%,100%{opacity:1;transform:translateY(0)}}
+#apexSoundBtn{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:1.05rem;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#apexSplash{display:none!important}}
 </style>
 <div id="apexSplash" role="presentation" aria-hidden="true">
-  <div class="apexSplashStage"><span class="apexRing"></span><span class="apexRing r2"></span><span class="apexRing r3"></span><img class="apexSplashLogo" src="icon.svg" alt=""></div>
+  <button id="apexSoundBtn" type="button" aria-label="Suara opening"></button>
+  <div class="apexSplashStage">
+    <span class="apexOrbit"></span><span class="apexOrbit o2"></span>
+    <span class="apexHead h1"></span><span class="apexHead h2"></span><span class="apexHead h3"></span><span class="apexHead h4"></span>
+    <img class="apexSplashLogo" src="icon.svg" alt="">
+  </div>
   <div class="apexSplashTitle">APEX NEXUS</div>
 </div>
 <script>
 (function(){
+  /* ---- Backsound opening: sintesis WebAudio milik sendiri, tanpa berkas ---- */
+  var KEY="apexOpeningSound", played=false, ctx=null;
+  function soundOn(){try{return localStorage.getItem(KEY)!=="0";}catch(e){return true;}}
+  function paintBtn(){var b=document.getElementById("apexSoundBtn");if(b)b.textContent=soundOn()?"\uD83D\uDD0A":"\uD83D\uDD07";
+    var b2=document.getElementById("apexSoundBtnSide");if(b2)b2.textContent=soundOn()?"\uD83D\uDD0A Suara opening":"\uD83D\uDD07 Suara opening";}
+  window.__apexToggleOpeningSound=function(){try{localStorage.setItem(KEY,soundOn()?"0":"1");}catch(e){}paintBtn();if(soundOn())playOpening();};
+  function tone(freq,t0,dur,type,vol){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol,t0+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+dur+0.05);
+  }
+  function whoosh(t0){
+    var len=Math.floor(ctx.sampleRate*0.9),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    var src=ctx.createBufferSource();src.buffer=buf;
+    var f=ctx.createBiquadFilter();f.type="bandpass";f.Q.value=6;
+    f.frequency.setValueAtTime(320,t0);
+    f.frequency.exponentialRampToValueAtTime(2400,t0+0.55);
+    f.frequency.exponentialRampToValueAtTime(700,t0+0.9);
+    var g=ctx.createGain();g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.10,t0+0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+0.9);
+    src.connect(f);f.connect(g);g.connect(ctx.destination);src.start(t0);
+  }
+  function playOpening(){
+    if(played||!soundOn())return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      if(!ctx)ctx=new AC();
+      var go=function(){
+        if(played||ctx.state!=="running")return;played=true;
+        var t=ctx.currentTime+0.02;
+        whoosh(t);                       /* orbit berputar */
+        tone(1318.5,t+0.55,0.7,"sine",0.10);   /* denting nexus E6 */
+        tone(1975.5,t+0.62,0.6,"sine",0.05);   /* harmonik B6 */
+        tone(659.3,t+0.78,0.85,"triangle",0.09);/* nada penutup E5 */
+        tone(987.8,t+0.95,0.9,"triangle",0.07); /* B5 */
+      };
+      if(ctx.state==="running")go();
+      else{var pr=ctx.resume();if(pr&&pr.then)pr.then(go).catch(function(){});}
+    }catch(e){}
+  }
+  paintBtn();
+  document.addEventListener("DOMContentLoaded",paintBtn);
+  /* Browser melarang autoplay sebelum interaksi: coba sekarang, bila
+     diblokir putar pada ketukan/tekanan pertama pengguna. */
+  playOpening();
+  function firstTouch(){playOpening();}
+  window.addEventListener("pointerdown",firstTouch);
+  window.addEventListener("keydown",firstTouch);
+
+  /* ---- Splash Orbit Kepala: sekali per sesi, bisa dilewati ketuk ---- */
   var el=document.getElementById("apexSplash");
-  if(!el) return;
+  if(!el)return;
+  var btn=document.getElementById("apexSoundBtn");
+  if(btn)btn.addEventListener("pointerdown",function(ev){ev.stopPropagation();window.__apexToggleOpeningSound();});
   var reduce=false;
   try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
-  /* Sekali per sesi tab: reload karena update service worker atau navigasi
-     internal tidak memutar splash lagi. */
   var seen=false;
   try{seen=!!sessionStorage.getItem("apexSplashSeen");
     sessionStorage.setItem("apexSplashSeen","1");}catch(e){}
   if(reduce||seen){el.remove();return;}
   var done=false;
   function finish(){
-    if(done) return; done=true;
+    if(done)return;done=true;
     el.classList.add("apexSplashOut");
     setTimeout(function(){el.remove();},320);
   }
-  var timer=setTimeout(finish,1600);
+  var timer=setTimeout(finish,1900);
   function skip(){clearTimeout(timer);finish();}
   el.addEventListener("pointerdown",skip);
   window.addEventListener("keydown",skip,{once:true});
 })();
 </script>
-
 
 <!-- ===== Login / daftar ===== -->
 <style>#screen-auth{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100dvh;text-align:center}#screen-auth .card{width:100%;max-width:460px;text-align:left}#screen-auth .brand{justify-content:center}#screen-auth .row{justify-content:center}</style><style>
@@ -360,7 +425,7 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 <button data-view="mesin"><span class="ic">⚙️</span>Mesin</button>
     <button data-view="kepala"><span class="ic">👑</span>Kepala</button>
     <button data-view="injection"><span class="ic">💉</span>Injection</button>
-    <div class="side-foot"><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
+    <div class="side-foot"><button class="btn ghost small" id="apexSoundBtnSide" type="button" style="width:100%;margin-bottom:.45rem" onclick="window.__apexToggleOpeningSound&&window.__apexToggleOpeningSound()">🔊 Suara opening</button><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
   </nav>
 
   <style>.dash-tile{text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}.dash-tile:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(53,196,243,.35)}.dash-tile b{font-size:1rem}</style><main id="view-dash" class="wrap">

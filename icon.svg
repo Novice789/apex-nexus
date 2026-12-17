@@ -1,10 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#f6efe0"/>
-  <rect x="24" y="24" width="464" height="464" rx="80" fill="none" stroke="#b98a2f" stroke-width="10"/>
-  <circle cx="256" cy="256" r="118" fill="none" stroke="#b98a2f" stroke-width="16"/>
-  <circle cx="256" cy="138" r="42" fill="#8f6718"/>
-  <circle cx="374" cy="256" r="42" fill="#c2502a"/>
-  <circle cx="256" cy="374" r="42" fill="#2a5fa8"/>
-  <circle cx="138" cy="256" r="42" fill="#6a3fa0"/>
-  <circle cx="256" cy="256" r="34" fill="#211a0e"/>
+  <defs>
+    <linearGradient id="bladeL" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#0ea5c6"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="bladeR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.85">
+      <stop offset="0" stop-color="#0b1e3f"/><stop offset="1" stop-color="#050B1E"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- cincin orbit kepala -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="7"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#f5c542" stroke-width="7" stroke-dasharray="300 932" stroke-linecap="round" transform="rotate(-90 256 256)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-dasharray="300 932" stroke-linecap="round" transform="rotate(90 256 256)"/>
+  <!-- empat kepala mengorbit -->
+  <circle cx="256" cy="60" r="24" fill="#22d3ee"/>
+  <circle cx="452" cy="256" r="24" fill="#8b5cf6"/>
+  <circle cx="256" cy="452" r="24" fill="#f5c542"/>
+  <circle cx="60" cy="256" r="24" fill="#34ffbe"/>
+  <!-- marka A bilah teriris -->
+  <polygon points="256,118 168,394 224,394 256,286" fill="url(#bladeL)"/>
+  <polygon points="256,118 344,394 288,394 256,286" fill="url(#bladeR)"/>
+  <polygon points="196,330 316,296 322,318 202,352" fill="#f5c542"/>
+  <!-- berlian nexus di puncak -->
+  <polygon points="256,84 278,112 256,140 234,112" fill="#f5c542"/>
+  <circle cx="256" cy="112" r="7" fill="#fff7dd"/>
 </svg>
