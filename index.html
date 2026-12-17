@@ -2572,10 +2572,13 @@ var MESIN=[
  {nama:"Chatbot",ikon:"🤖",persen:"±96%",ket:"Tanya-jawab dokumen dan ingatan lokal, versi 1.5.0.",tugas:true},
  {nama:"App Builder",ikon:"🏗️",persen:"±96%",ket:"78 template aplikasi umum siap pakai offline, versi 1.6.0.",tugas:true},
  {nama:"Design",ikon:"🎨",persen:"±97,5%",ket:"Editor desain, template, ekspor cetak dan web, versi 2.3.0.",tugas:true},
- {nama:"Animasi",ikon:"🎞️",persen:"±94%",ket:"Preset animasi gulir dan antarmuka untuk APK/web, versi 2.3.0.",tugas:true},
+ {nama:"Animasi",ikon:"🎞️",persen:"±94%",ket:"188 preset termasuk 19 Logo Reveal, versi 3.0.0.",tugas:true},
  {nama:"Pemindai",ikon:"🔎",persen:"±95%",ket:"Scan dan OCR Indonesia, Inggris, Arab, versi 1.3.0.",tugas:true},
- {nama:"APEX Studio",ikon:"💻",persen:"±78%",ket:"Studio coding komputer utama, tablet pendamping, versi 1.0.0. Masih dibangun.",tugas:true},
- {nama:"Mesin Induk",ikon:"🕹️",persen:"±94%",ket:"Panel gabungan semua mesin di komputer kantor, versi 2.3.0. Di sini cukup statusnya.",tugas:false}
+ {nama:"APEX Studio",ikon:"💻",persen:"±95,9%",ket:"Mesin asli 4.0.0. Di browser editor+lint+sandbox; build APK penuh di komputer.",tugas:true},
+ {nama:"APEX CAD",ikon:"📐",persen:"±93,3%",ket:"Mesin asli 9.0.0. Manual, wizard rumah, Foto ke 3D 4 Sisi langsung.",tugas:true},
+ {nama:"Backsound",ikon:"🎵",persen:"±94%",ket:"102 preset, mixer dan ekspor WAV langsung, versi 1.0.0.",tugas:true},
+ {nama:"VAULTA",ikon:"🔐",persen:"±93%",ket:"Aplikasi terpisah, sinkron nebeng slot APEX. Buka aplikasinya sendiri.",tugas:false},
+ {nama:"Mesin Induk",ikon:"🕹️",persen:"±94%",ket:"Panel gabungan semua mesin, versi 2.6.1. Di sini cukup statusnya.",tugas:false}
 ];
 var tiles=document.getElementById("mesinTiles");
 if(tiles)tiles.innerHTML=MESIN.map(function(m){
@@ -2620,7 +2623,7 @@ if(btn)btn.addEventListener("click",async function(){
 });
 })();
 </script>
-<script src="mesin-langsung.js?v=81" defer></script>
+<script src="mesin-langsung.js?v=82" defer></script>
 <!-- ===== Redesain 8 layar (disetujui Head master 2026-12-17) =====
      Lapisan tampilan + item baru di atas fungsi nyata yang ada.
      Auth/allowlist/RLS, query Supabase, chat/VN, tugas, proyek/event/
@@ -2695,8 +2698,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
 var HEADS8=["SYLUS","NOMU","MORGAN","MAESTRO"];
 var MESIN8=[["Injection","±96,1%","via tugas"],["Design","±97,5%","langsung"],
  ["Animasi","±94%","langsung"],["Pemindai","±95%","langsung"],["Chatbot","±96%","langsung"],
- ["App Builder","±96%","langsung"],["APEX Studio","±83%","langsung"],
- ["APEX CAD","±93,3%","langsung"],["Mesin Induk","±94%","status"]];
+ ["App Builder","±96%","langsung"],["APEX Studio","±95,9%","langsung"],
+ ["APEX CAD","±93,3%","langsung"],["Backsound","±94%","langsung"],["VAULTA","±93%","terpisah"],["Mesin Induk","±94%","status"]];
 function go(v){ if(typeof window.setView==="function") window.setView(v); }
 
 /* ---------- navigasi: tambah Kepala, pertahankan semua view lama ---------- */
@@ -2880,7 +2883,7 @@ function dictate(target){
 /* ---------- 4. Mesin: orbit, cari/saring, CAD, VN pesan kerja ---------- */
 function buildMesinTools(){
   var tiles=$("mesinTiles"); if(!tiles||$("r8MesinTools"))return;
-  [["APEX CAD","📐","±93,3%","Foto ke 3D arsitektur dan CAD. Via tugas."]].forEach(function(m){
+  [["APEX CAD","📐","±93,3%","Manual, wizard rumah, Foto ke 3D 4 Sisi. Langsung."]].forEach(function(m){
     var d=document.createElement("div"); d.className="card"; d.style.margin="0";
     d.innerHTML='<div style="font-size:1.4rem">'+m[1]+'</div><b>'+esc(m[0])+'</b>'+
       '<div style="font-size:1.3rem;font-weight:900;color:#67E8F9">'+esc(m[2])+'</div>'+
@@ -3166,9 +3169,10 @@ else init();
 })();
 </script>
 
-<script src="modul/fase1.js?v=81" defer></script>
+<script src="modul/fase1.js?v=82" defer></script>
 <script>window.ApexFase2Persen={design:60,animasi:58,pemindai:45,chatbot:55,appbuilder:68,studio:48,backsound:65,injection:15,induk:25};</script>
-<script src="modul/fase2.js?v=81" defer></script>
-<script src="modul/fase3.js?v=81" defer></script>
+<script src="modul/fase2.js?v=82" defer></script>
+<script src="modul/fase3.js?v=82" defer></script>
+<script src="modul/sinkron-mesin.js?v=82" defer></script>
 </body>
 </html>
