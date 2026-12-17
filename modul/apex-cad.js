@@ -685,6 +685,16 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad .ovl{position:absolute;inset:0;background:rgba(8,11,17,.92);z-index:5;overflow:auto;padding:14px}.acad .card{max-width:760px;margin:0 auto;background:#161e2d;border:1px solid #2b3446;border-radius:14px;padding:16px}' +
 '.acad .card h3{margin:0 0 10px}.acad .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
 '.acad label{font-size:12px;color:#aebbd2;display:block}.acad .big{background:#0e6e8c;border-color:#22d3ee;padding:9px 16px;font-size:14px}' +
+/* Layar penuh: kanvas memenuhi layar, alat melayang di atasnya. */
+'.acad.full{position:fixed;inset:0;height:100dvh;min-height:0;z-index:120;border-radius:0}' +
+'.acad.full .main{position:absolute;inset:0}' +
+'.acad.full .bar{position:absolute;top:0;left:0;right:0;z-index:8;background:rgba(20,26,38,.88);backdrop-filter:blur(6px)}' +
+'.acad.full .cmd{position:absolute;left:0;right:0;bottom:0;z-index:8;background:rgba(20,26,38,.88);backdrop-filter:blur(6px)}' +
+'.acad.full .side{z-index:9}.acad.full .ovl{z-index:10}' +
+'.acad .exitbtn{display:none}.acad.full .exitbtn{display:inline-block;background:#7a2436;border-color:#f87171;font-weight:700}' +
+'.acad .showtools{display:none;position:absolute;top:8px;right:8px;z-index:11;opacity:.75;font-size:16px;padding:6px 10px}' +
+'.acad.tools-off .bar,.acad.tools-off .cmd{display:none}' +
+'.acad.tools-off .showtools{display:block}' +
 '.acad .foto{border:1px dashed #3a4763;border-radius:10px;padding:8px}.acad .foto canvas{width:100%;height:150px;background:#0d1119;border-radius:8px;touch-action:none}' +
 '@media(max-width:720px){' +
 '.acad{height:calc(100dvh - 158px);min-height:0;border-radius:10px}' +
@@ -699,6 +709,9 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad .side{display:none}.acad .side.open{display:block;position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;max-height:55%;z-index:6;border-left:0;border-top:1px solid #2b3446;border-radius:16px 16px 0 0}' +
 '.acad .ovl{top:auto;max-height:64%;padding:8px;border-radius:16px 16px 0 0;background:rgba(8,11,17,.96)}' +
 '.acad .card{padding:12px;border-radius:12px}.acad .card h3{font-size:16px}' +
+'.acad.full .bar{gap:3px;padding:4px 5px}.acad.full .tabs button{padding:4px 2px;font-size:11px}' +
+'.acad.full .tool{min-width:40px;padding:2px 1px}.acad.full .tool svg{width:16px;height:16px}' +
+'.acad.full .cmd{padding:4px 5px}.acad.full .cmd input{padding:5px}' +
 '}';
 var ICONS = { line: 'M4 20L20 4', polyline: 'M3 20L9 8l5 7 7-11', circle: 'M12 4a8 8 0 1 0 .01 0', arc: 'M4 19A9 9 0 0 1 20 12',
   spline: 'M3 18C7 6 11 22 15 8l6-3', rect: 'M4 6h16v12H4z', hatch: 'M4 20L20 4M4 14L14 4M10 20L20 10M4 20h16V4',
@@ -826,6 +839,47 @@ function mount(el, opts) { opts = opts || {};
     b.onclick = function () { S[t[0]] = !S[t[0]]; b.className = S[t[0]] ? 'on' : ''; draw(); }; tog.appendChild(b); });
   var sideBtn = h('button', '', 'Panel'); sideBtn.title = 'Panel layer, block, properti';
   sideBtn.onclick = function () { side.classList.toggle('open'); }; tog.appendChild(sideBtn);
+  var exitBtn = h('button', 'exitbtn', '← Keluar'); exitBtn.title = 'Keluar dari layar penuh';
+  exitBtn.setAttribute('aria-label', 'Keluar dari layar penuh');
+  exitBtn.onclick = function () { setFull(false); }; tog.appendChild(exitBtn);
+  var fullBtn = h('button', '', '⛶ Penuh'); fullBtn.title = 'Gambar layar penuh sampai penuh';
+  fullBtn.setAttribute('aria-label', 'Gambar layar penuh');
+  fullBtn.onclick = function () { setFull(true, true); }; tog.appendChild(fullBtn);
+  var foldBtn = h('button', '', 'Lipat alat'); foldBtn.title = 'Sembunyikan semua alat, kanvas 100% penuh';
+  foldBtn.setAttribute('aria-label', 'Lipat alat');
+  foldBtn.onclick = function () { setTools(false); }; tog.appendChild(foldBtn);
+  var showBtn = h('button', 'showtools', '⛶'); showBtn.title = 'Tampilkan alat lagi';
+  showBtn.setAttribute('aria-label', 'Tampilkan alat lagi');
+  showBtn.onclick = function () { setTools(true); }; root.appendChild(showBtn);
+  /* Layar penuh: tata letak CSS tetap (jalan tanpa izin Fullscreen API,
+     mis. PWA/iframe); Fullscreen API hanya penguat dari ketukan pengguna. */
+  var prevOverflow = null;
+  function setFull(on, gesture) {
+    root.classList.toggle('full', !!on);
+    fullBtn.classList.toggle('on', !!on);
+    if (on) {
+      if (prevOverflow === null) prevOverflow = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
+      if (gesture && root.requestFullscreen && !document.fullscreenElement) {
+        try { var pr = root.requestFullscreen(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      }
+      status('Layar penuh. ← Keluar untuk kembali, Lipat alat untuk kanvas 100%.');
+    } else {
+      setTools(true);
+      if (prevOverflow !== null) { document.body.style.overflow = prevOverflow; prevOverflow = null; }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { var px = document.exitFullscreen(); if (px && px.catch) px.catch(function () {}); } catch (e) {}
+      }
+      status('Keluar layar penuh.');
+    }
+    if (window.requestAnimationFrame) requestAnimationFrame(resize); else resize();
+  }
+  function setTools(on) {
+    root.classList.toggle('tools-off', !on);
+    if (window.requestAnimationFrame) requestAnimationFrame(resize); else resize();
+  }
+  function onFsChange() { if (window.requestAnimationFrame) requestAnimationFrame(resize); }
+  document.addEventListener('fullscreenchange', onFsChange);
   var titleEl = h('div', 'ttl', '<b>APEX CAD</b> 9.0.0 · 93,3%'); titleEl.style.cssText = 'font-size:12px;color:#9fd8ef;align-self:center';
   bar.appendChild(titleEl);
   /* Tab kelompok pita alat — hanya tampil di HP (CSS), desktop pita penuh. */
@@ -1569,8 +1623,11 @@ function mount(el, opts) { opts = opts || {};
   DB.all('assets').then(function (rows) { rows.forEach(function (r) { if (r.kind === 'block') S.userBlocks[r.name] = r.data; });
     renderSide(); });
   renderSide(); setTool('select'); resize(); checkSync();
+  /* Di HP langsung layar penuh sampai penuh; tablet/komputer tata letak biasa. */
+  if (window.matchMedia && window.matchMedia('(max-width:720px)').matches) setFull(true, false);
   status('APEX CAD siap. Wizard / Foto 4 Sisi / gambar manual. Ketik BANTUAN untuk alias.');
   var api = { unmount: function () { S.destroyed = true; if (ro) ro.disconnect();
+      setFull(false); document.removeEventListener('fullscreenchange', onFsChange);
       window.removeEventListener('resize', resize); window.removeEventListener('online', flushSync); el.innerHTML = ''; },
     getProject: function () { return clone(P()); },
     setProject: function (p) { S.project = Object.assign(newProject(p && p.name), p || {}); S.sel = {}; zoomFit(); commit('Proyek dimuat.'); },

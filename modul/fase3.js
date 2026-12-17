@@ -5,7 +5,7 @@
    bertoken (hash saja ke server), riwayat versi + pulihkan, cadangan satu
    tombol JSON/ZIP + impor. Aplikasi terpisah tidak disentuh. */
 (function () {
-  var VERSI = "v76";
+  var VERSI = "v79";
   var MESIN = ["design", "animasi", "pemindai", "chatbot", "appbuilder",
     "studio", "backsound", "injection", "induk"];
   var BATAS_BESAR = 200 * 1024; /* JSON di atas ini naik ke bucket apex-files */
@@ -1429,7 +1429,7 @@
   function penandaVersi() {
     var f1 = $("f1Ver");
     if (f1 && /v7[45]/.test(f1.innerHTML))
-      f1.innerHTML = f1.innerHTML.replace(/v7[45]/, VERSI);
+      f1.innerHTML = f1.innerHTML.replace(/v7[0-9]/, VERSI);
     var f2 = $("f2Ver");
     if (f2) f2.textContent = "APEX NEXUS " + VERSI;
   }

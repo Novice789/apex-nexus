@@ -1,6 +1,6 @@
 "use strict";
 /* APEX NEXUS PWA — cache shell saja. Data Supabase/API tidak pernah di-cache. */
-var CACHE = "apex-nexus-shell-v78";
+var CACHE = "apex-nexus-shell-v79";
 var SHELL = ["./", "index.html", "mesin-langsung.js", "modul/fase1.js", "modul/fase2.js", "modul/fase3.js", "manifest.webmanifest",
   "icon.svg", "icon-192.png", "icon-512.png"];
 
