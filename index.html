@@ -360,7 +360,6 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 <button data-view="mesin"><span class="ic">⚙️</span>Mesin</button>
     <button data-view="kepala"><span class="ic">👑</span>Kepala</button>
     <button data-view="injection"><span class="ic">💉</span>Injection</button>
-    <button type="button" onclick="location.href='brankas/'"><span class="ic">🔐</span>Brankas</button>
     <div class="side-foot"><button class="btn ghost small" id="logoutBtn" style="width:100%">Keluar</button></div>
   </nav>
 
@@ -375,7 +374,6 @@ html[data-theme="dark"] .composer{background:rgba(2,11,20,.88);backdrop-filter:b
 <div class="stat"><b id="statArch">–</b><span class="small muted">Arsip rapat</span></div>
     </div>
 <button class="card dash-tile" data-goto="mesin" style="width:100%;margin-top:.8rem"><b>⚙️ Mesin Kita</b><div class="small muted">Mesin ringan jalan langsung di sini, mesin berat lewat pintu tugas. Status jujur semua mesin.</div></button>
-<a class="card dash-tile" href="brankas/" style="width:100%;margin-top:.8rem;text-decoration:none"><b>🔐 Brankas</b><div class="small muted">Brankas Data Penting mode lokal: terenkripsi di perangkat ini, password utama terpisah dari login APEX.</div></a>
     </main>
 
   <section id="view-chat">
@@ -2561,7 +2559,7 @@ if(btn)btn.addEventListener("click",async function(){
 <!-- ===== Redesain 8 layar (disetujui Head master 2026-12-17) =====
      Lapisan tampilan + item baru di atas fungsi nyata yang ada.
      Auth/allowlist/RLS, query Supabase, chat/VN, tugas, proyek/event/
-     arsip/berbagi, Injection penjaga, mesin langsung, splash, Brankas,
+     arsip/berbagi, Injection penjaga, mesin langsung, splash,
      dan PWA tidak diubah. Data contoh prototipe diganti data nyata;
      yang belum ada sumbernya tampil sebagai keadaan kosong jujur. -->
 <style id="apex-redesign-8">
@@ -2632,8 +2630,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
 var HEADS8=["SYLUS","NOMU","MORGAN","MAESTRO"];
 var MESIN8=[["Injection","±96,1%","via tugas"],["Design","±97,5%","langsung"],
  ["Animasi","±94%","langsung"],["Pemindai","±95%","langsung"],["Chatbot","±96%","langsung"],
- ["App Builder","±96%","langsung"],["APEX Studio","±78%","langsung"],
- ["APEX CAD","±91,4%","via tugas"],["VAULTA","±93%","langsung"],["Mesin Induk","±94%","status"]];
+ ["App Builder","±96%","langsung"],["APEX Studio","±83%","langsung"],
+ ["APEX CAD","±93,3%","langsung"],["Mesin Induk","±94%","status"]];
 function go(v){ if(typeof window.setView==="function") window.setView(v); }
 
 /* ---------- navigasi: tambah Kepala, pertahankan semua view lama ---------- */
@@ -2814,11 +2812,10 @@ function dictate(target){
   rec.start();
 }
 
-/* ---------- 4. Mesin: orbit, cari/saring, CAD+VAULTA, VN pesan kerja ---------- */
+/* ---------- 4. Mesin: orbit, cari/saring, CAD, VN pesan kerja ---------- */
 function buildMesinTools(){
   var tiles=$("mesinTiles"); if(!tiles||$("r8MesinTools"))return;
-  [["APEX CAD","📐","±91,4%","Foto ke 3D arsitektur dan CAD. Via tugas."],
-   ["VAULTA","🔐","±93%","Brankas terenkripsi. Buka dari menu Brankas."]].forEach(function(m){
+  [["APEX CAD","📐","±93,3%","Foto ke 3D arsitektur dan CAD. Via tugas."]].forEach(function(m){
     var d=document.createElement("div"); d.className="card"; d.style.margin="0";
     d.innerHTML='<div style="font-size:1.4rem">'+m[1]+'</div><b>'+esc(m[0])+'</b>'+
       '<div style="font-size:1.3rem;font-weight:900;color:#67E8F9">'+esc(m[2])+'</div>'+
@@ -3104,5 +3101,6 @@ else init();
 })();
 </script>
 
+<script src="modul/fase1.js" defer></script>
 </body>
 </html>
