@@ -666,7 +666,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
 global.ApexCADCore = Core;
 if (typeof document === 'undefined') { global.ApexCAD = { core: Core, mount: function () { throw new Error('APEX CAD mount butuh browser'); } }; return; }
 /* ================= UI BROWSER ================= */
-var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100%;min-height:480px;background:#10141c;color:#e8ecf4;border-radius:12px;overflow:hidden}' +
+var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:calc(100dvh - 150px);min-height:500px;background:#10141c;color:#e8ecf4;border-radius:12px;overflow:hidden}' +
+'.acad .tabs{display:none}' +
 '.acad *{box-sizing:border-box}.acad button{cursor:pointer;border:1px solid #2b3446;background:#1a2130;color:#e8ecf4;border-radius:8px;padding:5px 7px;font-size:12px}' +
 '.acad button:hover{background:#24304a}.acad button.on{background:#0e6e8c;border-color:#22d3ee}.acad button:disabled{opacity:.45;cursor:default}' +
 '.acad .bar{display:flex;flex-wrap:wrap;gap:8px;padding:6px 8px;background:#141a26;border-bottom:1px solid #2b3446;align-items:stretch}' +
@@ -685,7 +686,20 @@ var CSS = '.acad{font-family:system-ui,sans-serif;display:flex;flex-direction:co
 '.acad .card h3{margin:0 0 10px}.acad .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}' +
 '.acad label{font-size:12px;color:#aebbd2;display:block}.acad .big{background:#0e6e8c;border-color:#22d3ee;padding:9px 16px;font-size:14px}' +
 '.acad .foto{border:1px dashed #3a4763;border-radius:10px;padding:8px}.acad .foto canvas{width:100%;height:150px;background:#0d1119;border-radius:8px;touch-action:none}' +
-'@media(max-width:720px){.acad .side{display:none}.acad .side.open{display:block;position:absolute;right:0;top:0;bottom:0;z-index:4}.acad .st{display:none}}';
+'@media(max-width:720px){' +
+'.acad{height:calc(100dvh - 158px);min-height:0;border-radius:10px}' +
+'.acad .bar{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:5px 6px}' +
+'.acad .tabs{display:flex;gap:4px}.acad .tabs button{flex:1;padding:5px 2px;font-size:12px}' +
+'.acad .grp{display:none;border-right:0;padding-right:0}.acad .grp.act{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:1px}' +
+'.acad .grp.act::-webkit-scrollbar{display:none}.acad .grp>span{display:none}' +
+'.acad .tool{min-width:42px;flex:0 0 auto;padding:3px 2px}.acad .tool svg{width:18px;height:18px}.acad .tool i{font-size:8px}' +
+'.acad .grp.tog{display:flex;overflow-x:auto;scrollbar-width:none}.acad .grp.tog button{flex:1;padding:4px 6px;font-size:11px;white-space:nowrap}' +
+'.acad .ttl{display:none}.acad .st{display:none}' +
+'.acad .cmd{padding:5px 6px}.acad .cmd input{font-size:12px;padding:6px}' +
+'.acad .side{display:none}.acad .side.open{display:block;position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;max-height:55%;z-index:6;border-left:0;border-top:1px solid #2b3446;border-radius:16px 16px 0 0}' +
+'.acad .ovl{top:auto;max-height:64%;padding:8px;border-radius:16px 16px 0 0;background:rgba(8,11,17,.96)}' +
+'.acad .card{padding:12px;border-radius:12px}.acad .card h3{font-size:16px}' +
+'}';
 var ICONS = { line: 'M4 20L20 4', polyline: 'M3 20L9 8l5 7 7-11', circle: 'M12 4a8 8 0 1 0 .01 0', arc: 'M4 19A9 9 0 0 1 20 12',
   spline: 'M3 18C7 6 11 22 15 8l6-3', rect: 'M4 6h16v12H4z', hatch: 'M4 20L20 4M4 14L14 4M10 20L20 10M4 20h16V4',
   text: 'M5 5h14M12 5v14', dim: 'M3 17h18M3 13v8M21 13v8M7 17l-3-2 3-2M17 17l3-2-3-2',
@@ -765,7 +779,9 @@ function mount(el, opts) { opts = opts || {};
     b.title = tip; b.setAttribute('aria-label', tip);
     b.onclick = function () { if (fn) fn(); else setTool(tool); };
     grp.appendChild(b); toolBtns[tool] = b; return b; }
-  function group(name) { var g = h('div', 'grp'); g.appendChild(h('span', '', name)); bar.appendChild(g); return g; }
+  var groups = [];
+  function group(name) { var g = h('div', 'grp' + (groups.length ? '' : ' act')); g.dataset.name = name;
+    g.appendChild(h('span', '', name)); bar.appendChild(g); groups.push(g); return g; }
   var g1 = group('Gambar');
   toolBtn(g1, 'select', 'Pilih', 'Pilih objek (klik / kotak seret)');
   toolBtn(g1, 'line', 'Garis', 'Garis — L: klik titik awal, klik titik akhir');
@@ -804,14 +820,23 @@ function mount(el, opts) { opts = opts || {};
   toolBtn(g4, 'undo', 'Urungkan', 'Urungkan (Ctrl+Z)', undo);
   toolBtn(g4, 'redo', 'Ulangi', 'Ulangi (Ctrl+Y)', redo);
   toolBtn(g4, 'fit', 'Pas', 'Pas-kan tampilan ke gambar (Z)', zoomFit);
-  var tog = h('div', 'grp'); bar.appendChild(tog);
+  var tog = h('div', 'grp tog'); bar.appendChild(tog);
   [['snap', 'Snap'], ['ortho', 'Ortho'], ['polar', 'Polar'], ['grid', 'Grid']].forEach(function (t) {
     var b = h('button', S[t[0]] ? 'on' : '', t[1]); b.title = t[1] + ' hidup/mati';
     b.onclick = function () { S[t[0]] = !S[t[0]]; b.className = S[t[0]] ? 'on' : ''; draw(); }; tog.appendChild(b); });
   var sideBtn = h('button', '', 'Panel'); sideBtn.title = 'Panel layer, block, properti';
   sideBtn.onclick = function () { side.classList.toggle('open'); }; tog.appendChild(sideBtn);
-  var titleEl = h('div', '', '<b>APEX CAD</b> 9.0.0 · 93,3%'); titleEl.style.cssText = 'font-size:12px;color:#9fd8ef;align-self:center';
+  var titleEl = h('div', 'ttl', '<b>APEX CAD</b> 9.0.0 · 93,3%'); titleEl.style.cssText = 'font-size:12px;color:#9fd8ef;align-self:center';
   bar.appendChild(titleEl);
+  /* Tab kelompok pita alat — hanya tampil di HP (CSS), desktop pita penuh. */
+  var tabs = h('div', 'tabs');
+  groups.forEach(function (g, i) { var b = h('button', i ? '' : 'on', g.dataset.name);
+    b.setAttribute('aria-label', 'Kelompok alat ' + g.dataset.name);
+    b.onclick = function () { groups.forEach(function (x) { x.classList.toggle('act', x === g); });
+      Array.prototype.forEach.call(tabs.children, function (x) { x.classList.toggle('on', x === b); });
+      resize(); };
+    tabs.appendChild(b); });
+  bar.insertBefore(tabs, bar.firstChild);
   function setTool(t) { S.tool = t; S.pts = []; S.pending = null;
     Object.keys(toolBtns).forEach(function (k) { toolBtns[k].classList.toggle('on', k === t); });
     var hints = { line: 'Garis: klik titik awal.', polyline: 'Polyline: klik titik, Enter selesai.', circle: 'Lingkaran: klik pusat.',
@@ -1358,6 +1383,11 @@ function mount(el, opts) { opts = opts || {};
   function overlay(build) { var ov = h('div', 'ovl'), card = h('div', 'card');
     ov.appendChild(card); stage.appendChild(ov);
     function close() { ov.remove(); }
+    /* Di HP lembar bawah: geser turun dari bagian atas kartu untuk menutup. */
+    var touchY = null;
+    card.addEventListener('touchstart', function (e) { touchY = e.touches[0].clientY; }, { passive: true });
+    card.addEventListener('touchend', function (e) { if (touchY === null) return;
+      if (e.changedTouches[0].clientY - touchY > 80 && card.scrollTop <= 0) close(); touchY = null; }, { passive: true });
     var x = h('button', '', '✕ Tutup'); x.style.cssText = 'float:right'; x.onclick = close; card.appendChild(x);
     build(card, close); return ov; }
   function field(label, input) { var l = h('label', '', label); l.appendChild(input); return l; }
